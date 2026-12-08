@@ -6,11 +6,12 @@
 ┌─────────────────────────────┐
 │               [fb]          │ top bar (title appears on scroll)
 │ History                     │ --fs-h1
-│ 23 workouts · since 3 Nov   │ --fs-small --text-2
+│ ▪▪▫▪▪▫▫ ... (12 weeks)      │ activity grid: 12 columns (weeks) × 7 rows (Mon–Sun), cells 10, gap 3,
+│                             │   done --success, empty --surface-2, today outlined --accent; no text
 │ DECEMBER 2026               │ month header: caption --text-2, sticky under the top bar
 │ ┌─────────────────────────┐ │ inset-grouped list
-│ │ Mon 7  Workout B     ›  │ │ title: "Mon 7" (tabular, --fw-semi, 56 wide column) + workout name
-│ │        47 min · 12 sets · 4,320 kg  [trophy 2] │ subtitle --text-2; PR chip if any
+│ │ Mon 7 [map] Workout B › │ │ "Mon 7" (tabular, --fw-semi, 56 col) + body map xs + workout name
+│ │   [clock]47 [sets]12 [weight]9,520 [trophy]2 │ meta row (icon + number pairs), PR pair only if any
 │ ├─────────────────────────┤ │
 │ │ Fri 4  Workout A     ›  │ │
 │ └─────────────────────────┘ │
@@ -29,15 +30,15 @@ Pushed in the History stack. Top bar: back, title "Mon 7 Dec", right: feedback, 
 
 ```
  Workout B                         --fs-h1
- Mon 7 Dec 2026 · 18:02 · 47 min   --text-2
- [12 sets] [4,320 kg] [2 PRs]      chips
+ [clock] 18:02 · 47  [sets] 12  [weight] 9,520  [trophy] 2   meta row
+ [map md]                          workout body map md (exercises done)
  [note] "Felt strong, gym busy"    workout note, if any
 
- GOBLET SQUAT                      exercise header: caption-style --fw-semi --text;
+ [▣] Goblet squat                  exercise header: 32 tile (poster or equipment icon) + name --fw-semi;
                                    if swapped: "Leg press (swapped from Goblet squat)"
- 1   40 kg × 12
- 2   42.5 kg × 11
- 3   45 kg × 9        [trophy PR]
+ 1   90 lb × 12
+ 2   95 lb × 11
+ 3   95 lb × 9        [trophy]
  [note] "Seat on hole 4"
  PLANK · skipped                   --text-3
 ```
@@ -55,3 +56,5 @@ Tapping Edit switches the same screen (no new route) to edit mode; top-bar butto
 - "Delete workout": dialog "Delete this workout?" / "Mon 7 Dec · Workout B · 12 sets. This can't be undone." / Danger "Delete" / "Cancel" → back to list, toast "Workout deleted".
 - Leaving with Back while editing saves (edits are saved as they happen; there is no Cancel). PRs, streak, week and next workout recompute after any edit or delete (they are derived).
 - Deleting a session changes `completedCount`, so the next workout in the rotation may change; no warning needed.
+
+~~Subtitle sentences ("23 workouts · since 3 Nov", "47 min · 12 sets · 4,320 kg")~~: replaced by the activity grid and meta rows (D-008).

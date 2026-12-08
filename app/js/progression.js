@@ -1,10 +1,11 @@
 // Suggested weight per exercise (ui/logic-for-ui.md "Suggested weight"; plan.progression). Pure, returns data only.
 // 1 first time -> plan "start" text; 2 every planned set logged and at the top -> heaviest + increment;
 // 3 otherwise same heaviest weight; 4 two sessions in a row in case 3 with no set reaching reps[0] -> x0.9
-// rounded down to the increment.
+// rounded down to the stepper step (5 lb, barbell 2.5 lb). Weights in lb (D-008). `delta` drives the delta chip.
 
 import { exerciseById } from "./plan.js";
 import { completed } from "./schedule.js";
+import { weightStep } from "./format.js";
 
 const round = (x) => Math.round(x * 1000) / 1000;
 const valueOf = (s, type) => (type === "time" ? s.seconds : s.reps) || 0;
@@ -33,9 +34,9 @@ const heaviest = (sets) => {
 export function suggest(plan, slot, sessions, { exerciseId = slot.exerciseId, excludeId = null } = {}) {
   const ex = exerciseById(plan, exerciseId);
   const increment = ex ? ex.increment : 0;
-  const base = { exerciseId, type: slot.type, sets: slot.sets, target: slot.reps.slice(), increment, start: null };
+  const base = { exerciseId, type: slot.type, sets: slot.sets, target: slot.reps.slice(), increment, start: null, equipment: ex ? ex.equipment : "other" };
   const [last, before] = lastPerformances(sessions, exerciseId, excludeId);
-  if (!last) return { ...base, status: "first", weight: null, lastWeight: null, lastValues: [], lastAt: null, start: slot.start };
+  if (!last) return { ...base, status: "first", weight: null, lastWeight: null, lastValues: [], lastAt: null, start: slot.start, delta: null };
   const [lo, hi] = slot.reps;
   const lastWeight = heaviest(last.sets);
   const lastValues = last.sets.map((s) => valueOf(s, slot.type));
@@ -43,12 +44,14 @@ export function suggest(plan, slot, sessions, { exerciseId = slot.exerciseId, ex
   const top = (sets) => sets.length >= slot.sets && sets.every((s) => valueOf(s, slot.type) >= hi);
   const noneAtMin = (sets) => sets.every((s) => valueOf(s, slot.type) < lo);
   if (top(last.sets)) {
-    return { ...info, status: "up", weight: lastWeight !== null && increment > 0 ? round(lastWeight + increment) : lastWeight };
+    const up = lastWeight !== null && increment > 0;
+    return { ...info, status: "up", weight: up ? round(lastWeight + increment) : lastWeight, delta: up ? { kind: "up", lb: increment } : { kind: "same" } };
   }
   if (before && !top(before.sets) && noneAtMin(last.sets) && noneAtMin(before.sets) && lastWeight !== null && increment > 0) {
-    return { ...info, status: "deload", weight: round(Math.floor(round((lastWeight * 0.9) / increment)) * increment) };
+    const step = weightStep(base.equipment, "lb");
+    return { ...info, status: "deload", weight: round(Math.floor(round((lastWeight * 0.9) / step)) * step), delta: { kind: "down", pct: 10 } };
   }
-  return { ...info, status: "same", weight: lastWeight };
+  return { ...info, status: "same", weight: lastWeight, delta: { kind: "same" } };
 }
 
 /**

@@ -2,7 +2,7 @@
 import { expect } from "@playwright/test";
 
 /** Fresh app with settings saved (skips Welcome), optional sessions. */
-export async function seed(page, { settings = { units: "kg" }, sessions = [], activeSessionId = null } = {}) {
+export async function seed(page, { settings = { units: "lb" }, sessions = [], activeSessionId = null } = {}) {
   await page.goto("/#/today");
   await page.evaluate(async ({ settings, sessions, activeSessionId }) => {
     const m = await import("./js/store.js");
@@ -16,7 +16,7 @@ export async function seed(page, { settings = { units: "kg" }, sessions = [], ac
   await page.locator("#app .topbar").waitFor(); // booted: plan and clips loaded (tests may go offline next)
 }
 
-/** A completed fixture session (Workout A) on a given ISO start. */
+/** A completed fixture session (Workout A) on a given ISO start. Weights in lb (schema 2, D-008). */
 export function session(id, startedAt, squat = [[10, 12], [10, 12], [10, 12]], plank = [30, 30]) {
   const end = new Date(Date.parse(startedAt) + 47 * 60000).toISOString();
   return {

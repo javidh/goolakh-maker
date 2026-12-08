@@ -39,6 +39,15 @@ Units: `px` in CSS = points on iPhone. "pt" in the specs means CSS px.
   --info:          #6CB6FF;  /* links, "ask" note kind */
 
   --scrim:         rgba(0,0,0,.62);  /* behind sheets and dialogs */
+
+  /* ---- Muscles (D-008): body map + the animator's clip glow. Same values in both themes for the clip. ---- */
+  --muscle-primary:      #FF8A4C;  /* main movers: bright ember. 6.7:1 on --clip-bg */
+  --muscle-primary-edge: #FFE1CF;  /* 1.2px outline on primary shapes (2nd cue besides brightness) */
+  --muscle-secondary:    #A8522E;  /* helpers: same hue, ~half the luminance. 2.9:1 on --clip-bg */
+  --muscle-neutral:      #2C3139;  /* muscles not worked */
+  --muscle-base:         #252930;  /* head, hands, knees, shins, feet, pelvis */
+  --muscle-line:         #4A525D;  /* 0.8px outline that draws the silhouette */
+  --clip-bg:             #20242B;  /* = --surface-2; the animator's background, so clips sit flush in the player */
   --chart-line:    var(--accent);
   --chart-grid:    #262B32;
 
@@ -116,6 +125,9 @@ html[data-theme="light"] {
   --info: #1F6FC4;
   --scrim: rgba(10,12,15,.45);
   --chart-grid: #E2E5EA;
+  --muscle-primary: #B83C0A;  --muscle-primary-edge: #5A1C03;  --muscle-secondary: #F0A47C;
+  --muscle-neutral: #E8EBEF;  --muscle-base: #F1F3F6;  --muscle-line: #B5BCC6;
+  /* --clip-bg stays #20242B: clips are rendered once, on dark; the player keeps a dark box in light theme */
   --shadow-float: 0 6px 20px rgba(16,19,23,.16);
   --shadow-sheet: 0 -6px 24px rgba(16,19,23,.18);
 }
@@ -143,7 +155,15 @@ html[data-theme="light"] {
 ## Icons
 
 Inline SVG, 24×24 viewBox, `stroke: currentColor; stroke-width: var(--icon-stroke); fill: none; stroke-linecap: round; stroke-linejoin: round`. No icon font, no emoji as icons. Needed set (names used in the specs):
-`today` (calendar with dot), `history` (clock with arrow), `progress` (rising line), `plan` (list with checks), `settings` (gear), `feedback` (speech bubble with dot), `close` (×), `back` (chevron left), `more` (three dots horizontal), `minus`, `plus`, `check`, `play`, `pause`, `skip` (forward to bar), `swap` (two arrows), `info` (i in circle), `note` (pencil on lines), `trash`, `edit` (pencil), `flame` (streak), `trophy` (PR), `mic`, `stop` (square), `sound-on`, `sound-off`, `share`, `upload`, `shield` (storage protected), `alert` (triangle).
+`today` (calendar with dot), `history` (clock with arrow), `progress` (rising line), `plan` (list with checks), `settings` (gear), `feedback` (speech bubble with dot), `close` (×), `back` (chevron left), `more` (three dots horizontal), `minus`, `plus`, `check`, `play`, `pause`, `skip` (forward to bar), `swap` (two arrows), `info` (i in circle), `note` (pencil on lines), `trash`, `edit` (pencil), `flame` (streak), `trophy` (PR), `mic`, `stop` (square), `sound-on`, `sound-off`, `share`, `upload`, `shield` (storage protected), `alert` (triangle), `clock` (duration, rest), `sets` (three stacked bars), `weight` (plate), `arrow-up`, `arrow-down`, `arrow-flat`, `chevron-down`.
+
+Equipment icons (D-008, one per plan `equipment` value, same stroke style): `eq-barbell` (bar with two plates each side), `eq-dumbbell` (short bar, one block each end), `eq-machine` (weight stack: 4 stacked rects with a pin), `eq-cable` (pulley circle with a line down to a handle), `eq-bodyweight` (standing figure), `eq-kettlebell` (bell with handle loop), `eq-bench` (flat bench side view), `eq-other` (circle with three dots). Each has an accessible label equal to the equipment word ("Dumbbell").
+
+## Muscle colours: why these values
+
+Checked with the Machado CVD matrices (protan, deutan, tritan) on `--clip-bg`: primary vs secondary ≥ 2.0:1 and secondary vs neutral ≥ 2.0:1 in normal vision and all three simulations, so the difference is carried by **brightness**, not hue. Primary also gets a light edge (`--muscle-primary-edge`) in the body map and a bloom in clips, a second cue that survives greyscale. Light theme reverses the brightness (more ink = more work): primary vs secondary ≥ 2.5:1 in all simulations.
+- The animator renders clips with exactly `--muscle-primary` (emissive glow), `--muscle-secondary` (flat, no glow), `--muscle-neutral` for other muscles, `--muscle-base` for non-muscle parts, on `--clip-bg`. Colours never change within a clip.
+- Rejected: red/green (main/helper) pairs (fail for ~8% of men); hue-only pairs at equal brightness; reusing `--accent` (saffron means "tap me / current set" everywhere else); `--pr` purple (reserved for records).
 
 ## Brand mark
 

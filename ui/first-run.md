@@ -16,12 +16,11 @@ Shown when no settings record exists. No tab bar, no top bar except the feedback
 │                             │
 │   ┌───────────────────────┐ │
 │   │ <program.name>        │ │  card --surface-1 r-lg, from plan.json
-│   │ <program.summary>     │ │  --fs-small --text-2
-│   │ 3 days a week · 12 wk │ │  chips: daysPerWeek, weeks
+│   │ [today]3/wk [clock]12wk│ │  meta pairs: daysPerWeek, weeks (summary sentence dropped, D-008)
 │   └───────────────────────┘ │
 │                             │
 │   Show weights in           │  --fs-caption --text-2
-│   [   kg   |   lb   ]       │  segmented, default kg
+│   [   lb   |   kg   ]       │  segmented, default lb (D-008)
 │                             │
 │ ─ bottom third ──────────── │
 │   [   Start workout A   ]   │  Primary, 64 high

@@ -1,37 +1,39 @@
 // Display formatting (ui/logic-for-ui.md units and durations; ui/README.md copy voice). Pure.
-// Stored weights are kg. lb display = kg × 2.20462 rounded to 0.5; typed lb is stored at full precision.
+// D-008: stored weights are lb (the plan's unit, the default display). kg display = lb × 0.45359237 rounded to
+// 0.25 kg; a value typed in kg is stored at full precision so it shows the same kg again.
 
-export const LB = 2.20462;
+export const KG_PER_LB = 0.45359237;
+export const defaultUnits = "lb";
 const trim = (n) => String(Math.round(n * 100) / 100);
 
-export function toDisplay(kg, units) {
-  if (kg === null || kg === undefined) return null;
-  return units === "lb" ? Math.round(kg * LB * 2) / 2 : Math.round(kg * 100) / 100;
+export function toDisplay(lb, units) {
+  if (lb === null || lb === undefined) return null;
+  return units === "kg" ? Math.round((lb * KG_PER_LB) * 4) / 4 : Math.round(lb * 2) / 2;
 }
 
 export function fromDisplay(v, units) {
-  return units === "lb" ? v / LB : v;
+  return units === "kg" ? v / KG_PER_LB : v;
 }
 
-export const unitLabel = (units) => (units === "lb" ? "lb" : "kg");
+export const unitLabel = (units) => (units === "kg" ? "kg" : "lb");
 
-export function fmtWeight(kg, units) {
-  if (kg === null || kg === undefined) return "BW";
-  return `${trim(toDisplay(kg, units))} ${unitLabel(units)}`;
+export function fmtWeight(lb, units) {
+  if (lb === null || lb === undefined) return "BW";
+  return `${trim(toDisplay(lb, units))} ${unitLabel(units)}`;
 }
 
 export const fmtNum = (n) => trim(n);
 
-/** Stepper step in display units (ui/components.md Stepper). */
-export function weightStep(increment, units) {
-  const inc = increment > 0 ? increment : 2.5;
-  if (units === "lb") return inc <= 1.25 ? 2.5 : 5;
-  return inc;
+/** Stepper step in display units (ui/components.md Stepper, D-008): 5 lb, 2.5 lb barbell; 2.5 kg, 1.25 kg barbell. */
+export function weightStep(equipment, units) {
+  const bar = equipment === "barbell";
+  if (units === "kg") return bar ? 1.25 : 2.5;
+  return bar ? 2.5 : 5;
 }
 
 /** Typed weights round to 0.25 kg / 0.5 lb. */
 export function roundTyped(v, units) {
-  const q = units === "lb" ? 0.5 : 0.25;
+  const q = units === "kg" ? 0.25 : 0.5;
   return Math.round(Math.round(v / q) * q * 100) / 100;
 }
 

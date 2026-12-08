@@ -32,6 +32,9 @@ No build step: `app/` is served as is. Run from the repo root unless noted.
   responses; the Pages workflow copies it to `app/anim/`, gitignored). No manifest = no clips, the UI as before.
   The service worker caches clips on view (cache-first, cache `goolakh-clips`) and answers Range requests with 206 slices.
 - In `app/js/app.js`, `history` is the History screen module: use `window.history` there.
+- Units (D-008): stored weights are **lb** (store schema 2; schema 1 kg data is converted on load). kg is display only
+  (`format.js` toDisplay/fromDisplay). Stepper steps come from equipment (5 lb, barbell 2.5), not the plan's increment.
+- `app/body-map.svg` is a copy of `ui/body-map.svg` (a unit test fails when they differ): re-copy after the designer edits it.
 - A `role=button` row's accessible name includes its children's text: use `exact: true` for buttons inside rows.
 - "Log set" ignores a second tap within 600 ms (ui/workout.md); fast e2e steps must go through Skip (which re-arms it).
 - Program week counts completed sessions, not calendar weeks (ui/logic-for-ui.md); a phase with its own rotation

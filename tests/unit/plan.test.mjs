@@ -24,7 +24,12 @@ test("real plan/plan.json is valid when present", { skip: !existsSync(join(ROOT,
 });
 
 const breakers = {
-  "wrong version": (p) => { p.version = 2; },
+  "wrong version": (p) => { p.version = 3; },
+  "v1 shape (version 1)": (p) => { p.version = 1; },
+  "unknown muscle id (D-008)": (p) => { p.exercises[0].primary = ["quadriceps"]; },
+  "empty primary (D-008)": (p) => { p.exercises[0].primary = []; },
+  "muscle both primary and secondary (D-008)": (p) => { p.exercises[0].secondary = ["quads"]; },
+  "v1 muscles field (D-008)": (p) => { p.exercises[0].muscles = ["quads"]; },
   "unknown rotation id": (p) => { p.program.rotation = ["Z"]; },
   "phase gap": (p) => { p.phases[0].toWeek = 1; },
   "unknown exercise": (p) => { p.workouts[0].exercises[0].exerciseId = "nope"; },
@@ -44,6 +49,13 @@ for (const [name, br] of Object.entries(breakers)) {
     assert.equal(contractSays(p), false, "contract validator must reject too");
   });
 }
+
+test("a v1 plan is rejected with a clear message", async () => {
+  const v1 = fixture();
+  v1.version = 1;
+  await assert.rejects(loadPlan("x", async () => ({ ok: true, json: async () => v1 })),
+    (e) => e instanceof PlanError && /plan version 1 is too old: this app needs version 2/.test(e.message));
+});
 
 test("loadPlan returns a valid plan and throws PlanError with problems on a bad one", async () => {
   const ok = await loadPlan("plan.json", async () => ({ ok: true, json: async () => fixture() }));

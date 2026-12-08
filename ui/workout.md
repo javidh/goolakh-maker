@@ -33,15 +33,16 @@ The in-progress session is saved after **every** change (set logged, edited, ski
 
 Content:
 ```
- WARM-UP · 7 min                         caption --text-2 (Σ seconds, rounded up to min)
- Get warm, then get strong.              --fs-h2
+ Warm-up   [clock] 7 min   (ring 32)     --fs-h2 + meta pair (Σ seconds, rounded up); ring = items checked / total
  ┌───────────────────────────────────┐
  │ [ ] Easy bike or brisk walk  5:00 │   checklist rows 56 high, list-row style
  │ [ ] Arm circles             0:30 │   checkbox 28, whole row toggles
  │ [ ] Bodyweight squats       1:00 │   text from plan warmup[].text, time m:ss right
  └───────────────────────────────────┘
- Coming up: Goblet squat, Push-up, Row machine, Plank     --fs-small --text-2
+ [▣][▣][▣][▣]   (workout map xs)       coming up: one 40×40 tile per exercise (clip poster, else
+                                         equipment icon on --surface-2), then the workout body map xs
 ```
+- ~~Headline "Get warm, then get strong." and the "Coming up: …" sentence~~: replaced by the ring and tiles (D-008). Tiles have `aria-label` = exercise name; not tappable.
 - A checked row: tick `--success`, text `--text-2` with no strikethrough.
 - No timers per item in v1 (rejected: auto-advancing warm-up timers; beginners do these at their own pace and it adds sound noise).
 - Dock: one Primary 64 button "Start lifting" (enabled always, even with unchecked items), plus above it a Ghost 44 "Skip warm-up" only when nothing is checked. Both go to Exercise 1. Warm-up dot = done if ≥ 1 item checked, else skipped.
@@ -51,41 +52,40 @@ Content:
 ### Content (above the dock)
 
 ```
- EXERCISE 2 OF 4 · dumbbell               caption --text-2 (equipment)
- Goblet squat                [i How-to]   --fs-h2 --fw-bold; How-to = secondary pill 36 high (44 touch)
- 3 × 8–12 reps · rest 1:30                --fs-body --text-2
-   with a clip, the header becomes:
- EXERCISE 2 OF 4 · dumbbell     ┌──────┐ thumbnail 72×72 (compact 64), poster only,
- Goblet squat                   │  ▶   │ play badge; tap = How-to sheet. Replaces the
- 3 × 8–12 reps · rest 1:30      └──────┘ How-to pill. Adds 0 height (exercise-clip.md)
- ┌ suggestion ──────────────────────────┐ --accent-soft r-md padding 12
- │ Suggested 42.5 kg                    │ --fs-title --fw-semi --accent
- │ You hit 12, 12, 12 last time. Up 2.5 │ --fs-small --text-2 (reason, logic-for-ui.md)
- └──────────────────────────────────────┘
- Set 1   40 kg × 12     [check]          set rows 52 high, tabular
- Set 2   40 kg × 11     [check]          logged: --text, tick --success; tap = edit
- Set 3   42.5 × 8–12    ← now            current: --accent-soft fill, --accent left bar 4
-                                           planned: --text-3 "— × 8–12"
- + Add set                                Ghost, only after all planned sets are logged
- Last time: 40 kg × 12, 12, 11 · Mon 1 Dec  --fs-small --text-3
- [note] "Seat on hole 4"                   last note for this exercise, if any, --text-2 italic
- [ Exercise note ]  [ ⋯ ]                  two Secondary pills 44, left-aligned
+ ┌──────┐┌─────┐ Goblet squat              header row, height max(72, text column)
+ │ clip ││ map │ [eq-dumbbell] [sets] 3 × 8–12    meta row (components.md), wraps by pair
+ │  ▶   ││ sm  │ [clock] 1:30
+ └──────┘└─────┘ thumb 72 (compact 64) + body map sm 72 high, 8 apart; name --fs-h2 --fw-bold
+ ┌ target ─────────────────────────────┐ --accent-soft r-md padding 12, height 72
+ │ 45 lb  [↑ +5 lb]     40 lb ▆▆▅      │ left: target --fs-stat --fw-bold --accent + delta chip
+ │                           12 12 11  │ right: rep bars of last time (components.md)
+ └─────────────────────────────────────┘
+ (1)  40 lb × 12            [check]     set rows 52 high, tabular; set number in a 28 circle --surface-3
+ (2)  40 lb × 11            [check]     logged: --text, tick --success; tap = edit
+ (3)  45 lb × 8–12          ← now       current: --accent-soft fill, --accent left bar 4
+                                        planned: --text-3 "— × 8–12"
+ [+]                                    Ghost icon button 44 "Add set", only after all planned sets are logged
+ [note] "Seat on hole 4"                last note for this exercise, if any, --text-2 italic (user's own words)
+ [note] [more]                          two Icon buttons 44 (aria "Exercise note", "More"), left-aligned
 ```
 
-- `⋯` opens the **Exercise action sheet**: "How to do it" (`info`), "Swap for easier: <name>" (`swap`), "Swap for harder: <name>" (`swap`), "Skip this exercise" (`skip`), "Add a set" (`plus`), "Remove last set" (`minus`, only if ≥ 1 logged), "Exercise note" (`note`). Swap rows only appear when the plan gives `easier`/`harder` (non-null).
-- The current set row is auto-scrolled into view (`block: nearest`) after each log and on entering the step; a clip thumbnail never changes this (rect rules in [exercise-clip.md](exercise-clip.md)).
-- Exercise with a clip: the How-to pill is replaced by the thumbnail (the ⋯ "How to do it" row stays). Without a clip: header exactly as drawn above.
-- Time-type exercises show "2 × 20–40 s" and set rows like "Set 1  35 s".
-- Bodyweight (equipment `bodyweight`): no suggestion card number; card text "Bodyweight. Aim for 6–10 clean reps." Weight shown in rows only if added weight was used ("BW + 5 kg").
-- Dumbbell: weight label "kg per dumbbell" (lb mode "lb per dumbbell"); volume uses the number as logged.
+- No caption "EXERCISE 2 OF 4" (the step strip shows it) and no sentences: the reason text from logic-for-ui.md becomes the delta chip + last-time rep bars, and is kept only as the target card's `aria-label`.
+- Header slot rules: clip → thumbnail (tap = How-to sheet). No clip → no thumbnail; the body map moves to the left edge and the name column widens by 80. The body map is always shown (muscles come from the plan, not the clip) and is also a tap target for the How-to sheet (44 min, it is 69×72).
+- `⋯` opens the **Exercise action sheet**: "How to do it" (`info`), "Swap for easier: <name>" (`arrow-down`), "Swap for harder: <name>" (`arrow-up`), "Skip this exercise" (`skip`), "Add a set" (`plus`), "Remove last set" (`minus`, only if ≥ 1 logged), "Exercise note" (`note`). Swap rows only appear when the plan gives `easier`/`harder` (non-null).
+- The current set row is auto-scrolled into view (`block: nearest`) after each log and on entering the step; header visuals never change this (rect rules in [exercise-clip.md](exercise-clip.md)). At 375×667 the content area is ≈ 299: header 72 + 12 + target 72 + 12 leaves 131 for set rows, so the "now" row (52) is visible without scrolling for set 1–2 and by auto-scroll after.
+- First time (no history): target card shows a `1st` chip and the plan's `start` text (`--fs-body`, coach content) instead of number + chip + bars.
+- Time type: meta "2 × 20–40 s"; target card big number is the seconds target ("40 s"), bars are seconds; set rows "(1)  35 s".
+- Bodyweight: target big number is the reps goal ("10 reps"), no weight; rows show weight only if added ("BW + 5 lb").
+- Dumbbell: dock weight label "lb each" (kg mode "kg each"); volume uses the number as logged.
+- ~~Text header with caption, How-to pill, suggestion sentence and "Last time" sentence~~: replaced by D-008 (user: too much text).
 
 ### Dock: logging state
 
 ```
 ┌─────────────────────────────┐  --surface-1, top border 1px --line, radius r-xl top corners
-│ WEIGHT · kg per dumbbell    │  caption 18 high
-│ [ − ]     42.5 kg     [ + ] │  stepper, --tap-log
-│ REPS · target 8–12          │  caption
+│ WEIGHT · lb each            │  caption 18 high
+│ [ − ]      45 lb      [ + ] │  stepper, --tap-log, step 5 lb (barbell 2.5 lb)
+│ REPS · 8–12                 │  caption
 │ [ − ]      12 reps    [ + ] │  stepper, --tap-log
 │ [        Log set 3        ] │  Primary, --tap-log, label "Log set 3 of 3"
 └─────────────────────────────┘  + safe-area bottom
@@ -105,7 +105,7 @@ The dock morphs (height animates `--dur-base`) into the rest panel. Same top edg
 
 ```
 ┌─────────────────────────────┐
-│ REST            Next: set 3 │  caption --text-2; right: "Next: set 3 · 42.5 kg × 8–12" or "Next: Push-up"
+│ REST            Next: set 3 │  caption --text-2; right: "Next: (3) 45 lb × 8–12" or "Next: Push-up"
 │          1:12               │  --fs-timer --fw-heavy tabular, centred
 │ ━━━━━━━━━━━━━━━━░░░░░░░░░░  │  6 high progress, --accent shrinking to the left
 │ [ −15 s ] [ +15 s ] [ Skip ]│  three buttons --tap-log high, equal width, 8 gap; Skip = Primary
@@ -119,27 +119,29 @@ The dock morphs (height animates `--dur-base`) into the rest panel. Same top edg
 
 ## 3. How-to sheet
 
-Bottom sheet, 92% height. From the How-to pill, the ⋯ menu, and exercise names in Plan.
+Bottom sheet, 92% height. From the card thumbnail or body map, the ⋯ menu, and exercises in Plan. The clip is the how-to; words are the backup.
 ```
- Goblet squat                         [×]   sticky header
- ┌───────────────┐                          clip player, only if the exercise has a clip:
- │  video loop   │                          square min(width, 40vh), autoplay muted loop
- └───────────────┘                          unless reduced motion / blocked (exercise-clip.md)
- Side view · loops 3 s                      --fs-caption --text-3
- quads · glutes · dumbbell                  chips neutral
- HOW TO                                     caption --text-2
- 1  Hold a dumbbell at your chest.          numbered list, number in 24 circle --surface-3
- 2  Sit down between your heels.            text --fs-body, 12 between items
- 3  Stand up.
- THINK ABOUT                                caption
- • Chest up                                 bullets --accent dot
- AVOID                                      caption
- • Heels lifting                            bullets --danger dot
+ Goblet squat  [eq-dumbbell]          [×]   sticky header (name --fs-title, equipment icon 20)
+ ┌─────────────────────────────┐            clip player (exercise-clip.md), square min(width, 40vh)
+ │       video loop            │            no clip → this block is absent
+ └─────────────────────────────┘
+ ┌────────────┐  MAIN                       body map lg (168 high), left
+ │ front back │  [● Quads] [● Glutes]       muscle chips (components.md), right column, wrap;
+ │  body map  │  HELPS                      captions --fs-caption --text-3, the only labels
+ └────────────┘  [● Inner thighs] [● Abs]
+ [chevron] Steps · 4                        accordion row 56: collapsed when a clip exists,
+   1  Hold a dumbbell at your chest.        expanded when not; inside: numbered steps (24 circle),
+   2  Sit down between your heels.          then cues with [check] --success, then mistakes with
+   [check] Chest up                         [close] --danger: no "THINK ABOUT"/"AVOID" captions
+   [close] Heels lifting
  ── sticky footer ──
- [ Easier: <name> ] [ Harder: <name> ]      two Secondary 52, only those that exist;
+ [arrow-down Leg press] [arrow-up Split squat]   two Secondary 52 (only those that exist),
                                             hidden when opened outside a workout
 ```
-- All text from plan.json `exercises[]`. ~~No images in v1 (rejected: GIFs/videos: licensing and offline size; the coach writes steps instead).~~ Superseded by D-007 (2026-12-08): our own Godot-rendered clips solve licensing, ≤ 400 KB each and cached on view; text steps stay and never depend on the clip. Player rules: [exercise-clip.md](exercise-clip.md).
+- All training text from plan.json `exercises[]`; muscle names from the components.md table.
+- Accordion open/closed state is remembered per session (not per exercise). Expanding scrolls the steps into view.
+- ~~No images in v1 (rejected: GIFs/videos: licensing and offline size; the coach writes steps instead).~~ Superseded by D-007/D-008: own Godot clips with glowing muscles; text steps stay and never depend on the clip. Player rules: [exercise-clip.md](exercise-clip.md).
+- Rects at 375×667 (sheet ≈ 613): header 52 + clip 267 + 12 + map 168 = 499, so the Steps row starts at ≈ 511 and stays on screen without scrolling. At 390×844: 52 + 338 + 12 + 168 = 570 of 776.
 
 ## 4. Swap
 
@@ -170,7 +172,7 @@ From the step strip or ⋯. Rows (56): status icon (tick / skip / current dot / 
 
 ## 8. Cooldown step
 
-Same layout as warm-up with "COOL-DOWN · 3 min", headline "Nice work. Breathe it out.", plan `cooldown[]` checklist. Dock: Primary "Finish workout" (64). Optional, so no skip button needed.
+Same layout as warm-up: "Cool-down [clock] 3 min (ring)", plan `cooldown[]` checklist, no tiles. Dock: Primary "Finish workout" (64). Optional, so no skip button needed.
 
 ## 9. Finish and discard
 

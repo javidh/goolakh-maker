@@ -32,4 +32,9 @@ mut app/js/clips.js "if (!c || !SAFE.test(c.mp4 || \"\") || !SAFE.test(c.poster 
 mut app/js/clips.js "if (!r.ok) return NO_CLIPS;" "" "404 manifest still parsed" tests/unit/clips.test.mjs
 mut app/sw.js "status: 206" "status: 200" "sw answers ranges with 200" tests/unit/sw.test.mjs
 mut app/sw.js "if (hit) return hit;" "" "clips not cache-first" tests/unit/sw.test.mjs
+mut app/js/store.js "weight: typeof x.weight === \"number\" ? x.weight / KG_PER_LB : x.weight" "weight: x.weight" "kg data not migrated" tests/unit/store.test.mjs
+mut app/js/format.js "return bar ? 2.5 : 5;" "return 5;" "barbell steps 5 lb" tests/unit/format.test.mjs
+mut app/js/progression.js "const step = weightStep(base.equipment, \"lb\");" "const step = increment;" "deload rounds to increment" tests/unit/progression.test.mjs
+mut app/js/plan.js "throw new PlanError(\`plan version" "if (0) throw new PlanError(\`plan version" "v1 plan not explained" tests/unit/plan.test.mjs
+mut app/js/muscles.js "if (!prim.includes(m) && !sec.includes(m)) sec.push(m);" "if (!sec.includes(m)) sec.push(m);" "secondary beats primary in the union" tests/unit/muscles.test.mjs
 exit $survived

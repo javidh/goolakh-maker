@@ -10,14 +10,14 @@
 //   Range header) and Range requests are answered with 206 slices of the cached file, which iOS Safari needs.
 //   anim/manifest.json stays network-first like the plan.
 // Classic script (no modules) so it runs on every iOS version that runs the app.
-var VERSION = "0.2.0";
+var VERSION = "0.3.0";
 var CACHE = "goolakh-" + VERSION;
 var CLIPS = "goolakh-clips";
 var CORE = [
   "./", "index.html", "styles.css", "config.js", "manifest.webmanifest", "plan.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
   "js/app.js", "js/plan.js", "js/schedule.js", "js/progression.js", "js/log.js", "js/stats.js", "js/format.js",
-  "js/store.js", "js/backup.js", "js/backup-io.js", "js/feedback-queue.js", "js/feedback.js", "js/clips.js",
+  "js/store.js", "js/backup.js", "js/backup-io.js", "js/feedback-queue.js", "js/feedback.js", "js/clips.js", "js/muscles.js", "body-map.svg",
   "js/ui/dom.js", "js/ui/icons.js", "js/ui/components.js", "js/ui/device.js",
   "js/screens/welcome.js", "js/screens/today.js", "js/screens/workout.js", "js/screens/done.js",
   "js/screens/history.js", "js/screens/progress.js", "js/screens/plan.js", "js/screens/settings.js",

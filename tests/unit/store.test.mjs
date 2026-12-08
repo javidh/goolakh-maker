@@ -62,8 +62,8 @@ test("requestPersist statuses", async () => {
 test("empty state has no settings (-> welcome); defaults fill in once saved", () => {
   const s = emptyState();
   assert.equal(s.settings, null);
-  const t = withSettings(s, { units: "lb" });
-  assert.equal(t.settings.units, "lb");
+  const t = withSettings(s, { units: "kg" });
+  assert.equal(t.settings.units, "kg");
   assert.equal(t.settings.theme, "dark");
   assert.equal(t.settings.sound, true);
   assert.deepEqual(t.settings.swaps, {});
@@ -79,4 +79,26 @@ test("putSession tracks the active session; deleteSession", () => {
   assert.equal(s.sessions.length, 1);
   s = deleteSession(s, "1");
   assert.equal(s.sessions.length, 0);
+});
+
+// D-008: schema 2 stores weights in lb. Data saved by schema 1 (kg) is converted on load.
+test("migrate schema 1 (kg) -> 2 (lb): weights converted at full precision, kg display unchanged", async () => {
+  const { toDisplay } = await import("../../app/js/format.js");
+  const v1 = { schema: 1, createdAt: "2026-01-01T00:00:00.000Z", activeSessionId: null, settings: { units: "kg", theme: "dark", swaps: {} },
+    sessions: [done("1", "A", "2026-01-05T10:00:00Z", [[{ weight: 12, reps: 10 }, { weight: 42.5, reps: 8 }], [{ seconds: 30 }]])] };
+  const m = migrate(v1);
+  assert.equal(m.schema, 2);
+  const [a, b] = m.sessions[0].entries[0].sets;
+  assert.ok(Math.abs(a.weight - 12 / 0.45359237) < 1e-9);
+  assert.equal(toDisplay(a.weight, "kg"), 12);
+  assert.equal(toDisplay(b.weight, "kg"), 42.5);
+  assert.equal(m.sessions[0].entries[1].sets[0].weight, null, "bodyweight/time sets stay null");
+  assert.equal(m.settings.units, "kg", "a user who chose kg keeps kg");
+  assert.equal(v1.sessions[0].entries[0].sets[0].weight, 12, "input not mutated");
+});
+
+test("a schema-1 user who never picked units gets lb; new users default to lb", () => {
+  const m = migrate({ schema: 1, sessions: [], settings: { theme: "dark" }, activeSessionId: null });
+  assert.equal(m.settings.units, "lb");
+  assert.equal(withSettings(emptyState(), {}).settings.units, "lb");
 });

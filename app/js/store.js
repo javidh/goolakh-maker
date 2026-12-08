@@ -2,11 +2,13 @@
 // The whole state is one JSON document under one key. Schema version + migrations live here; pure apart from the
 // backends, which take the browser objects as arguments so node tests can pass fakes.
 //
-// State (schema 1): { schema, createdAt, sessions: [Session (log.js)], activeSessionId (unfinished session | null),
+// State (schema 2; weights in lb, D-008): { schema, createdAt, sessions: [Session (log.js)], activeSessionId (unfinished session | null),
 //   settings: null (first run -> #/welcome) | { units, theme, sound, vibrate, wake, createdAt, installHintShown,
 //             persist, lastBackupAt, backupNagAt, swaps: { plannedId: chosenId } } }
 
-export const SCHEMA = 1;
+import { KG_PER_LB } from "./format.js";
+
+export const SCHEMA = 2; // 2 (D-008): set weights in lb
 const KEY = "goolakh-state";
 
 export function emptyState(now = new Date()) {
@@ -14,7 +16,7 @@ export function emptyState(now = new Date()) {
 }
 
 export const DEFAULT_SETTINGS = {
-  units: "kg", theme: "dark", sound: true, vibrate: true, wake: true, createdAt: null,
+  units: "lb", theme: "dark", sound: true, vibrate: true, wake: true, createdAt: null,
   installHintShown: false, persist: null, lastBackupAt: null, backupNagAt: null, swaps: {},
 };
 
@@ -26,6 +28,14 @@ export function withSettings(state, patch) {
 // migrations[n] turns a schema-n document into schema n+1. Schema 0 = anything saved before a schema field existed.
 const migrations = {
   0: (d) => ({ ...emptyState(), ...d, sessions: Array.isArray(d.sessions) ? d.sessions : [], settings: d.settings || null, schema: 1 }),
+  // 1 -> 2 (D-008): weights were kg, now lb (full precision, so kg display shows the same numbers); a user who
+  // never chose units moves to the new default, lb.
+  1: (d) => ({
+    ...d, schema: 2,
+    settings: d.settings ? { ...d.settings, units: d.settings.units || "lb" } : null,
+    sessions: d.sessions.map((s) => ({ ...s, entries: (s.entries || []).map((e) => ({ ...e,
+      sets: (e.sets || []).map((x) => ({ ...x, weight: typeof x.weight === "number" ? x.weight / KG_PER_LB : x.weight })) })) })),
+  }),
 };
 
 export class NewerDataError extends Error {}

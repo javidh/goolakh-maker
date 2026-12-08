@@ -1,12 +1,13 @@
 // Workout in progress (ui/workout.md). One tap per set: the dock's steppers come prefilled.
 import { h, clear } from "../ui/dom.js";
-import { icon } from "../ui/icons.js";
-import { sheet, actionSheet, dialog, toast, stepper, numericSheet, noteSheet, toggleRow, clipThumb } from "../ui/components.js";
+import { icon, eqIcon } from "../ui/icons.js";
+import { sheet, actionSheet, dialog, toast, stepper, numericSheet, noteSheet, toggleRow, clipThumb, bodyMap, metaRow, ring, repBarsEl, deltaChip, exTile } from "../ui/components.js";
 import { unlockAudio, beep, vibrate } from "../ui/device.js";
 import { activeSession, putSession, deleteSession, withSettings } from "../store.js";
 import * as L from "../log.js";
-import { suggest, prefill } from "../progression.js";
-import { setIsPR } from "../stats.js";
+import { suggest, prefill, lastPerformances } from "../progression.js";
+import { setIsPR, repBars, ringValue } from "../stats.js";
+import { exerciseMuscles, workoutMuscles } from "../muscles.js";
 import { exerciseById, workoutById } from "../plan.js";
 import { fmtWeight, fmtRange, fmtSetsReps, fmtClock, fmtNum, toDisplay, fromDisplay, unitLabel, weightStep, roundTyped, fmtDay } from "../format.js";
 import { howToSheet } from "./plan.js";
@@ -70,12 +71,20 @@ function checklistStep(ctx, s, w, step, save) {
   const secs = list.reduce((n, x) => n + x.seconds, 0);
   const rows = list.map((x, i) => h("button.check-row", { role: "checkbox", "aria-checked": String(!!checks[i]), onclick: () => save(L.toggleCheck(s, step, i)) },
     h("span.box", checks[i] ? icon("check") : null), h("span.txt", x.text), h("span.num.t2", fmtClock(x.seconds))));
-  const names = s.entries.map((e) => ctx.exerciseName(e.exerciseId));
+  const done = checks.filter(Boolean).length;
+  const title = step === "warmup" ? "Warm-up" : "Cool-down";
+  const plan = ctx.plan;
+  const ids = s.entries.map((e) => e.exerciseId);
   const content = h("div.stack",
-    h("div.caption", `${step === "warmup" ? "WARM-UP" : "COOL-DOWN"} · ${Math.ceil(secs / 60)} min`),
-    h("h1.h2", step === "warmup" ? "Get warm, then get strong." : "Nice work. Breathe it out."),
+    h("div", { style: { display: "flex", alignItems: "center", gap: "var(--sp-3)" } },
+      h("h1.h2", { style: { flex: 1 } }, title),
+      metaRow([{ icon: "clock", text: `${Math.ceil(secs / 60)} min`, label: `about ${Math.ceil(secs / 60)} minutes` }]),
+      ring({ value: ringValue(done, list.length), text: String(done), size: 32, label: `${done} of ${list.length} done` })),
     h("div.group", rows),
-    step === "warmup" ? h("p.small.t2", `Coming up: ${names.join(", ")}`) : null);
+    step === "warmup" ? h("div.tiles-row", ids.map((id) => {
+      const ex = exerciseById(plan, id);
+      return exTile({ clip: ctx.clipFor(id), equipment: ex.equipment, size: 40, label: ex.name });
+    }), bodyMap(workoutMuscles(plan, ids), "xs")) : null);
   const first = s.entries.findIndex((e) => e.status === "todo");
   const dock = step === "warmup"
     ? h("div", checks.some(Boolean) ? null : h("button.btn.ghost", { onclick: () => save(L.goTo(s, first < 0 ? "cooldown" : first)) }, "Skip warm-up"),
@@ -85,21 +94,34 @@ function checklistStep(ctx, s, w, step, save) {
 }
 
 // ---------- exercise step ----------
+/** The sentence the target card replaced (D-008): kept as its aria-label. */
 function reasonText(sug, units) {
   const vals = sug.lastValues.join(", ");
-  if (sug.status === "first") return "First time: pick a weight you could do 2–3 more reps with.";
-  if (sug.status === "up") return sug.weight !== null && sug.weight !== sug.lastWeight ? `You hit ${vals} last time. Up ${fmtWeight(sug.increment, units)}.` : `You hit ${vals} last time. Go for more.`;
-  if (sug.status === "deload") return `Tough two sessions. Drop to ${fmtWeight(sug.weight, units)} and build back.`;
-  return `Last time ${vals}. Same ${sug.weight !== null ? "weight" : "plan"}, chase ${sug.target[1]}${sug.type === "time" ? " s" : "s"}.`;
+  if (sug.status === "first") return `First time: pick a weight you could do 2–3 more reps with. Start: ${sug.start}`;
+  const lead = sug.weight !== null ? `Suggested ${fmtWeight(sug.weight, units)}. ` : "";
+  if (sug.status === "up") return sug.delta && sug.delta.kind === "up" ? `${lead}You hit ${vals} last time. Up ${fmtWeight(sug.delta.lb, units)}.` : `${lead}You hit ${vals} last time. Go for more.`;
+  if (sug.status === "deload") return `${lead}Tough two sessions. Drop to ${fmtWeight(sug.weight, units)} and build back.`;
+  return `${lead}Last time ${vals}. Same ${sug.weight !== null ? "weight" : "plan"}, chase ${sug.target[1]}${sug.type === "time" ? " s" : "s"}.`;
 }
 
-function setText(set, units) {
+export function setText(set, units) {
   const v = set.seconds !== null && set.seconds !== undefined && set.reps === null ? `${set.seconds} s` : null;
   const w = set.weight;
   if (v) return w ? `${fmtWeight(w, units)} · ${v}` : v;
   if (w === null || w === undefined) return `${set.reps} reps`;
   return `${fmtWeight(w, units)} × ${set.reps}`;
 }
+
+/** Meta pairs for a slot: equipment, sets x range, rest (ui/components.md "Meta row"). */
+export function slotMeta(ex, slot, planned = slot.sets) {
+  const unit = slot.type === "time" ? "seconds" : "reps";
+  return metaRow([
+    { node: eqIcon(ex.equipment) },
+    { icon: "sets", text: fmtSetsReps({ ...slot, sets: planned }), label: `${planned} sets of ${slot.reps[0]} to ${slot.reps[1]} ${unit}${slot.perSide ? " per side" : ""}` },
+    { icon: "clock", text: fmtClock(slot.restSeconds), label: `rest ${restWords(slot.restSeconds)}` },
+  ]);
+}
+const restWords = (sec) => { const m = Math.floor(sec / 60), r = sec % 60; return m ? `${m} minute${m > 1 ? "s" : ""}${r ? ` ${r}` : ""}` : `${r} seconds`; };
 
 function exerciseStep(ctx, s, w, i, save) {
   const plan = ctx.plan;
@@ -119,52 +141,51 @@ function exerciseStep(ctx, s, w, i, save) {
   }
   const d = ui.draft;
   const isTime = slot.type === "time";
-  const bodyweight = ex.equipment === "bodyweight";
   const rangeLabel = `${fmtRange(slot.reps)}${isTime ? " s" : ""}`;
 
-  // ---- content
-  const idxOf = s.entries.filter((x, j) => j <= i).length;
-  const lastSets = sug.lastAt ? sug.lastValues : [];
+  // ---- set rows
   const note = L.lastNote(ctx.state.sessions, e.exerciseId);
   const rows = [];
   e.sets.forEach((set, k) => {
     const pr = setIsPR(ctx.state.sessions, s, e.exerciseId, set);
-    rows.push(h("button.setrow" + (ui.flash === `${i}:${k}` ? ".flash" : ""), { "data-testid": `set-row-${k}`, onclick: () => editSet(ctx, s, i, k) },
-      h("span.n", `Set ${k + 1}`), h("span.v", setText(set, units)), pr ? h("span.chip.pr", icon("trophy"), "PR") : null, h("span.tick", icon("check"))));
+    rows.push(h("button.setrow" + (ui.flash === `${i}:${k}` ? ".flash" : ""), { "data-testid": `set-row-${k}`, "aria-label": `Set ${k + 1}: ${setText(set, units)}${pr ? ", PR" : ""}. Tap to edit`, onclick: () => editSet(ctx, s, i, k) },
+      h("span.setn", String(k + 1)), h("span.v", setText(set, units)), pr ? h("span.chip.pr", icon("trophy"), "PR") : null, h("span.tick", icon("check"))));
   });
   for (let k = setIdx; k < planned; k++) {
     const cur = k === setIdx;
-    const wTxt = !d.showWeight ? "" : `${fmtNum(toDisplay(d.weight, units))} × `;
+    const wTxt = !d.showWeight ? "" : `${fmtWeight(d.weight || 0, units)} × `;
     rows.push(h("div.setrow" + (cur ? ".current" : ".planned"), { "data-testid": `set-row-${k}` },
-      h("span.n", `Set ${k + 1}`), h("span.v", cur ? `${wTxt}${rangeLabel}` : `— × ${rangeLabel}`), cur ? h("span.small.t2", "← now") : null));
+      h("span.setn", String(k + 1)), h("span.v", cur ? `${wTxt}${rangeLabel}` : `— × ${rangeLabel}`), cur ? h("span.small.t2", "← now") : null));
   }
   ui.flash = null;
 
-  let suggestion;
-  if (bodyweight && !isTime && sug.status === "first") suggestion = h("div.sugg", h("div.title", "Bodyweight."), h("div.small.t2", `Aim for ${rangeLabel} clean reps.`));
-  else if (sug.status === "first") suggestion = h("div.sugg", h("div.title", slot.start), h("div.small.t2", reasonText(sug, units)));
-  else if (sug.weight === null) suggestion = h("div.sugg", h("div.title", isTime ? `Aim for ${rangeLabel}` : `Aim for ${rangeLabel} reps`), h("div.small.t2", reasonText(sug, units)));
-  else suggestion = h("div.sugg", h("div.title", `Suggested ${fmtWeight(sug.weight, units)}`), h("div.small.t2", reasonText(sug, units)));
+  // ---- target card: number + delta chip + last-time rep bars; the old sentence is its aria-label
+  let lead;
+  if (sug.status === "first") lead = [h("span.chip.accent", "1st"), h("span", slot.start)];
+  else if (sug.weight !== null) lead = [h("span.big", fmtWeight(sug.weight, units)), deltaChip(sug.delta, units)];
+  else lead = [h("span.big", isTime ? `${slot.reps[1]} s` : `${slot.reps[1]} reps`), deltaChip(sug.delta, units)];
+  const last = lastPerformances(ctx.state.sessions, e.exerciseId, s.id, 1)[0];
+  const target = h("div.target", { "data-testid": "target", role: "group", "aria-label": reasonText(sug, units) },
+    h("div.lead", lead), last ? repBarsEl(repBars(last.sets, slot.reps, slot.type), units) : null);
 
-  const caption = h("div.caption", `EXERCISE ${idxOf} OF ${s.entries.length} · ${ex.equipment}`);
-  const target = h("p.t2", `${fmtSetsReps({ ...slot, sets: planned })}${slot.perSide ? " per side" : ""}${isTime ? "" : " reps"} · rest ${fmtClock(slot.restSeconds)}`);
+  // ---- header: clip thumb (if any) + body map (tap = How-to) + name and meta
   const openHowTo = () => howToSheet(ctx, ex.id, { inWorkout: { s, i } });
   const clip = ctx.clipFor(ex.id);
-  // with a clip, the poster thumbnail replaces the How-to pill and sits beside caption + name + target (0 pt extra)
-  const head = clip
-    ? [h("div.ex-top", h("div.ex-text", caption, h("h1.h2", ex.name), target), clipThumb({ clip, name: ex.name, onclick: openHowTo }))]
-    : [caption, h("div.ex-head", h("h1.h2", ex.name), h("button.pill", { onclick: openHowTo }, icon("info"), "How-to")), target];
+  const header = h("div.ex-hdr",
+    clip ? clipThumb({ clip, name: ex.name, onclick: openHowTo }) : null,
+    h("button.bm-btn", { "aria-label": `How to do ${ex.name}, muscles`, onclick: openHowTo }, bodyMap(exerciseMuscles(plan, ex.id), "sm")),
+    h("div.ex-text", h("h1.h2", ex.name), slotMeta(ex, slot, planned)));
+
   const content = h("div.stack",
-    ...head,
-    suggestion,
+    header,
+    target,
     h("div", rows),
-    allDone ? h("button.btn.ghost", { onclick: () => save(L.addPlannedSet(s, i)) }, icon("plus"), "Add set") : null,
-    lastSets.length ? h("p.small.t3", `Last time: ${sug.lastWeight !== null ? fmtWeight(sug.lastWeight, units) + " × " : ""}${lastSets.join(", ")}${isTime ? " s" : ""} · ${fmtDay(sug.lastAt)}`) : null,
+    allDone ? h("button.ib", { "aria-label": "Add set", style: { color: "var(--accent)" }, onclick: () => save(L.addPlannedSet(s, i)) }, icon("plus")) : null,
     note ? h("p.note-line", icon("note"), `“${note}”`) : null,
     e.note ? h("p.note-line", icon("note"), `Today: “${e.note}”`) : null,
-    h("div", { style: { display: "flex", gap: "var(--sp-2)" } },
-      h("button.pill", { style: { minHeight: "44px" }, onclick: () => exerciseNote(ctx, s, i) }, "Exercise note"),
-      h("button.pill", { style: { minHeight: "44px" }, "aria-label": "Exercise menu", onclick: () => exerciseMenu(ctx, s, i) }, icon("more"))));
+    h("div.iconrow",
+      h("button.ib", { "aria-label": "Exercise note", onclick: () => exerciseNote(ctx, s, i) }, icon("note")),
+      h("button.ib", { "aria-label": "More", onclick: () => exerciseMenu(ctx, s, i) }, icon("more"))));
 
   // ---- dock
   const now = Date.now();
@@ -187,10 +208,10 @@ function logDock(ctx, s, i, slot, ex, d, save, planned, setIdx) {
   const out = [];
   if (d.showWeight) {
     const disp = toDisplay(d.weight || 0, units);
-    const step = weightStep(ex.increment, units);
+    const step = weightStep(ex.equipment, units);
     const pf = d.prefill.weight === null ? 0 : toDisplay(d.prefill.weight, units);
-    out.push(h("div", h("span.caption.step-label", `WEIGHT · ${unitLabel(units)}${ex.equipment === "dumbbell" ? " per dumbbell" : ""}`),
-      stepper({ name: "weight", value: disp, unit: unitLabel(units), step, max: units === "lb" ? 2200 : 999, prefill: pf, format: fmtNum,
+    out.push(h("div", h("span.caption.step-label", `WEIGHT · ${unitLabel(units)}${ex.equipment === "dumbbell" ? " each" : ""}`),
+      stepper({ name: "weight", value: disp, unit: unitLabel(units), step, max: 999, prefill: pf, format: fmtNum,
         onchange: (v) => { d.weight = fromDisplay(v, units); },
         onTapValue: () => numericSheet({ title: "Weight", kind: "weight", value: fmtNum(toDisplay(d.weight || 0, units)), max: 999, round: (v) => roundTyped(v, units), done: (v) => { d.weight = fromDisplay(v, units); ctx.render(); } }) })));
   } else {
@@ -297,7 +318,7 @@ function editSet(ctx, s, i, k) {
   const body = [];
   if (set.weight !== null || ex.equipment !== "bodyweight") {
     body.push(h("span.caption.step-label", `WEIGHT · ${unitLabel(units)}`),
-      stepper({ name: "weight", value: toDisplay(v.weight || 0, units), unit: unitLabel(units), step: weightStep(ex.increment, units), max: 999, format: fmtNum, onchange: (x) => { v.weight = fromDisplay(x, units); } }));
+      stepper({ name: "weight", value: toDisplay(v.weight || 0, units), unit: unitLabel(units), step: weightStep(ex.equipment, units), max: 999, format: fmtNum, onchange: (x) => { v.weight = fromDisplay(x, units); } }));
   }
   body.push(h("span.caption.step-label", { style: { marginTop: "var(--sp-3)" } }, isTime ? "SECONDS" : "REPS"),
     stepper({ name: isTime ? "seconds" : "reps", value: v.value, unit: isTime ? "s" : "reps", step: isTime ? 5 : 1, max: isTime ? 600 : 99, onchange: (x) => { v.value = x; } }));
@@ -322,8 +343,8 @@ function exerciseMenu(ctx, s, i) {
   const ex = exerciseById(plan, e.exerciseId);
   actionSheet(ex.name, [
     { icon: "info", label: "How to do it", onclick: () => howToSheet(ctx, ex.id, { inWorkout: { s, i } }) },
-    ex.easier && { icon: "swap", label: `Swap for easier: ${ctx.exerciseName(ex.easier)}`, onclick: () => swapSheet(ctx, i, ex.easier) },
-    ex.harder && { icon: "swap", label: `Swap for harder: ${ctx.exerciseName(ex.harder)}`, onclick: () => swapSheet(ctx, i, ex.harder) },
+    ex.easier && { icon: "arrow-down", label: `Swap for easier: ${ctx.exerciseName(ex.easier)}`, onclick: () => swapSheet(ctx, i, ex.easier) },
+    ex.harder && { icon: "arrow-up", label: `Swap for harder: ${ctx.exerciseName(ex.harder)}`, onclick: () => swapSheet(ctx, i, ex.harder) },
     { icon: "skip", label: e.sets.length ? "Done with this exercise" : "Skip this exercise", onclick: () => skip(ctx, i) },
     { icon: "plus", label: "Add a set", onclick: () => ctx.commit((st) => putSession(st, L.addPlannedSet(activeSession(st), i))) },
     e.sets.length && { icon: "minus", label: "Remove last set", onclick: () => ctx.commit((st) => putSession(st, L.removeLastSet(activeSession(st), i))) },

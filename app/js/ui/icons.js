@@ -31,11 +31,38 @@ const P = {
   shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-4.5"/>',
   alert: '<path d="M12 3L2 20h20z"/><path d="M12 10v4M12 17v.5"/>',
   chevron: '<path d="M9 5l7 7-7 7"/>',
+  "chevron-down": '<path d="M5 9l7 7 7-7"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  sets: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  weight: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
+  "arrow-up": '<path d="M12 19V5M6 11l6-6 6 6"/>',
+  "arrow-down": '<path d="M12 5v14M6 13l6 6 6-6"/>',
+  "arrow-flat": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  "eq-barbell": '<path d="M5 12h14"/><rect x="5" y="7" width="2.5" height="10" rx=".5"/><rect x="2.5" y="9" width="2" height="6" rx=".5"/><rect x="16.5" y="7" width="2.5" height="10" rx=".5"/><rect x="19.5" y="9" width="2" height="6" rx=".5"/>',
+  "eq-dumbbell": '<path d="M8 12h8"/><rect x="4" y="8" width="4" height="8" rx="1"/><rect x="16" y="8" width="4" height="8" rx="1"/>',
+  "eq-machine": '<rect x="7" y="4" width="10" height="3.5" rx=".5"/><rect x="7" y="8.5" width="10" height="3.5" rx=".5"/><rect x="7" y="13" width="10" height="3.5" rx=".5"/><rect x="7" y="17.5" width="10" height="3.5" rx=".5"/><path d="M17 10.2h3"/>',
+  "eq-cable": '<circle cx="12" cy="5" r="2.5"/><path d="M12 7.5V17"/><path d="M8 17h8l-1 3H9z"/>',
+  "eq-bodyweight": '<circle cx="12" cy="4.5" r="2"/><path d="M12 7v7M7 10h10M12 14l-3 7M12 14l3 7"/>',
+  "eq-kettlebell": '<path d="M9 9a3 3 0 0 1 6 0"/><path d="M8 9h8l2 4a6 6 0 0 1-6 8 6 6 0 0 1-6-8z"/>',
+  "eq-bench": '<path d="M3 11h18M6 11v7M18 11v7M10 11v4h4v-4"/>',
+  "eq-other": '<circle cx="12" cy="12" r="9"/><circle cx="8" cy="12" r=".8"/><circle cx="12" cy="12" r=".8"/><circle cx="16" cy="12" r=".8"/>',
   down: '<path d="M5 9l7 7 7-7"/>',
   up: '<path d="M12 19V5M6 11l6-6 6 6"/>',
   flat: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   dn: '<path d="M12 5v14M6 13l6 6 6-6"/>',
 };
+
+export const EQUIPMENT_LABEL = { barbell: "Barbell", dumbbell: "Dumbbell", machine: "Machine", cable: "Cable", bodyweight: "Bodyweight", kettlebell: "Kettlebell", bench: "Bench", other: "Other" };
+
+/** Equipment icon with its accessible label (ui/components.md "Equipment icon"). */
+export function eqIcon(equipment, size = 20) {
+  const s = icon("eq-" + (EQUIPMENT_LABEL[equipment] ? equipment : "other"));
+  s.removeAttribute("aria-hidden");
+  s.setAttribute("role", "img");
+  s.setAttribute("aria-label", EQUIPMENT_LABEL[equipment] || "Other");
+  s.style.width = s.style.height = size + "px";
+  return s;
+}
 
 export function icon(name, cls = "") {
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");

@@ -47,7 +47,7 @@ export function render(ctx) {
   const content = h("div.screen",
     h("div.caption.section-cap", "DISPLAY"),
     h("div.group",
-      h("div.row", h("div.main", "Units"), segmented("units", [["kg", "kg"], ["lb", "lb"]], st.units || "kg", (v) => ctx.setSettings({ units: v }))),
+      h("div.row", h("div.main", "Units"), segmented("units", [["lb", "lb"], ["kg", "kg"]], st.units || "lb", (v) => ctx.setSettings({ units: v }))),
       h("div.row", { style: { flexWrap: "wrap" } }, h("div.main", "Appearance"),
         segmented("theme", [["dark", "Dark"], ["light", "Light"], ["system", "System"]], st.theme || "dark", (v) => { ctx.setSettings({ theme: v }); setTimeout(() => window.goolakhApplyTheme(), 0); }))),
     h("div.caption.section-cap", "WORKOUT"),

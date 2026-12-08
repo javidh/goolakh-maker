@@ -12,7 +12,7 @@ test("app loads offline after the first visit", async ({ page, context }) => {
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole("button", { name: "Start Workout A" })).toBeVisible();
-  await expect(page.getByText("Fixture plan").or(page.getByText("Week 1 of 2 · Learn"))).toBeVisible();
+  await expect(page.getByRole("img", { name: "Week 1 of 2 · Learn" })).toBeVisible();
 });
 
 test("clips are cached once viewed and play offline; unviewed clips are not prefetched", async ({ page, context }) => {

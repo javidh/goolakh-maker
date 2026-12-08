@@ -4,7 +4,7 @@ Pushed from the Today gear. Top bar: back, title "Settings", feedback. Inset-gro
 
 ```
  DISPLAY
- │ Units                    [ kg | lb ] │ segmented inside the row
+ │ Units                    [ lb | kg ] │ segmented inside the row, default lb (D-008)
  │ Appearance      [ Dark | Light | System ] │ default Dark
 
  WORKOUT

@@ -7,11 +7,12 @@ Owner: ui-designer (D-001). The swe builds exactly this; when something here is 
 | File | Covers |
 |---|---|
 | [tokens.md](tokens.md) | CSS custom properties: colour, type, spacing, radii, z, motion; base rules; icon list |
-| [components.md](components.md) | Top bar, tab bar, resume bar, buttons, stepper, numeric sheet, bottom sheet, dialog, toast, list row, chips, empty state |
+| [components.md](components.md) | Top bar, tab bar, resume bar, buttons, stepper, numeric sheet, sheets, dialog, toast, list row, chips, empty state, body map, equipment icon, meta row, ring, rep bars, sparkline, delta chip, clip |
 | [first-run.md](first-run.md) | Welcome, iPhone "install first" screen, hand-off into the first workout |
 | [today.md](today.md) | Today tab: next workout, week/phase, streak, resume |
 | [workout.md](workout.md) | Workout in progress: warm-up, exercise card, set logging dock, rest timer, how-to, swap, skip, notes, cooldown, leaving |
 | [exercise-clip.md](exercise-clip.md) | Exercise demo clips (D-007): where they show, autoplay vs tap, Low Power Mode, reduced motion, loading/offline/missing, rect rules |
+| [body-map.svg](body-map.svg) | Front/back body map, one `<g data-muscle>` per muscle id (D-008); component rules in components.md |
 | [workout-done.md](workout-done.md) | Summary: time, sets, volume, PRs |
 | [history.md](history.md) | Session list, session detail, edit, delete |
 | [progress.md](progress.md) | Exercise list and per-exercise chart of best set |
@@ -19,6 +20,14 @@ Owner: ui-designer (D-001). The swe builds exactly this; when something here is 
 | [settings.md](settings.md) | Units, appearance, rest timer, screen awake, backup/restore, storage status, iOS note, reset, about |
 | [feedback.md](feedback.md) | Always-available feedback button, overlay, my notes, offline queue, toast |
 | [logic-for-ui.md](logic-for-ui.md) | Numbers the UI shows and how they are derived (next workout, week, streak, suggested weight, PRs, volume) |
+
+## Visuals over text (D-008, user rule)
+
+Every screen leads with a picture: clip, body map, equipment icon, ring, bars, sparkline; numbers with icons instead of sentences. Rules:
+- A sentence on screen needs a reason: user-written notes, coach text the user asked for (inside a collapsed row or the How-to sheet), dialogs for destructive actions, and at most one short motivating line per screen.
+- No caption labels where an icon + unit says it. Captions allowed only as group names (MAIN / HELPS, WEIGHT / REPS in the dock).
+- Every visual carries the sentence it replaced as `aria-label` (VoiceOver users lose nothing).
+- Units: lb by default, kg as an option (Settings, first run).
 
 ## Navigation model
 
@@ -67,7 +76,7 @@ Hard rules:
 
 ## Copy voice
 
-Short, second person, playful-motivating, clean. Gym slang welcome, never insults, never body-shaming. "Goolakh" is used as a compliment ("Goolakh behaviour."), at most once per screen. Sentence case everywhere. Numbers with units: `42.5 kg`, `95 lb`, `8–12 reps`, `1:30`. Use the en dash for ranges and the multiplication sign for sets: `3 × 8–12`.
+Short, second person, playful-motivating, clean. Gym slang welcome, never insults, never body-shaming. "Goolakh" is used as a compliment ("Goolakh behaviour."), at most once per screen. Sentence case everywhere. Numbers with units: `95 lb` (default), `42.5 kg`, `8–12 reps`, `1:30`. Use the en dash for ranges and the multiplication sign for sets: `3 × 8–12`.
 
 ## Review
 

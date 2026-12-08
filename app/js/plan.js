@@ -2,6 +2,8 @@
 // validatePlan mirrors contract/validate.mjs; tests/unit/plan.test.mjs checks both agree.
 
 export const EQUIPMENT = ["barbell", "dumbbell", "machine", "cable", "bodyweight", "kettlebell", "bench", "other"];
+export const PLAN_VERSION = 2; // D-008: lb, primary/secondary muscles
+export const MUSCLES = ["chest", "front-delts", "side-delts", "rear-delts", "biceps", "triceps", "forearms", "traps", "lats", "upper-back", "lower-back", "abs", "obliques", "glutes", "quads", "hamstrings", "adductors", "calves"];
 
 const str = (v) => typeof v === "string" && v.trim().length > 0;
 
@@ -10,7 +12,7 @@ export function validatePlan(p) {
   const bad = [];
   const need = (c, m) => { if (!c) bad.push(m); };
   if (!p || typeof p !== "object") return ["plan is not an object"];
-  need(p.version === 1, "version must be 1");
+  need(p.version === PLAN_VERSION, `version must be ${PLAN_VERSION}`);
   const g = p.program || {};
   for (const k of ["id", "name", "summary", "restDays"]) need(str(g[k]), `program.${k} missing`);
   need(Number.isInteger(g.daysPerWeek) && g.daysPerWeek > 0, "program.daysPerWeek");
@@ -37,7 +39,11 @@ export function validatePlan(p) {
     ex.set(e.id, e);
     need(str(e.name), `${e.id}.name`);
     need(EQUIPMENT.includes(e.equipment), `${e.id}.equipment ${e.equipment}`);
-    for (const k of ["muscles", "steps", "cues", "mistakes"]) need(Array.isArray(e[k]) && e[k].length && e[k].every(str), `${e.id}.${k}`);
+    need(Array.isArray(e.primary) && e.primary.length > 0 && e.primary.every((m) => MUSCLES.includes(m)), `${e.id}.primary must be non-empty MUSCLES ids`);
+    need(Array.isArray(e.secondary) && e.secondary.every((m) => MUSCLES.includes(m)), `${e.id}.secondary must be MUSCLES ids`);
+    need(!(e.secondary || []).some((m) => (e.primary || []).includes(m)), `${e.id}: a muscle is both primary and secondary`);
+    need(e.muscles === undefined, `${e.id}.muscles is v1; use primary/secondary`);
+    for (const k of ["steps", "cues", "mistakes"]) need(Array.isArray(e[k]) && e[k].length && e[k].every(str), `${e.id}.${k}`);
     need(typeof e.increment === "number" && e.increment >= 0, `${e.id}.increment`);
   });
   ex.forEach((e) => ["easier", "harder"].forEach((k) => need(e[k] === null || ex.has(e[k]), `${e.id}.${k} -> unknown ${e[k]}`)));
@@ -72,6 +78,9 @@ export async function loadPlan(url, fetchFn = globalThis.fetch) {
   if (!res.ok) throw new PlanError(`plan HTTP ${res.status}`);
   let p;
   try { p = await res.json(); } catch (e) { throw new PlanError("plan is not valid JSON"); }
+  if (p && typeof p.version === "number" && p.version < PLAN_VERSION) {
+    throw new PlanError(`plan version ${p.version} is too old: this app needs version ${PLAN_VERSION}`, [`version ${p.version}`]);
+  }
   const problems = validatePlan(p);
   if (problems.length) throw new PlanError(`plan invalid (${problems.length} problems)`, problems);
   return p;

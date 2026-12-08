@@ -70,3 +70,11 @@ Decision: We will build a Godot 4.7 project in `anim/` (procedural mannequin and
 Consequences: App stays light and offline-friendly (~35 × ≤400 KB); clips are cached by the service worker on view.
 Rejected options: Godot web export inside the app (30–40 MB load, battery, offline caching); downloaded rigged models/mocap (licensing in a public repo); giving it to the swe (user chose a separate owner).
 Confirmation: `node contract/validate-anim.mjs` passes; user approves the pilot.
+
+## D-008 · 2026-12-08 · US units, highlighted muscles, coach-verified animation briefs, visuals over text
+Status: accepted
+Context: User (2026-12-08): highlight engaged muscles, with the generation prompt verified by the coach; the body built from separate muscle groups; too much text, the UI/UX designer replaces text with visuals; use the US system (lb).
+Decision: We will (1) bump the plan contract to v2: loads and increments in lb with US gym steps; exercises carry `primary`/`secondary` from a fixed list of 18 muscle ids; (2) build the mannequin from one mesh per muscle id and glow primary/secondary per clip; (3) have the animator write a motion brief per exercise that the coach approves in `plan/anim-review.md` before rendering; (4) have the UI/UX designer redesign screens to show visuals (body map, clips, icons, numbers) instead of paragraphs; (5) make lb the app default (kg stays an option).
+Consequences: plan.json, the app's units and progression, clips and ui/ specs all change; the pilot 3 clips are re-rendered.
+Rejected options: converting kg to lb in the app (odd numbers like 26.5 lb, wrong increments for US gyms); free-text muscle names (can't map to meshes).
+Confirmation: `node contract/validate.mjs` (v2, muscle ids) and `node contract/validate-anim.mjs` (muscles match the plan, approved) pass.

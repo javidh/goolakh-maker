@@ -1,16 +1,21 @@
-// Today tab (ui/today.md).
+// Today tab (ui/today.md, D-008: ring, flame number, dots, body map and tiles instead of sentences).
 import { h } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
-import { iconButton } from "../ui/components.js";
+import { iconButton, ring, bodyMap, metaRow, exTile } from "../ui/components.js";
 import { activeSession } from "../store.js";
 import { nextWorkoutId, position, doneOn, dayKey, completed } from "../schedule.js";
-import { streak, weekDots } from "../stats.js";
+import { streak, weekDots, ringValue } from "../stats.js";
 import { plannedSets, setCount } from "../log.js";
 import { fmtSetsReps, fmtDay } from "../format.js";
 import { workoutById, exerciseById } from "../plan.js";
+import { workoutMuscles } from "../muscles.js";
 import { startWorkout } from "./welcome.js";
 
 const DAY = 86400000;
+
+export function plannedTotal(plan, s) {
+  return s.entries.reduce((n, e, i) => n + (e.status === "skipped" ? e.sets.length : Math.max(plannedSets(plan, s, i), e.sets.length)), 0);
+}
 
 export function render(ctx) {
   const { plan, state } = ctx;
@@ -22,19 +27,27 @@ export function render(ctx) {
   const nextId = active ? active.workoutId : nextWorkoutId(plan, sessions);
   const w = workoutById(plan, nextId);
   const doneToday = doneOn(sessions, todayKey);
-  const yesterday = doneOn(sessions, dayKey(new Date(Date.now() - DAY)));
   const comp = completed(sessions);
   const lastOfThis = [...comp].reverse().find((s) => s.workoutId === nextId);
-  const total = plan.program.weeks * plan.program.daysPerWeek;
+  const st = ctx.settings;
+  const swaps = st.swaps || {};
+  const ui = ctx.ui;
 
   const bar = ctx.topbar({ brand: true, right: [iconButton("settings", "Settings", () => ctx.go("#/settings"))] });
 
-  const weekLine = pos.finished
-    ? `Program done · ${plan.program.weeks} of ${plan.program.weeks} weeks`
-    : `Week ${pos.week} of ${plan.program.weeks} · ${pos.phase.name}`;
+  // status row: ring = program week, flame = streak, dots = this week, phase chip
+  const weekLabel = pos.finished ? `Program done · ${plan.program.weeks} of ${plan.program.weeks} weeks` : `Week ${pos.week} of ${plan.program.weeks} · ${pos.phase.name}`;
+  const n = streak(sessions, plan.program.daysPerWeek, todayKey);
+  const dots = weekDots(sessions, plan.program.daysPerWeek, todayKey);
+  const status = h("button.status", { onclick: () => ctx.go("#/plan") },
+    h("div.status-col",
+      ring({ value: pos.finished ? 1 : pos.progress, text: String(pos.week), denom: `/${plan.program.weeks}`, label: weekLabel, iconName: pos.finished ? "trophy" : null }),
+      h("span.chip.accent", { "aria-hidden": "true" }, pos.phase.name)),
+    h("span.flame" + (n ? "" : ".zero"), { role: "img", "aria-label": n ? `${n}-week streak` : "Your streak starts today." }, icon("flame"), h("span.num", { "aria-hidden": "true" }, String(n))),
+    h("div.dots", { role: "img", "aria-label": `${dots.filled} of ${plan.program.daysPerWeek} done` },
+      Array.from({ length: dots.total }, (_, i) => h("i" + (i < dots.filled ? ".on" : "")))));
 
   // one warning row at most: backup overdue beats storage not protected
-  const st = ctx.settings;
   const lastBackup = st.lastBackupAt ? Date.parse(st.lastBackupAt) : null;
   const nagOk = !st.backupNagAt || Date.now() - Date.parse(st.backupNagAt) > 7 * DAY;
   let warn = null;
@@ -46,39 +59,36 @@ export function render(ctx) {
     warn = h("button.notice.warn", { onclick: () => ctx.go("#/settings") }, icon("alert"), h("span.grow", "Your browser may clear this data. Back it up."));
   }
 
-  const rows = w.exercises.slice(0, 6).map((x) => h("div.row", { style: { padding: "var(--sp-1) 0", minHeight: "auto" } },
-    h("div.main", exerciseById(plan, (st.swaps || {})[x.exerciseId] || x.exerciseId).name), h("div.val.num", fmtSetsReps(x))));
-  const more = w.exercises.length > 6 ? h("div.small.t2", `+${w.exercises.length - 6} more`) : null;
-  let caption = h("div.caption", doneToday.length ? "NEXT TIME" : "NEXT UP");
-  if (active) {
-    const planned = active.entries.reduce((n, _, i) => n + (active.entries[i].status === "skipped" ? active.entries[i].sets.length : Math.max(plannedSets(plan, active, i), active.entries[i].sets.length)), 0);
-    caption = h("div.caption", { style: { color: "var(--accent)" } }, `In progress · ${setCount(active)} of ${planned} sets`);
-  }
+  // next-up card
+  const ids = w.exercises.map((x) => swaps[x.exerciseId] || x.exerciseId);
+  const rows = w.exercises.slice(0, 5).map((x, i) => {
+    const ex = exerciseById(plan, ids[i]);
+    return h("div.nu-row", exTile({ clip: ctx.clipFor(ex.id), equipment: ex.equipment, size: 32, label: ex.name }),
+      h("div", h("div.nm", ex.name), h("div.sr2", fmtSetsReps(x))));
+  });
+  const titleRight = active
+    ? ring({ value: ringValue(setCount(active), plannedTotal(plan, active)), text: String(setCount(active)), size: 32, label: `${setCount(active)} of ${plannedTotal(plan, active)} sets` })
+    : metaRow([{ icon: "clock", text: String(w.minutes), label: `about ${w.minutes} minutes` }]);
+  const card = h("a.card.stack", { href: `#/plan/${encodeURIComponent(w.id)}`, style: { display: "block", padding: "var(--sp-4)" }, "data-testid": "next-up" },
+    h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--sp-2)" } }, h("div.h1", w.name), titleRight),
+    h("div.nu-body", bodyMap(workoutMuscles(plan, ids), "sm"),
+      h("div.nu-rows", rows, w.exercises.length > 5 ? h("span.chip", `+${w.exercises.length - 5}`) : null)),
+    lastOfThis ? h("div.cap.t3", { style: { display: "flex", gap: "var(--sp-1)", alignItems: "center" }, "aria-label": `Last time ${fmtDay(lastOfThis.startedAt)}` }, icon("clock"), fmtDay(lastOfThis.startedAt)) : null);
 
-  const dots = weekDots(sessions, plan.program.daysPerWeek, todayKey);
-  const n = streak(sessions, plan.program.daysPerWeek, todayKey);
-  const tipList = plan.tips;
-  const tip = tipList[Math.floor(Date.now() / DAY) % tipList.length];
+  const tip = plan.tips[Math.floor(Date.now() / DAY) % plan.tips.length];
+  const tipRow = h("div.group",
+    h("button.row", { "aria-expanded": String(!!ui.tipOpen), onclick: () => { ui.tipOpen = !ui.tipOpen; ctx.render(); } },
+      icon("info"), h("span.main", tip.title), icon(ui.tipOpen ? "chevron-down" : "chevron")),
+    ui.tipOpen ? h("p.t2", { style: { padding: "0 var(--sp-4) var(--sp-3)" } }, tip.text) : null);
 
   const content = h("div.screen.stack", { style: { paddingBottom: "calc(var(--pad-bottom) + var(--tap-log) + 24px)" } },
-    h("div", h("div.small.t2", weekLine), h("div.progress", { style: { marginTop: "var(--sp-2)" } }, h("i", { style: { width: `${Math.round(pos.progress * 100)}%` } })),
-      ctx.app.updateReady && !active ? h("button.chip.accent.update-pill", { onclick: () => location.reload() }, "Update ready · Reload") : null),
+    status,
+    ctx.app.updateReady && !active ? h("button.chip.accent.update-pill", { onclick: () => location.reload() }, "Update ready · Reload") : null,
     warn,
-    pos.finished ? h("div.notice.pr", `You finished the program. Keep going with the same rotation, or start over in Settings.`) : null,
-    doneToday.length ? h("div.notice.success", icon("check"), `Done today: ${ctx.workoutName(doneToday[doneToday.length - 1].workoutId)}. Rest up, goolakh.`) : null,
-    h("a.card.stack", { href: `#/plan/${encodeURIComponent(w.id)}`, style: { display: "block" } },
-      h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "center" } }, caption, h("span.chip", `~${w.minutes} min`)),
-      h("div.h1", w.name),
-      h("div", rows, more),
-      lastOfThis ? h("div.cap.t3", `Last time: ${fmtDay(lastOfThis.startedAt)}`) : null),
-    h("div.card.stack",
-      h("div.title", { style: { display: "flex", gap: "var(--sp-2)", alignItems: "center" } },
-        n ? [h("span", { style: { color: "var(--accent)", display: "flex" } }, icon("flame")), `${n}-week streak`] : "Your streak starts today."),
-      h("div", { style: { display: "flex", gap: "var(--sp-3)", alignItems: "center" } },
-        h("div.dots", Array.from({ length: dots.total }, (_, i) => h("i" + (i < dots.filled ? ".on" : "")))),
-        h("span.small.t2", `${dots.filled} of ${plan.program.daysPerWeek} done`)),
-      doneToday.length || yesterday.length ? h("p.small.t2", plan.program.restDays) : null),
-    h("div.card.stack", h("div.caption", "TIP"), h("div", { style: { fontWeight: "var(--fw-semi)" } }, tip.title), h("p.t2", tip.text)));
+    pos.finished ? h("div.notice.pr", icon("trophy"), "Program done. Keep going or restart in Settings.") : null,
+    doneToday.length ? h("span.chip.success", { "aria-label": `Done today: ${ctx.workoutName(doneToday[doneToday.length - 1].workoutId)}` }, icon("check"), ctx.workoutName(doneToday[doneToday.length - 1].workoutId)) : null,
+    card,
+    tipRow);
 
   const label = active ? `Resume ${w.name}` : `Start ${w.name}`;
   const cta = h("div.fixed-cta.fixed-col", { style: { bottom: "calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px)" } },

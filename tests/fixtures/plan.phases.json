@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "program": {
   "id": "fixture-phases",
   "name": "Two-phase fixture",
@@ -58,7 +58,7 @@
       12
      ],
      "restSeconds": 90,
-     "start": "8 kg dumbbell"
+     "start": "15 lb dumbbell"
     },
     {
      "exerciseId": "plank",
@@ -99,7 +99,7 @@
       12
      ],
      "restSeconds": 90,
-     "start": "8 kg dumbbell"
+     "start": "15 lb dumbbell"
     },
     {
      "exerciseId": "plank",
@@ -140,7 +140,7 @@
       12
      ],
      "restSeconds": 90,
-     "start": "8 kg dumbbell",
+     "start": "15 lb dumbbell",
      "perSide": true
     },
     {
@@ -168,9 +168,13 @@
   {
    "id": "goblet-squat",
    "name": "Goblet squat",
-   "muscles": [
+   "primary": [
     "quads",
     "glutes"
+   ],
+   "secondary": [
+    "adductors",
+    "abs"
    ],
    "equipment": "dumbbell",
    "steps": [
@@ -186,13 +190,16 @@
    ],
    "easier": null,
    "harder": null,
-   "increment": 2
+   "increment": 5
   },
   {
    "id": "plank",
    "name": "Plank",
-   "muscles": [
-    "core"
+   "primary": [
+    "abs"
+   ],
+   "secondary": [
+    "obliques"
    ],
    "equipment": "bodyweight",
    "steps": [

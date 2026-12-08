@@ -40,14 +40,14 @@ Full-width buttons span the column minus gutters. Disabled: opacity .4, no press
 ## Stepper (set logging)
 
 ```
- WEIGHT · kg per dumbbell                      ← label --fs-caption --text-2, 4pt above
+ WEIGHT · lb each                              ← label --fs-caption --text-2, 4pt above
 ┌────────┬──────────────────────────┬────────┐
-│   −    │          42.5            │   +    │  height --tap-log (64)
+│   −    │           45             │   +    │  height --tap-log (64)
 └────────┴──────────────────────────┴────────┘
    64×64        flexible (tap = type)    64×64
 ```
 - Container `--surface-2`, radius `--r-lg`. Minus/plus: 64×64 (56×56 compact), icon 28, `--text`, pressed `--surface-3`. Value: `--fs-num`/`--fw-heavy`, tabular, centred; unit suffix after it in `--fs-small` `--text-2` ("kg", "lb", "reps", "s").
-- Step: weight = exercise `increment` (kg; if 0 or missing, 2.5) shown in kg; in lb mode the step is 5 lb (2.5 lb when the kg increment ≤ 1.25). Reps: 1. Time: 5 s.
+- ~~Step: weight = exercise `increment` (kg; if 0 or missing, 2.5) shown in kg; in lb mode the step is 5 lb (2.5 lb when the kg increment ≤ 1.25).~~ Superseded by D-008 (lb default, plan in lb): **lb mode (default): 5 lb; 2.5 lb when equipment is `barbell`** (plate-loaded: a 1.25 lb plate each side). kg mode: 2.5 kg; 1.25 kg for `barbell`. The stepper step is independent of the plan's `increment` (that is only the progression jump). Reps: 1. Time: 5 s.
 - Min 0; max 999 (weight), 99 (reps), 600 (s). At min the minus button is disabled.
 - Long-press (400 ms) on − or + auto-repeats at 8 steps/s; release stops. Each step is instant, no animation on the number.
 - Tapping the value opens the **Numeric sheet** (below).
@@ -55,7 +55,7 @@ Full-width buttons span the column minus gutters. Disabled: opacity .4, no press
 
 ## Numeric sheet
 
-Bottom sheet, height auto (≈ 300). Title "Weight" / "Reps" / "Seconds". One `<input type="text" inputmode="decimal">` (weight) or `inputmode="numeric"` (reps/seconds), `--fs-num`, centred, pre-selected so typing replaces. Buttons: Secondary "Cancel", Primary "Done" (also Enter). Accept comma or dot as decimal separator. Invalid/empty → Done disabled. Weight rounds to 0.25 kg / 0.5 lb on save.
+Bottom sheet, height auto (≈ 300). Title "Weight" / "Reps" / "Seconds". One `<input type="text" inputmode="decimal">` (weight) or `inputmode="numeric"` (reps/seconds), `--fs-num`, centred, pre-selected so typing replaces. Buttons: Secondary "Cancel", Primary "Done" (also Enter). Accept comma or dot as decimal separator. Invalid/empty → Done disabled. Weight rounds to 0.5 lb / 0.25 kg on save.
 
 ## Bottom sheet
 
@@ -87,15 +87,60 @@ iOS-style switch 51×31 inside a list row; on = `--accent` track, knob white. Th
 
 ## Segmented control
 
-Height 40 (44 touch via padding), `--surface-2` track, selected segment `--surface-3` with `--text`, unselected `--text-2`. Used for kg/lb, Appearance, chart range.
+Height 40 (44 touch via padding), `--surface-2` track, selected segment `--surface-3` with `--text`, unselected `--text-2`. Used for lb/kg, Appearance, chart range.
 
 ## Chips
 
 Height 32 (touch target padded to 44), radius pill, `--fs-caption`/`--fw-semi`. Variants: neutral (`--surface-3`/`--text-2`), accent (`--accent-soft`/`--accent`), success, pr (`--pr-soft`/`--pr` with `trophy` icon 14), warn.
 
+## Body map (D-008)
+
+Source: [body-map.svg](body-map.svg) (viewBox 0 0 200 210: front figure x 0–100, back figure x 100–200). Inline it once as a `<template>`, clone per use. Each of the 18 MUSCLES ids from `contract/PLAN.md` is one `<g class="m" data-muscle="<id>">` holding all its paths in both views (`data-view="front|back"`); non-muscle parts are in `<g class="base">`. The swe may smooth the polygons into curves but must keep one group per id, the same ids, and the silhouette proportions.
+
+- State: set `data-state="primary"` or `"secondary"` on a group; no attribute = neutral. Fills come from the `--muscle-*` tokens (the SVG's own fallbacks match the dark values). If an id is in both lists, primary wins.
+- Sizes (height; width = height × 200/210, both views always shown side by side):
+
+| Use | Height | Views |
+|---|---|---|
+| `xs` list/row (History rows, Progress rows, plan workout tiles) | 32 | front + back |
+| `sm` exercise card header, Today card | 72 | front + back |
+| `md` Done summary, plan workout detail header | 120 | front + back |
+| `lg` How-to sheet | 168 | front + back |
+
+- Workout map (Today, Plan, Done, History): union over the workout's exercises (primary if primary in any exercise, else secondary if secondary in any).
+- No legend box. Where muscles are named (How-to sheet only) the **muscle chips** act as the legend: chip with a 10 dot in the muscle colour, primary chips `--text --fw-semi`, secondary `--text-2`.
+- Accessibility: `role="img"`, `aria-label="Works quads and glutes; helps adductors and abs"` (names from the table below). Not tappable except where a screen says so.
+- Rejected: realistic anatomy art (heavy, licensing, unreadable at 32), front view only (hides glutes, lats, hamstrings: half the plan), a 3D body in the app (D-007).
+
+Muscle display names (app copy): chest Chest · front-delts Front shoulders · side-delts Side shoulders · rear-delts Rear shoulders · biceps Biceps · triceps Triceps · forearms Forearms · traps Traps · lats Lats · upper-back Upper back · lower-back Lower back · abs Abs · obliques Obliques · glutes Glutes · quads Quads · hamstrings Hamstrings · adductors Inner thighs · calves Calves.
+
+## Equipment icon
+
+`eq-*` icon from tokens.md, 20 inline in meta rows (`--text-2`), 24 in rows. Always with its accessible label; never with a visible word next to it.
+
+## Meta row
+
+Icon + number pairs instead of sentences: `[eq-dumbbell] [sets] 3 × 8–12 [clock] 1:30`. Icons 20 `--text-2`, numbers `--fs-body` tabular `--text`, 12 between pairs, 4 between icon and number. Wraps as whole pairs. Each pair has an `aria-label` ("3 sets of 8 to 12 reps", "rest 1 minute 30").
+
+## Ring
+
+SVG circle progress. Sizes 56 (Today, Done tiles) and 32 (rows). Track `--surface-3`, arc `--accent` (or `--success` when full), stroke 6 (56) / 4 (32), round caps, starts at 12 o'clock. Centre: number `--fs-title --fw-bold` tabular, optional small denominator `--fs-caption --text-2` ("3/12"). Fill animates `--dur-slow` once on screen entry; reduced motion: none.
+
+## Rep bars
+
+Mini bar chart for a set list (last time, done summary, history). One bar per set, 12 wide, 4 gap, max height 32; height = reps / reps[1] (capped at 1), time type uses seconds. A band behind the bars marks the target range reps[0]–reps[1] (`--surface-3`). Bars `--text-3`; bars reaching reps[1] `--success`; PR set `--pr`. Rep count above each bar `--fs-caption` tabular. Weight once, left of the bars ("40 lb"), not per bar unless it changed (then per bar, caption).
+
+## Sparkline
+
+64×24, last 8 best sets (logic-for-ui.md), 2 px `--chart-line`, no axes, last point 6 dot. 1 point: just the dot.
+
+## Delta chip
+
+Chip with `arrow-up` + "+5 lb" (`--success-soft`/`--success`), `arrow-flat` + "same" (neutral), `arrow-down` + "−10%" (neutral, never red). Replaces the "Up 5 lb" sentences.
+
 ## Clip thumbnail and clip player
 
-Exercise demo clips (D-007). Thumbnail: poster only, 72 (compact 64) on the workout card with a play badge, 48 in Plan rows, never plays. Player: How-to sheet only, square, autoplay muted loop unless reduced motion or the browser blocks it (then poster + 64 play button). Full spec, states and rect rules: [exercise-clip.md](exercise-clip.md).
+Exercise demo clips (D-007; muscles glow in the `--muscle-*` colours, D-008). Thumbnail: poster only, 72 (compact 64) on the workout card with a play badge, 48 in Plan rows, never plays. No clip → the body map `sm`/`xs` takes the same slot. Player: How-to sheet only, square, autoplay muted loop unless reduced motion or the browser blocks it (then poster + 64 play button). Full spec, states and rect rules: [exercise-clip.md](exercise-clip.md).
 
 ## Empty state
 

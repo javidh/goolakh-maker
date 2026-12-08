@@ -1,8 +1,10 @@
 // Progress: exercise list and per-exercise chart of the best set (ui/progress.md). Inline SVG, no library.
 import { h, clear } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
-import { segmented, emptyState } from "../ui/components.js";
-import { progressRows, exerciseSeries, allTimeBest, sessionPRs } from "../stats.js";
+import { segmented, emptyState, bodyMap, sparkline, exTile, repBarsEl } from "../ui/components.js";
+import { progressRows, exerciseSeries, allTimeBest, sessionPRs, sparkPoints, repBars } from "../stats.js";
+import { exerciseMuscles } from "../muscles.js";
+import { howToSheet } from "./plan.js";
 import { exerciseById } from "../plan.js";
 import { fmtWeight, fmtDay, fmtShort, toDisplay, fmtNum, weightStep } from "../format.js";
 
@@ -14,7 +16,14 @@ export function bestText(best, units) {
   if (best.weight) return `${fmtWeight(best.weight, units)} × ${best.reps}`;
   return `${best.reps} reps`;
 }
+const shortBest = (best, units) => (best.seconds !== undefined ? `${best.seconds} s` : best.weight ? `${fmtNum(toDisplay(best.weight, units))} × ${best.reps}` : `${best.reps}`);
 const headline = (best, units) => (best.seconds !== undefined ? `${best.seconds} s` : best.weight ? fmtWeight(best.weight, units) : `${best.reps} reps`);
+
+/** The first plan slot that uses an exercise (for the rep-bar target band). */
+function findSlot(plan, id) {
+  for (const w of plan.workouts) for (const x of w.exercises) if (x.exerciseId === id) return x;
+  return null;
+}
 
 export function render(ctx, [id]) {
   return id ? detail(ctx, id) : list(ctx);
@@ -28,8 +37,13 @@ function list(ctx) {
     : t === "flat" ? h("span.t3", { style: { display: "flex" } }, icon("flat", "sm")) : t === "down" ? h("span.t3", { style: { display: "flex" } }, icon("dn", "sm")) : null);
   const body = rows.length ? h("div.group", { style: { marginTop: "var(--sp-4)" } }, rows.map((r) => {
     const top = allTimeBest(ctx.state.sessions, r.exerciseId);
-    return h("a.row", { href: `#/progress/${encodeURIComponent(r.exerciseId)}`, "data-testid": "progress-row" },
-      h("div.main", h("div", ctx.exerciseName(r.exerciseId)), h("div.sub", `${r.sessions} session${r.sessions === 1 ? "" : "s"} · PR ${bestText(top.best, units)}`)),
+    const clip = ctx.clipFor(r.exerciseId);
+    const m = ctx.plan ? exerciseMuscles(ctx.plan, r.exerciseId) : { primary: [], secondary: [] };
+    return h("a.row", { href: `#/progress/${encodeURIComponent(r.exerciseId)}`, "data-testid": "progress-row", style: { minHeight: "64px" } },
+      clip ? exTile({ clip, size: 40, label: ctx.exerciseName(r.exerciseId) }) : bodyMap({ primary: m.primary, secondary: [] }, "xs"),
+      h("div.main", h("div", ctx.exerciseName(r.exerciseId)),
+        h("span.chip.pr", { "aria-label": `PR ${bestText(top.best, units)}`, style: { height: "24px", marginTop: "2px" } }, icon("trophy"), shortBest(top.best, units))),
+      sparkline(sparkPoints(exerciseSeries(ctx.state.sessions, r.exerciseId)), `${r.sessions} session${r.sessions === 1 ? "" : "s"}`),
       h("span.val.num", headline(r.best, units)), trendIcon(r.trend), h("span.chev", icon("chevron")));
   })) : emptyState("progress", "Nothing to chart yet", "Log a workout and your lifts show up here.");
   return { nodes: [bar, h("div.screen", h("h1.h1", { "data-large-title": "1" }, "Progress"), body)], tab: "progress" };
@@ -52,23 +66,28 @@ function detail(ctx, id) {
   const prSessions = new Set(ctx.state.sessions.filter((s) => s.endedAt && sessionPRs(ctx.state.sessions, s).some((p) => p.exerciseId === id)).map((s) => s.id));
   const yOf = (r) => (kind === "time" ? r.best.seconds : kind === "weight" ? toDisplay(r.best.weight || 0, units) : r.best.reps);
   const label = kind === "time" ? "Longest hold, s" : kind === "weight" ? `Heaviest set, ${units}` : "Most reps";
+  const axis = h("span.chip", { "aria-label": label }, icon(kind === "time" ? "clock" : kind === "weight" ? "weight" : "sets"), kind === "time" ? "s" : kind === "weight" ? units : "reps");
 
   const card = h("div.chart-card");
-  drawChart(card, vis, { yOf, prSessions, step: kind === "weight" ? weightStep(ex ? ex.increment : 2.5, units) : 1, tipText: (r) => `${fmtDay(r.at)} · ${bestText(r.best, units)}` });
+  drawChart(card, vis, { yOf, prSessions, step: kind === "weight" ? weightStep(ex ? ex.equipment : "other", units) : 1, tipText: (r) => `${fmtDay(r.at)} · ${bestText(r.best, units)}` });
 
+  const m = ctx.plan ? exerciseMuscles(ctx.plan, id) : { primary: [], secondary: [] };
   const content = h("div.screen.stack",
-    h("h1.h1", name),
-    h("p", { style: { color: "var(--pr)", display: "flex", gap: "var(--sp-2)", alignItems: "center" } }, icon("trophy"), `Best: ${bestText(top.best, units)} · ${fmtDay(top.at)}`),
-    h("p.cap.t2", label),
+    h("div", { style: { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: "var(--sp-3)" } }, h("h1.h1", name),
+      ctx.plan && exerciseById(ctx.plan, id) ? h("button.bm-btn", { "aria-label": `How to do ${name}, muscles`, onclick: () => howToSheet(ctx, id) }, bodyMap(m, "sm")) : null),
+    h("div.chips", h("span.chip.pr", { "aria-label": `Best: ${bestText(top.best, units)}, ${fmtDay(top.at)}` }, icon("trophy"), bestText(top.best, units)), axis),
     segmented(`range-${id}`, [["3m", "3 months"], ["all", "All"]], range, (v) => { ui.range[id] = v; ctx.render(); }),
     card,
-    h("p.cap.t3", vis.length === 1 ? "One down. Log more to see a line." : "Tap a point to see the set."),
     h("div.caption", { style: { marginTop: "var(--sp-4)" } }, "SESSIONS"),
-    h("div.group", [...series].reverse().map((r) => h("a.row", { href: `#/history/${encodeURIComponent(r.sessionId)}`, style: { minHeight: "52px" } },
-      h("span.num", { style: { width: "96px" } }, fmtDay(r.at)),
-      h("span.main.num.t2", r.sets.every((x) => x.reps === null) ? r.sets.map((x) => `${x.seconds} s`).join(", ")
-        : `${r.best.weight ? fmtWeight(r.best.weight, units) + " × " : ""}${r.sets.map((x) => x.reps).join(", ")}`),
-      prSessions.has(r.sessionId) ? h("span.chip.pr", icon("trophy"), "PR") : null))));
+    h("div.group", [...series].reverse().map((r) => {
+      const slot = ctx.plan && findSlot(ctx.plan, id);
+      const time = r.sets.every((x) => x.reps === null);
+      const range = slot ? slot.reps : [1, Math.max(...r.sets.map((x) => (time ? x.seconds : x.reps) || 1))];
+      return h("a.row", { href: `#/history/${encodeURIComponent(r.sessionId)}`, style: { minHeight: "52px" } },
+        h("span.num", { style: { width: "96px" } }, fmtDay(r.at)),
+        h("span.main", repBarsEl(repBars(r.sets, range, time ? "time" : "reps"), units)),
+        prSessions.has(r.sessionId) ? h("span.chip.pr", { "aria-label": "PR" }, icon("trophy")) : null);
+    })));
 
   const bar = ctx.topbar({ left: { icon: "back", label: "Back", onclick: () => ctx.go("#/progress") }, title: name });
   return { nodes: [bar, content], tab: "progress" };

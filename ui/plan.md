@@ -8,25 +8,21 @@ Read-only view of `plan/plan.json`. All text here is coach content, rendered as 
  Plan                                         --fs-h1
  <program.name>                               --fs-title --fw-semi
  <program.summary>                            --text-2
- [3 days/week] [12 weeks] [A → B]             chips; rotation shown as "A → B" with workout ids
+ [today] 3/wk  [clock] 12 wk  [A → B]         meta pairs; summary collapsed under a chevron row "About"
 
- PHASES                                       caption
- ┌──────────────────────────────────────────┐ vertical timeline, one card per phase
- │ ● Learn            weeks 1–4   [You're here] │ current: --accent dot 14 + accent chip; past: --success tick; future: --surface-3 dot
- │   <goal>                                  │ --text-2
- │   • <notes[]>                             │ only on the current phase by default;
- │                                           │ other phases expand on tap (chevron), one open at a time
- └──────────────────────────────────────────┘
+ ┌──Learn──┬───Build────┬──Strong──┐         phase bar: one segment per phase, width ∝ weeks, height 32,
+ │ ✓       │  ▲ wk 3    │          │           past --success-soft, current --accent-soft + marker at the
+ └─────────┴────────────┴──────────┘           current week, future --surface-2; names --fs-caption inside
+ <current phase goal>                         --fs-body, one line (coach text); notes under a chevron
+                                              tap a segment: shows that phase's goal + notes instead
 
- WORKOUTS                                     caption
- │ Workout A   ~50 min · 5 exercises       › │ list rows → detail
- │ Workout B   ~50 min · 5 exercises       › │ "Next" chip (accent) on the next one
+ ┌ Workout A ──────┐ ┌ Workout B ──────┐      2-column tiles (1 column < 360 wide), r-lg --surface-1:
+ │ [map sm]        │ │ [map sm]  [Next]│        workout body map sm, name --fs-title,
+ │ [clock]50 [▣]5  │ │ [clock]50 [▣]5  │        meta: minutes, exercise count; tap → detail
+ └─────────────────┘ └─────────────────┘
 
- HOW YOU PROGRESS                             caption
- <progression.rule>                           card, --fs-body
- If you stall: <progression.deload>           --text-2, label --fw-semi
- Missed a session? <progression.missedSession>
- Rest days: <program.restDays>
+ [arrow-up] How you progress              ⌄  accordion rows 56, collapsed: rule, then
+                                                "If you stall" deload, missed session, rest days
 
  TIPS                                         caption
  │ Breathe                                 ⌄ │ accordion rows 56; tap expands text (--text-2)
@@ -37,15 +33,15 @@ Read-only view of `plan/plan.json`. All text here is coach content, rendered as 
 Top bar: back, title = workout name, feedback.
 
 ```
- Workout B · ~50 min                          --fs-h1 / --text-2
- WARM-UP                                      caption
- Easy bike or brisk walk              5:00    rows 44, --text-2
- EXERCISES
- │ Goblet squat                      3 × 8–12 │ rows 64: name; subtitle "rest 1:30 · start: 8–12 kg dumbbell"
+ Workout B   [clock] 50                       --fs-h1 + meta pair
+ [map md]                                     workout body map md
+ [clock] Warm-up 7 min                     ⌄  collapsed row; expands to the warm-up items + times
+ │ [▣] Goblet squat                3 × 8–12  │ rows 64: 48 tile (poster, else body map xs) + name;
+ │     [eq-dumbbell] [clock] 1:30            │   meta row; start load (coach text) only in the How-to sheet
  │ You use: Leg press   [Undo swap]           │ only when a permanent swap exists (workout.md §4)
- COOL-DOWN
- Walk                                 2:00
+ [clock] Cool-down 3 min                   ⌄  collapsed row
 ```
 - Tapping an exercise opens the How-to sheet (without swap footer), which plays the clip if one exists.
-- Clip thumbnails: if at least one exercise in this workout has a clip, every exercise row gets a 48×48 left slot (12 gap to the text): the poster (static, never plays) or, without a clip, `--surface-2` with `info` 20 `--text-3`, so names stay aligned. No exercise has a clip → no slot. Rules: [exercise-clip.md](exercise-clip.md).
+- Every exercise row has a 48×48 left tile (12 gap): the clip poster (static, never plays) or the body map at 48 high, so names stay aligned. Rules: [exercise-clip.md](exercise-clip.md).
+- ~~Vertical phase timeline with goal and notes per card; "WORKOUTS"/"HOW YOU PROGRESS" captioned text blocks; "rest 1:30 · start: …" subtitles~~: replaced by the phase bar, workout tiles, accordions and meta rows (D-008). Coach text is still all reachable, one tap away.
 - No Start button here (rejected: starting a non-next workout breaks the rotation logic; the user starts from Today).

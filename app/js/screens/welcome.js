@@ -1,7 +1,7 @@
 // First run (ui/first-run.md): Welcome, then the iPhone "install first" screen in a Safari tab, then the warm-up.
 import { h } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
-import { segmented, brandMark } from "../ui/components.js";
+import { segmented, brandMark, metaRow } from "../ui/components.js";
 import { isIOS, isStandalone } from "../ui/device.js";
 import { withSettings, putSession } from "../store.js";
 import { newSession } from "../log.js";
@@ -18,7 +18,7 @@ export function render(ctx) {
   if (ctx.state.settings && !ctx.ui.install) return { redirect: "#/today" };
   const plan = ctx.plan;
   const ui = ctx.ui;
-  ui.units ||= "kg";
+  ui.units ||= "lb"; // US default (D-008)
   const bar = ctx.topbar({ bare: true });
 
   if (ui.install) {
@@ -43,10 +43,10 @@ export function render(ctx) {
       h("p.title.t2", { style: { fontWeight: "var(--fw-regular)" } }, "Every set you log is a brick. Let's build."),
       h("div.card.stack",
         h("div.title", plan.program.name),
-        h("p.small.t2", plan.program.summary),
-        h("div.chips", h("span.chip", `${plan.program.daysPerWeek} days a week`), h("span.chip", `${plan.program.weeks} weeks`))),
+        metaRow([{ icon: "today", text: `${plan.program.daysPerWeek}/wk`, label: `${plan.program.daysPerWeek} days a week` },
+          { icon: "clock", text: `${plan.program.weeks} wk`, label: `${plan.program.weeks} weeks` }])),
       h("div", h("div.cap.t2", { style: { marginBottom: "var(--sp-1)" } }, "Show weights in"),
-        segmented("units", [["kg", "kg"], ["lb", "lb"]], ui.units, (v) => { ui.units = v; }))),
+        segmented("units", [["lb", "lb"], ["kg", "kg"]], ui.units, (v) => { ui.units = v; }))),
     h("div.bottom.stack",
       h("button.btn.pri.big", { onclick: () => start(ctx) }, `Start ${first.name}`),
       h("p.cap.t3", { style: { textAlign: "center" } }, "Your data stays on this phone. Back it up in Settings.")))] };

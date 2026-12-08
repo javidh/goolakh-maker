@@ -3,7 +3,8 @@
 
 import { h, clear } from "./dom.js";
 import { icon } from "./icons.js";
-import { parseNumber } from "../format.js";
+import { parseNumber, fmtNum, toDisplay, unitLabel } from "../format.js";
+import { musclesLabel, MUSCLE_NAMES } from "../muscles.js";
 
 // ---------- layers + Back-gesture handling (a sheet/dialog pushes a history entry; Back closes it) ----------
 const layers = [];
@@ -97,10 +98,10 @@ export function resumeBar(text, right, onclick) {
 
 // ---------- sheets ----------
 /** Bottom sheet. Returns { el, body, close }. footer: [Node]. */
-export function sheet({ title, body = [], footer = [], tall = false, footerRow = false, onClose }) {
+export function sheet({ title, label, body = [], footer = [], tall = false, footerRow = false, onClose }) {
   const scrim = h("div.scrim");
   const bodyEl = h("div.body", body);
-  const s = h("div.sheet.fixed-col" + (tall ? ".tall" : ""), { role: "dialog", "aria-modal": "true", "aria-label": typeof title === "string" ? title : "Sheet" },
+  const s = h("div.sheet.fixed-col" + (tall ? ".tall" : ""), { role: "dialog", "aria-modal": "true", "aria-label": label || (typeof title === "string" ? title : "Sheet") },
     h("div.grab"),
     h("header", h("div.title", title), h("button.ib", { "aria-label": "Close", onclick: () => entry.close() }, icon("close"))),
     bodyEl,
@@ -305,3 +306,110 @@ export function clipPlayer(clip) {
     },
   };
 }
+
+// ---------- D-008 visuals (ui/components.md: body map, meta row, ring, rep bars, sparkline, delta chip) ----------
+
+let bodyMapSrc = null;
+/** The app calls this once at boot with the text of app/body-map.svg (a copy of ui/body-map.svg). */
+export function setBodyMapSource(svgText) {
+  const t = document.createElement("template");
+  t.innerHTML = svgText.trim();
+  bodyMapSrc = t.content.querySelector("svg");
+}
+
+const BM_H = { xs: 32, sm: 72, md: 120, lg: 168 };
+/** Body map: { primary, secondary } muscle ids; size xs|sm|md|lg (heights 32/72/120/168, both views). */
+export function bodyMap(muscles, size = "sm", label = musclesLabel(muscles)) {
+  const hgt = typeof size === "number" ? size : BM_H[size];
+  if (!bodyMapSrc) return h("span.bm", { role: "img", "aria-label": label, style: { width: `${(hgt * 200) / 210}px`, height: `${hgt}px` } });
+  const svg = bodyMapSrc.cloneNode(true);
+  svg.removeAttribute("aria-labelledby");
+  svg.querySelector("title") && svg.querySelector("title").remove();
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", label);
+  svg.setAttribute("class", "bm");
+  svg.setAttribute("height", String(hgt));
+  svg.setAttribute("width", String(Math.round((hgt * 200) / 210)));
+  for (const g of svg.querySelectorAll("[data-muscle]")) {
+    const id = g.getAttribute("data-muscle");
+    g.removeAttribute("id");
+    if (muscles.primary.includes(id)) g.setAttribute("data-state", "primary");
+    else if (muscles.secondary.includes(id)) g.setAttribute("data-state", "secondary");
+  }
+  return svg;
+}
+
+/** Muscle chips (the body map's legend in the How-to sheet). */
+export function muscleChips(ids, kind) {
+  return h("div.chips", ids.map((m) => h("span.chip.mchip." + kind, h("i.mdot." + kind), MUSCLE_NAMES[m] || m)));
+}
+
+/** Meta row: [{ icon | node, text, label }] icon + number pairs. */
+export function metaRow(pairs) {
+  return h("div.meta", pairs.filter(Boolean).map((p) => h("span.pair", { "aria-label": p.label },
+    p.node || (p.icon ? icon(p.icon) : null), p.text !== undefined ? h("span.num", { "aria-hidden": "true" }, p.text) : null)));
+}
+
+/** Ring: value 0..1, centre text (+ small denominator), size 56 | 32. */
+export function ring({ value, text = "", denom = "", size = 56, label, full = value >= 1, iconName = null }) {
+  const sw = size >= 56 ? 6 : 4;
+  const r = (size - sw) / 2;
+  const c = 2 * Math.PI * r;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
+  svg.setAttribute("width", size); svg.setAttribute("height", size);
+  svg.innerHTML = `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--surface-3)" stroke-width="${sw}"/>` +
+    `<circle class="ring-arc" cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(${full ? "--success" : "--accent"})" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - value)}" transform="rotate(-90 ${size / 2} ${size / 2})"/>`;
+  return h("span.ring" + (size < 56 ? ".sm" : ""), { role: "img", "aria-label": label, style: { width: `${size}px`, height: `${size}px` } }, svg,
+    h("span.ring-c", { "aria-hidden": "true" }, iconName ? icon(iconName) : [h("b.num", text), denom ? h("small.num", denom) : null]));
+}
+
+/** Rep bars from stats.repBars() data. */
+export function repBarsEl(data, units, { prIndex = -1, label } = {}) {
+  const w = data.weight !== null && !data.weightChanged ? h("span.rb-w.num", `${fmtNum(toDisplay(data.weight, units))} ${unitLabel(units)}`) : data.weight === null && data.bars.some((b) => b.weight === null) ? h("span.rb-w", "BW") : null;
+  return h("div.rb", { "data-testid": "rep-bars", role: "img", "aria-label": label || data.bars.map((b) => b.value).join(", ") }, w,
+    h("div.rb-bars", { "aria-hidden": "true" }, h("i.rb-band", { style: { height: `${(1 - data.band[0]) * 32}px` } }),
+      data.bars.map((b, i) => h("span.rb-col",
+        data.weightChanged && b.weight !== null ? h("small.num.rb-wt", fmtNum(toDisplay(b.weight, units))) : null,
+        h("small.num", String(b.value)),
+        h("i.rb-bar" + (i === prIndex ? ".pr" : b.top ? ".top" : ""), { style: { height: `${Math.max(2, b.h * 32)}px` } })))));
+}
+
+/** Sparkline 64x24 from stats.sparkPoints(). */
+export function sparkline(points, label = "") {
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("viewBox", "0 0 64 24"); svg.setAttribute("width", "64"); svg.setAttribute("height", "24");
+  svg.setAttribute("data-spark", "1"); svg.setAttribute("role", "img"); svg.setAttribute("aria-label", label);
+  const xy = points.map((p) => [3 + p.x * 58, 21 - p.y * 18]);
+  if (xy.length > 1) svg.innerHTML = `<polyline points="${xy.map((p) => p.join(",")).join(" ")}" fill="none" stroke="var(--chart-line)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const last = xy[xy.length - 1];
+  svg.innerHTML += `<circle cx="${last[0]}" cy="${last[1]}" r="3" fill="var(--chart-line)"/>`;
+  return svg;
+}
+
+/** Delta chip from a suggestion's delta. */
+export function deltaChip(delta, units) {
+  if (!delta) return null;
+  if (delta.kind === "up") return h("span.chip.success", { "data-testid": "delta" }, icon("arrow-up"), `+${fmtNum(toDisplay(delta.lb, units))} ${unitLabel(units)}`);
+  if (delta.kind === "down") return h("span.chip", { "data-testid": "delta" }, icon("arrow-down"), `−${delta.pct}%`);
+  return h("span.chip", { "data-testid": "delta" }, icon("arrow-flat"), "same");
+}
+
+/** Accordion row: a 56 button with a chevron; body shown when open. */
+export function accordion({ label, iconName = null, open, onToggle, body }) {
+  return h("div.acc",
+    h("button.row.acc-h", { "aria-expanded": String(!!open), onclick: onToggle },
+      iconName ? icon(iconName) : null, h("span.main", label), icon(open ? "chevron-down" : "chevron")),
+    open ? h("div.acc-b", body) : null);
+}
+
+/** 32/40/48 tile: clip poster, else equipment icon (or a given node) on --surface-2. */
+export function exTile({ clip, equipment, size = 32, label, node = null }) {
+  const t = h("span.tile-x", { role: "img", "aria-label": label, style: { width: `${size}px`, height: `${size}px` } });
+  if (clip) t.append(h("img", { src: clip.poster, alt: "", loading: "lazy", decoding: "async" }));
+  else t.append(node || eqIconPlain(equipment));
+  return t;
+}
+function eqIconPlain(equipment) { const s = icon("eq-" + (equipment || "other")); return s; }

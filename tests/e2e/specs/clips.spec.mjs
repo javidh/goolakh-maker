@@ -11,17 +11,18 @@ async function toSquat(page) {
 const thumb = (page) => page.getByRole("button", { name: "How to do Goblet squat, video" });
 const sheetVideo = (page) => page.getByRole("dialog", { name: "Goblet squat" }).locator("video");
 
-test("card: poster thumbnail with play badge replaces the How-to pill and adds no height", async ({ page }) => {
+test("card: poster thumbnail with play badge left of the body map; header row is not taller than the thumb", async ({ page }) => {
   await toSquat(page);
   await expect(thumb(page)).toBeVisible();
   await expect(thumb(page).locator("img")).toHaveAttribute("src", /anim\/goblet-squat\.jpg$/);
-  await expect(page.getByRole("button", { name: "How-to" })).toHaveCount(0);
   const t = await thumb(page).boundingBox();
   const side = page.viewportSize().height < 700 ? 64 : 72; // compact when the viewport is < 700 high (iPhone 13 Safari tab: 664)
   expect(Math.round(t.width)).toBe(side);
   expect(Math.round(t.height)).toBe(side);
-  const sugg = await page.getByText("8 kg dumbbell").boundingBox();
-  expect(t.y + t.height).toBeLessThanOrEqual(sugg.y);
+  const map = await page.getByRole("button", { name: "How to do Goblet squat, muscles" }).boundingBox();
+  expect(map.x).toBeGreaterThan(t.x + t.width);
+  const target = await page.getByTestId("target").boundingBox();
+  expect(t.y + t.height).toBeLessThanOrEqual(target.y);
   await expect(page.locator("main video, .workout-screen video")).toHaveCount(0); // the card never loads the mp4
 });
 
@@ -51,38 +52,38 @@ test("reduced motion: no autoplay, poster + play button; a tap plays", async ({ 
   await expect.poll(() => v.evaluate((e) => !e.paused), { timeout: 5000 }).toBe(true);
 });
 
-test("exercise without a clip: How-to pill, no thumbnail, no player in the sheet", async ({ page }) => {
+test("exercise without a clip: body map opens the how-to, no thumbnail, no player, steps expanded", async ({ page }) => {
   await toSquat(page);
-  await page.getByRole("button", { name: "Exercise menu" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await page.getByRole("button", { name: "Skip this exercise" }).click();
   await expect(page.getByRole("heading", { name: "Plank" })).toBeVisible();
   await expect(page.getByRole("button", { name: /video$/ })).toHaveCount(0);
-  await page.getByRole("button", { name: "How-to" }).click();
+  await page.getByRole("button", { name: "How to do Plank, muscles" }).click();
   await expect(page.getByRole("dialog", { name: "Plank" })).toBeVisible();
   await expect(page.locator("video")).toHaveCount(0);
+  await expect(page.getByText("Forearms on the floor.")).toBeVisible();
 });
 
-test("plan workout detail: 48 pt slot on every row when any exercise has a clip", async ({ page }) => {
+test("plan workout detail: 48 pt tile on every row: poster, else the body map", async ({ page }) => {
   await seed(page);
   await page.goto("/#/plan/A");
   const slots = page.getByTestId("clip-slot");
   await expect(slots).toHaveCount(2);
   await expect(slots.nth(0).locator("img")).toHaveAttribute("src", /goblet-squat\.jpg$/);
-  await expect(slots.nth(1).locator("img")).toHaveCount(0);
+  await expect(slots.nth(1).getByRole("img", { name: "Works abs; helps obliques" })).toBeVisible();
   const b = await slots.nth(0).boundingBox();
   expect(Math.round(b.width)).toBe(48);
   await page.getByRole("button", { name: /Goblet squat/ }).click();
   await expect(sheetVideo(page)).toHaveCount(1);
 });
 
-test("no manifest: the app looks as before clips (pill, no slots)", async ({ page }) => {
+test("no manifest: no thumbnails or posters; body maps take the slots", async ({ page }) => {
   await page.route("**/anim/manifest.json", (r) => r.fulfill({ status: 404, body: "" }));
   await toSquat(page);
-  await expect(page.getByRole("button", { name: "How-to" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "How to do Goblet squat, muscles" })).toBeVisible();
   await expect(thumb(page)).toHaveCount(0);
   await page.goto("/#/plan/A");
-  await expect(page.getByText("Easy bike")).toBeVisible();
-  await expect(page.getByTestId("clip-slot")).toHaveCount(0);
+  await expect(page.getByTestId("clip-slot").locator("img")).toHaveCount(0);
 });
 
 test("offline, not cached: video shows 'Clip not available offline.' + Try again; poster failure keeps the box", async ({ page }) => {
@@ -94,5 +95,5 @@ test("offline, not cached: video shows 'Clip not available offline.' + Try again
   await thumb(page).click();
   await expect(page.getByText("Clip not available offline.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
-  await expect(page.getByText("Hold a dumbbell at your chest.")).toBeVisible(); // the steps stay
+  await expect(page.getByRole("button", { name: "Steps · 3" })).toBeVisible(); // the steps stay one tap away
 });

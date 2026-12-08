@@ -7,7 +7,7 @@ import { loadClips, clipFor, NO_CLIPS } from "./clips.js";
 import { openBackend, loadState, saveState, activeSession, withSettings, requestPersist } from "./store.js";
 import { h, clear } from "./ui/dom.js";
 import { icon } from "./ui/icons.js";
-import { topbar, tabbar, resumeBar, feedbackButton, dialog, toast, closeAllLayers, afterPops, hasLayer } from "./ui/components.js";
+import { topbar, tabbar, resumeBar, feedbackButton, dialog, toast, closeAllLayers, afterPops, hasLayer, setBodyMapSource } from "./ui/components.js";
 import { keepAwake, isStandalone } from "./ui/device.js";
 import { fmtClock } from "./format.js";
 import { plannedSets } from "./log.js";
@@ -68,7 +68,7 @@ function contextFor(route) {
     app, plan: app.plan, route,
     get state() { return app.state; },
     get settings() { return app.state.settings || {}; },
-    get units() { return (app.state.settings && app.state.settings.units) || "kg"; },
+    get units() { return (app.state.settings && app.state.settings.units) || "lb"; },
     commit, go, render, version: APP_VERSION,
     ui: (app.ui[route.name] ||= {}),
     now: () => Date.now(),
@@ -206,8 +206,10 @@ async function boot() {
   app.backend = await openBackend();
   app.state = await loadState(app.backend);
   const clips = loadClips("anim/manifest.json"); // never throws; no manifest = no clips (D-007)
+  const map = fetch("body-map.svg").then((r) => (r.ok ? r.text() : null)).then((t) => t && setBodyMapSource(t)).catch(() => {}); // D-008
   try { app.plan = await loadPlan(PLAN_URL); } catch (e) { app.planError = e; console.error(e); }
   app.clips = await clips;
+  await map;
   applyTheme();
   const route = parse(location.hash);
   // boot redirects rewrite the URL without a navigation (a location.replace during page load is a second navigation)

@@ -3,23 +3,28 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import * as F from "../../app/js/format.js";
 
-test("kg <-> lb: lb display rounds to 0.5; typed lb round-trips", () => {
-  assert.equal(F.toDisplay(42.5, "kg"), 42.5);
-  assert.equal(F.toDisplay(20, "lb"), 44);
-  assert.equal(F.toDisplay(42.5, "lb"), 93.5);
-  const kg = F.fromDisplay(95, "lb");
-  assert.ok(Math.abs(kg - 95 / 2.20462) < 1e-12);
-  assert.equal(F.toDisplay(kg, "lb"), 95);
-  assert.equal(F.fmtWeight(42.5, "kg"), "42.5 kg");
-  assert.equal(F.fmtWeight(40, "kg"), "40 kg");
-  assert.equal(F.fmtWeight(null, "kg"), "BW");
+// D-008: weights are stored in lb (the plan's unit); kg is a display option.
+test("lb is shown as logged; kg = lb x 0.45359237 rounded to 0.25; typed kg round-trips", () => {
+  assert.equal(F.toDisplay(45, "lb"), 45);
+  assert.equal(F.toDisplay(47.5, "lb"), 47.5);
+  assert.equal(F.toDisplay(45, "kg"), 20.5); // 20.41 -> 20.5
+  assert.equal(F.toDisplay(26.5, "kg"), 12);
+  const lb = F.fromDisplay(42.5, "kg");
+  assert.ok(Math.abs(lb - 42.5 / 0.45359237) < 1e-9, "stored at full precision");
+  assert.equal(F.toDisplay(lb, "kg"), 42.5);
+  assert.equal(F.fromDisplay(95, "lb"), 95);
+  assert.equal(F.fmtWeight(95, "lb"), "95 lb");
+  assert.equal(F.fmtWeight(lb, "kg"), "42.5 kg");
+  assert.equal(F.fmtWeight(null, "lb"), "BW");
+  assert.equal(F.defaultUnits, "lb");
 });
 
-test("steps and rounding of typed weights", () => {
-  assert.equal(F.weightStep(2.5, "kg"), 2.5);
-  assert.equal(F.weightStep(0, "kg"), 2.5);
-  assert.equal(F.weightStep(2.5, "lb"), 5);
-  assert.equal(F.weightStep(1.25, "lb"), 2.5);
+test("stepper steps: 5 lb (2.5 lb barbell); kg mode 2.5 kg (1.25 kg barbell); typed weights round", () => {
+  assert.equal(F.weightStep("dumbbell", "lb"), 5);
+  assert.equal(F.weightStep("machine", "lb"), 5);
+  assert.equal(F.weightStep("barbell", "lb"), 2.5);
+  assert.equal(F.weightStep("dumbbell", "kg"), 2.5);
+  assert.equal(F.weightStep("barbell", "kg"), 1.25);
   assert.equal(F.roundTyped(42.37, "kg"), 42.25);
   assert.equal(F.roundTyped(42.7, "lb"), 42.5);
   assert.equal(F.parseNumber("42,5"), 42.5);

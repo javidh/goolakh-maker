@@ -142,3 +142,42 @@ export function allTimeBest(sessions, exerciseId) {
   for (const r of exerciseSeries(sessions, exerciseId)) if (!top || compareBest(r.best, top.best) > 0) top = r;
   return top;
 }
+
+// ---------- visual forms (D-008, ui/components.md: rep bars, sparkline, ring; ui/history.md activity grid) ----------
+
+/** Rep bars for a set list: { bars: [{ value, h (0..1), top }], band: [lo, 1], weight, weightChanged }. */
+export function repBars(sets, range, type) {
+  const [lo, hi] = range;
+  const val = (s) => (type === "time" ? s.seconds : s.reps) || 0;
+  const weights = sets.map((s) => s.weight).filter((w) => typeof w === "number");
+  return {
+    bars: sets.map((s) => ({ value: val(s), h: Math.min(1, val(s) / hi), top: val(s) >= hi, weight: s.weight })),
+    band: [lo / hi, 1],
+    weight: weights.length ? weights[0] : null,
+    weightChanged: new Set(weights).size > 1,
+  };
+}
+
+/** Sparkline points (0..1) for the last 8 best sets of a series (exerciseSeries rows). */
+export function sparkPoints(series) {
+  const last = series.slice(-8);
+  const v = last.map((r) => (r.best.seconds !== undefined ? r.best.seconds : r.best.weight ? r.best.weight : r.best.reps || 0));
+  if (last.length === 1) return [{ x: 1, y: 0.5 }];
+  const lo = Math.min(...v), hi = Math.max(...v);
+  return v.map((y, i) => ({ x: i / (last.length - 1), y: hi === lo ? 0.5 : (y - lo) / (hi - lo) }));
+}
+
+/** 12 weeks x 7 days, column-major (each week Mon..Sun), ending with the current week. */
+export function activityGrid(sessions, todayKey, weeks = 12) {
+  const doneDays = new Set(completed(sessions).map((s) => dayKey(new Date(s.startedAt))));
+  const monday0 = daysBetween("1970-01-05", todayKey) - (daysBetween("1970-01-05", todayKey) % 7) - (weeks - 1) * 7;
+  const out = [];
+  for (let i = 0; i < weeks * 7; i++) {
+    const d = new Date(Date.UTC(1970, 0, 5 + monday0 + i));
+    const key = d.toISOString().slice(0, 10);
+    out.push({ key, done: doneDays.has(key), today: key === todayKey, future: daysBetween(todayKey, key) > 0 });
+  }
+  return out;
+}
+
+export const ringValue = (n, total) => (total > 0 ? Math.max(0, Math.min(1, n / total)) : 0);
