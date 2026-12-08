@@ -119,7 +119,8 @@ test("how-to sheet shows steps, cues and mistakes from the plan", async ({ page 
   await seed(page);
   await page.getByRole("button", { name: "Start Workout A" }).click();
   await dock(page).getByRole("button", { name: "Skip warm-up" }).click();
-  await page.getByRole("button", { name: "How-to" }).click();
+  await page.getByRole("button", { name: "Exercise menu" }).click(); // the card's How-to pill is a clip thumbnail now (D-007)
+  await page.getByRole("button", { name: "How to do it" }).click();
   const sheet = page.getByRole("dialog", { name: "Goblet squat" });
   await expect(sheet.getByText("Hold a dumbbell at your chest.")).toBeVisible();
   await expect(sheet.getByText("Chest up")).toBeVisible();

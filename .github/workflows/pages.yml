@@ -1,5 +1,5 @@
 # Deploy app/ to GitHub Pages (D-003). plan/plan.json is copied to app/plan.json here (the fixture when the real
-# plan is missing), after the contract validator and the unit tests pass. No build step otherwise.
+# plan is missing) and anim/out/ to app/anim/ (D-007), after the validators and the unit tests pass. No build step otherwise.
 name: pages
 on:
   push:
@@ -25,6 +25,9 @@ jobs:
           if [ -f plan/plan.json ]; then src=plan/plan.json; else src=contract/fixtures/plan.min.json; echo "::warning::plan/plan.json missing, deploying the fixture"; fi
           node contract/validate.mjs "$src"
           cp "$src" app/plan.json
+      - name: Put the exercise clips at app/anim/ (D-007; no manifest = the app shows no clips)
+        run: |
+          if [ -f anim/out/manifest.json ]; then node contract/validate-anim.mjs anim/out "$( [ -f plan/plan.json ] && echo plan/plan.json || echo contract/fixtures/plan.min.json )"; mkdir -p app/anim; cp anim/out/manifest.json anim/out/*.mp4 anim/out/*.jpg app/anim/ 2>/dev/null || true; else echo "::warning::anim/out/manifest.json missing, deploying without clips"; fi
       - name: Unit tests
         run: node --test tests/unit/*.test.mjs
       - uses: actions/configure-pages@v5

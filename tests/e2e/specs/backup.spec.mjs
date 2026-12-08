@@ -14,6 +14,7 @@ test("backup downloads goolakh-backup-YYYY-MM-DD.json; restore replaces data aft
   const text = readFileSync(await dl.path(), "utf8");
   expect(JSON.parse(text).data.sessions).toHaveLength(1);
   await expect(page.getByText("Backup saved to Downloads")).toBeVisible();
+  await page.waitForTimeout(800); // the mailto draft opens 500 ms after the download; let it pass before navigating
 
   // wipe, then restore the file
   await page.getByRole("button", { name: "Reset everything" }).click();

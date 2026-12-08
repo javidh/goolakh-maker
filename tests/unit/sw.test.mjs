@@ -9,6 +9,7 @@ import { APP_VERSION } from "../../app/config.js";
 import { ROOT } from "./helpers.mjs";
 
 const SRC = readFileSync(join(ROOT, "app/sw.js"), "utf8");
+const CLIP = new Uint8Array(Array.from({ length: 1000 }, (_, i) => i % 251));
 
 function makeEnv({ online = true } = {}) {
   const store = new Map(); // cacheName -> Map(key -> body)
@@ -28,18 +29,24 @@ function makeEnv({ online = true } = {}) {
       open: async (name) => {
         if (!store.has(name)) store.set(name, new Map());
         const m = store.get(name);
-        return { put: async (k, r) => { m.set(typeof k === "string" ? k : k.url, r); }, match: async (k) => m.get(k) };
+        return { put: async (k, r) => { m.set(typeof k === "string" ? k : k.url, r); }, match: async (k) => { const r = m.get(k); return r && r.clone ? r.clone() : r; } };
       },
       keys: async () => [...store.keys()],
       delete: async (k) => store.delete(k),
     },
-    fetch: async (url) => {
+    fetch: async (url, init = {}) => {
       fetched.push(String(url));
       if (!env.online) throw new TypeError("offline");
+      if (/\/anim\/.+\.(mp4|jpg)$/.test(String(url))) {
+        if (init.headers && (init.headers.Range || init.headers.range)) throw new Error("SW must fetch clips whole");
+        return new Response(CLIP, { status: 200, headers: { "Content-Type": String(url).endsWith(".mp4") ? "video/mp4" : "image/jpeg" } });
+      }
       return res("net:" + url);
     },
   };
-  const ctx = vm.createContext({ self: env.self, caches: env.caches, fetch: (...a) => env.fetch(...a), URL, Promise, Response: { error: () => ({ error: true }) }, console });
+  const R = class extends Response {};
+  R.error = () => ({ error: true });
+  const ctx = vm.createContext({ self: env.self, caches: env.caches, fetch: (...a) => env.fetch(...a), URL, Promise, Response: R, Headers, Uint8Array, console });
   vm.runInContext(SRC, ctx);
   env.ctx = ctx;
   env.fire = async (type, ev) => {
@@ -48,7 +55,7 @@ function makeEnv({ online = true } = {}) {
     listeners[type](e);
     return p === undefined ? undefined : await p;
   };
-  env.get = (path, mode = "cors") => env.fire("fetch", { request: { method: "GET", url: "https://javidh.github.io/goolakh-maker/" + path, mode } });
+  env.get = (path, mode = "cors", headers = {}) => env.fire("fetch", { request: { method: "GET", url: "https://javidh.github.io/goolakh-maker/" + path, mode, headers: new Headers(headers) } });
   return env;
 }
 
@@ -100,4 +107,46 @@ test("feedback API, other origins and non-GET are not handled", async () => {
   assert.equal(await env.fire("fetch", { request: { method: "GET", url: "https://javidh.github.io/goolakh-maker/feedback/list", mode: "cors" } }), undefined);
   assert.equal(await env.fire("fetch", { request: { method: "GET", url: "https://javids-macbook-air.tail549976.ts.net:8444/feedback/list", mode: "cors" } }), undefined);
   assert.equal(await env.fire("fetch", { request: { method: "POST", url: "https://javidh.github.io/goolakh-maker/x", mode: "cors" } }), undefined);
+});
+
+// D-007: clips are cached the first time they are viewed, then served from the cache (cache-first), and video
+// range requests (iOS Safari) are answered with 206 slices of the cached file.
+test("clip poster: cache-first after the first view", async () => {
+  const env = makeEnv();
+  const a = await env.get("anim/goblet-squat.jpg");
+  assert.equal(a.status, 200);
+  const n = env.fetched.length;
+  const b = await env.get("anim/goblet-squat.jpg");
+  assert.equal(b.status, 200);
+  assert.equal(env.fetched.length, n, "second view comes from the cache, no network");
+});
+
+test("clip video: a Range request gets a 206 slice; the whole file is cached; offline still plays", async () => {
+  const env = makeEnv();
+  const r = await env.get("anim/goblet-squat.mp4", "cors", { Range: "bytes=0-99" });
+  assert.equal(r.status, 206);
+  assert.equal(r.headers.get("Content-Range"), "bytes 0-99/1000");
+  assert.equal((await r.arrayBuffer()).byteLength, 100);
+  env.online = false;
+  const tail = await env.get("anim/goblet-squat.mp4", "cors", { Range: "bytes=900-" });
+  assert.equal(tail.status, 206);
+  const got = new Uint8Array(await tail.arrayBuffer());
+  assert.equal(got.length, 100);
+  assert.equal(got[0], CLIP[900]);
+  const whole = await env.get("anim/goblet-squat.mp4");
+  assert.equal(whole.status, 200);
+  assert.equal((await whole.arrayBuffer()).byteLength, 1000);
+});
+
+test("clip never viewed + offline -> network error (the app shows its offline state)", async () => {
+  const env = makeEnv();
+  env.online = false;
+  assert.equal((await env.get("anim/plank.mp4")).error, true);
+});
+
+test("anim/manifest.json stays network-first (a new render shows up)", async () => {
+  const env = makeEnv();
+  await env.get("anim/manifest.json");
+  await env.get("anim/manifest.json");
+  assert.equal(env.fetched.filter((u) => u.endsWith("anim/manifest.json")).length, 2);
 });

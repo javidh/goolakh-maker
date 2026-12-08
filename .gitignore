@@ -1,5 +1,6 @@
 # generated at serve/deploy time from plan/plan.json (scripts/serve.py, .github/workflows/pages.yml)
 app/plan.json
+app/anim/
 # feedback stays on the Mac (public repo)
 feedback/
 .logs/

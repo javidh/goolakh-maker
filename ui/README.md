@@ -11,6 +11,7 @@ Owner: ui-designer (D-001). The swe builds exactly this; when something here is 
 | [first-run.md](first-run.md) | Welcome, iPhone "install first" screen, hand-off into the first workout |
 | [today.md](today.md) | Today tab: next workout, week/phase, streak, resume |
 | [workout.md](workout.md) | Workout in progress: warm-up, exercise card, set logging dock, rest timer, how-to, swap, skip, notes, cooldown, leaving |
+| [exercise-clip.md](exercise-clip.md) | Exercise demo clips (D-007): where they show, autoplay vs tap, Low Power Mode, reduced motion, loading/offline/missing, rect rules |
 | [workout-done.md](workout-done.md) | Summary: time, sets, volume, PRs |
 | [history.md](history.md) | Session list, session detail, edit, delete |
 | [progress.md](progress.md) | Exercise list and per-exercise chart of best set |

@@ -4,6 +4,9 @@
 Static files come from app/ (Cache-Control: no-cache; the service worker does the offline part).
 GET /plan.json serves plan/plan.json, or contract/fixtures/plan.min.json when the real plan is missing
 (GK_PLAN overrides the path; the Pages workflow does the same copy at deploy time).
+GET /anim/<file> serves anim/out/<file> (D-007, contract/ANIM.md; GK_ANIM overrides the folder): manifest.json, clips
+(video/mp4, with HTTP byte ranges: iOS Safari only plays video served with 206 responses) and posters. Missing -> 404,
+which the app reads as "no clips".
 
 Feedback API (CORS: only https://javidh.github.io, plus Private-Network preflight for Chrome):
 POST /feedback JSON {"note", "kind": "do"|"ask", "version", "screen", "state": {...}, "audio": base64, "audio_type",
@@ -21,12 +24,14 @@ GK_INBOX overrides the inbox folder (tests); GK_QUIET=1 silences the request log
 
 Usage: python3 scripts/serve.py [port]   (default 8770, bound to 127.0.0.1; scripts/up.sh also runs tailscale serve :8444)
 """
-import base64, datetime, functools, http.server, json, os, re, shutil, subprocess, sys, tempfile, threading, urllib.request, uuid
+import base64, datetime, functools, http.server, json, os, re, shutil, subprocess, sys, tempfile, threading, urllib.parse, urllib.request, uuid
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "app")
 PLAN = os.environ.get("GK_PLAN") or os.path.join(ROOT, "plan", "plan.json")
 FIXTURE = os.path.join(ROOT, "contract", "fixtures", "plan.min.json")
+ANIM = os.environ.get("GK_ANIM") or os.path.join(ROOT, "anim", "out")
+ANIM_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 INBOX = os.environ.get("GK_INBOX") or os.path.join(ROOT, "feedback", "inbox")
 WHISPER = os.environ.get("GK_WHISPER_URL", "http://127.0.0.1:8178/inference")
 FFMPEG = os.environ.get("GK_FFMPEG") or shutil.which("ffmpeg") or "/opt/homebrew/bin/ffmpeg"
@@ -164,7 +169,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if not os.environ.get("GK_QUIET"):
             super().log_message(fmt, *args)
 
-    TYPES = {".webmanifest": "application/manifest+json", ".js": "text/javascript", ".json": "application/json"}
+    TYPES = {".webmanifest": "application/manifest+json", ".js": "text/javascript", ".json": "application/json",
+             ".mp4": "video/mp4", ".jpg": "image/jpeg"}
 
     def guess_type(self, path):
         return self.TYPES.get(os.path.splitext(str(path))[1].lower()) or super().guess_type(path)
@@ -220,6 +226,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         path = self.path.split("?", 1)[0]
         if path == "/feedback/list":
             return self.json_reply(200, {"items": inbox_list()})
+        if path.startswith("/anim/"):
+            return self.send_anim(urllib.parse.unquote(path[len("/anim/"):]))
         if path == "/plan.json":
             body = open(plan_path(), "rb").read()
             self.send_response(200)
@@ -229,6 +237,45 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.wfile.write(body)
             return
         super().do_GET()
+
+    def send_anim(self, name):
+        f = os.path.join(ANIM, name)
+        if not ANIM_NAME.match(name) or not os.path.isfile(f):
+            return self.send_error(404)
+        size = os.path.getsize(f)
+        start, end, code = 0, size - 1, 200
+        m = re.match(r"^bytes=(\d*)-(\d*)$", self.headers.get("Range", "").strip())
+        if m and (m.group(1) or m.group(2)):
+            if m.group(1):
+                start = int(m.group(1))
+                end = min(int(m.group(2)), size - 1) if m.group(2) else size - 1
+            else:  # suffix range: the last n bytes
+                start = max(0, size - int(m.group(2)))
+            if start >= size or start > end:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            code = 206
+        with open(f, "rb") as fh:
+            fh.seek(start)
+            body = fh.read(end - start + 1)
+        self.send_response(code)
+        self.send_header("Content-Type", self.guess_type(f))
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(len(body)))
+        if code == 206:
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
+    def do_HEAD(self):
+        path = self.path.split("?", 1)[0]
+        if path.startswith("/anim/"):
+            return self.send_anim(urllib.parse.unquote(path[len("/anim/"):]))
+        super().do_HEAD()
 
     def do_DELETE(self):
         stamp = self.stamp_of()
@@ -341,7 +388,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 def main():
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8770
     h = functools.partial(Handler, directory=SITE)
-    http.server.ThreadingHTTPServer(("127.0.0.1", port), h).serve_forever()
+    class Server(http.server.ThreadingHTTPServer):
+        request_queue_size = 128  # a cold page load opens ~30 module requests at once; the default backlog of 5 drops some
+        daemon_threads = True
+    Server(("127.0.0.1", port), h).serve_forever()
 
 
 if __name__ == "__main__":

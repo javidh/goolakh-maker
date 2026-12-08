@@ -28,4 +28,8 @@ mut app/js/feedback-queue.js "if (r.ok) { await store.del(it.id); sent++; }" "aw
 mut app/js/feedback-queue.js "const { id, type, ...rest } = it;" "const { id, type, ...rest } = it; rest.ts = 0;" "flush loses the original ts" tests/unit/feedback-queue.test.mjs
 mut app/js/feedback-queue.js $'r = await tryCall(() => post({ ...rest, offline: true }));\n      }\n      if' $'r = await tryCall(() => post({ ...rest }));\n      }\n      if'  "flush without offline flag" tests/unit/feedback-queue.test.mjs
 mut app/js/feedback-queue.js "if (!running) running" "running = null; if (!running) running" "concurrent flushes double-send" tests/unit/feedback-queue.test.mjs
+mut app/js/clips.js "if (!c || !SAFE.test(c.mp4 || \"\") || !SAFE.test(c.poster || \"\")) continue;" "if (!c) continue;" "clips accept unsafe paths" tests/unit/clips.test.mjs
+mut app/js/clips.js "if (!r.ok) return NO_CLIPS;" "" "404 manifest still parsed" tests/unit/clips.test.mjs
+mut app/sw.js "status: 206" "status: 200" "sw answers ranges with 200" tests/unit/sw.test.mjs
+mut app/sw.js "if (hit) return hit;" "" "clips not cache-first" tests/unit/sw.test.mjs
 exit $survived

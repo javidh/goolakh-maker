@@ -13,6 +13,7 @@ export async function seed(page, { settings = { units: "kg" }, sessions = [], ac
   }, { settings, sessions, activeSessionId });
   await page.goto("/#/today");
   await page.reload();
+  await page.locator("#app .topbar").waitFor(); // booted: plan and clips loaded (tests may go offline next)
 }
 
 /** A completed fixture session (Workout A) on a given ISO start. */

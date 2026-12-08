@@ -62,3 +62,11 @@ Decision: We will write each behaviour's failing test first (unit tests in node,
 Consequences: slower first pass; every behaviour has a test.
 Rejected options: tests after the fact (user rule).
 Confirmation: swe reports show red→green; the director runs the full suite before each deploy.
+
+## D-007 · 2026-12-08 · Exercise animations: Godot renders clips, a 4th persona owns them
+Status: accepted
+Context: User asked for Godot animations of each move (2026-12-08) and chose: render to video, and a 4th persona (animator), widening D-001's three.
+Decision: We will build a Godot 4.7 project in `anim/` (procedural mannequin and props from primitives, keyframed per exercise) that renders one looping 720×720 H.264 clip + poster per exercise into `anim/out/` with a manifest, per `contract/ANIM.md`. The app plays them with `<video muted playsinline loop>`. The coach reviews form; pilot of 3 moves goes to the user before the rest.
+Consequences: App stays light and offline-friendly (~35 × ≤400 KB); clips are cached by the service worker on view.
+Rejected options: Godot web export inside the app (30–40 MB load, battery, offline caching); downloaded rigged models/mocap (licensing in a public repo); giving it to the swe (user chose a separate owner).
+Confirmation: `node contract/validate-anim.mjs` passes; user approves the pilot.

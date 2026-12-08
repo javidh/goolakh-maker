@@ -57,8 +57,9 @@ def main():
     tmp = tempfile.mkdtemp()
     inbox = os.path.join(tmp, "inbox")
     dead = free_port()
+    anim = os.path.join(ROOT, "tests", "fixtures", "anim")
     proc, base = start({"GK_INBOX": inbox, "GK_WHISPER_URL": f"http://127.0.0.1:{dead}/inference",
-                        "GK_PLAN": os.path.join(tmp, "missing-plan.json")})
+                        "GK_PLAN": os.path.join(tmp, "missing-plan.json"), "GK_ANIM": anim})
     try:
         st, h, body = req(base, "GET", "/")
         check(st == 200 and b"<html" in body.lower(), "GET / serves app/index.html")
@@ -67,6 +68,25 @@ def main():
         check(st == 200 and json.loads(body)["program"]["id"] == "fixture", "/plan.json falls back to the fixture when plan/plan.json is missing")
         st, h, _ = req(base, "GET", "/manifest.webmanifest")
         check(st == 200 and "manifest+json" in h.get("Content-Type", ""), "manifest served as application/manifest+json")
+
+        # anim/out mapped to /anim/ (D-007), with byte ranges for iOS video
+        st, h, body = req(base, "GET", "/anim/manifest.json")
+        check(st == 200 and "goblet-squat" in json.loads(body)["clips"], "/anim/manifest.json served from anim/out (GK_ANIM)")
+        size = os.path.getsize(os.path.join(anim, "goblet-squat.mp4"))
+        st, h, body = req(base, "GET", "/anim/goblet-squat.mp4")
+        check(st == 200 and h.get("Content-Type") == "video/mp4" and len(body) == size and h.get("Accept-Ranges") == "bytes", "mp4 served whole as video/mp4 with Accept-Ranges")
+        st, h, body = req(base, "GET", "/anim/goblet-squat.mp4", headers={"Range": "bytes=0-99"})
+        check(st == 206 and len(body) == 100 and h.get("Content-Range") == f"bytes 0-99/{size}", "Range request -> 206 with Content-Range")
+        st, h, body = req(base, "GET", "/anim/goblet-squat.mp4", headers={"Range": f"bytes={size - 10}-"})
+        check(st == 206 and len(body) == 10, "open-ended Range")
+        st, h, _ = req(base, "GET", "/anim/goblet-squat.mp4", headers={"Range": f"bytes={size + 5}-"})
+        check(st == 416, "unsatisfiable Range -> 416")
+        st, h, body = req(base, "GET", "/anim/goblet-squat.jpg")
+        check(st == 200 and h.get("Content-Type") == "image/jpeg", "poster served as image/jpeg")
+        st, _, _ = req(base, "GET", "/anim/..%2F..%2Fscripts%2Fserve.py")
+        check(st == 404, "no path escape from /anim/")
+        st, _, _ = req(base, "GET", "/anim/nope.mp4")
+        check(st == 404, "missing clip -> 404")
 
         # CORS
         st, h, _ = req(base, "OPTIONS", "/feedback", headers={"Origin": "https://javidh.github.io", "Access-Control-Request-Method": "POST"})
@@ -139,10 +159,12 @@ def main():
     p["program"]["id"] = "real"
     with open(plan, "w") as f:
         json.dump(p, f)
-    proc, base = start({"GK_INBOX": inbox, "GK_PLAN": plan})
+    proc, base = start({"GK_INBOX": inbox, "GK_PLAN": plan, "GK_ANIM": os.path.join(tmp, "no-anim")})
     try:
         st, _, body = req(base, "GET", "/plan.json")
         check(json.loads(body)["program"]["id"] == "real", "/plan.json serves plan/plan.json when present")
+        st, _, _ = req(base, "GET", "/anim/manifest.json")
+        check(st == 404, "no anim/out -> /anim/manifest.json 404 (app shows no clips)")
     finally:
         proc.kill()
 

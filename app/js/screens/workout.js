@@ -1,7 +1,7 @@
 // Workout in progress (ui/workout.md). One tap per set: the dock's steppers come prefilled.
 import { h, clear } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
-import { sheet, actionSheet, dialog, toast, stepper, numericSheet, noteSheet, toggleRow } from "../ui/components.js";
+import { sheet, actionSheet, dialog, toast, stepper, numericSheet, noteSheet, toggleRow, clipThumb } from "../ui/components.js";
 import { unlockAudio, beep, vibrate } from "../ui/device.js";
 import { activeSession, putSession, deleteSession, withSettings } from "../store.js";
 import * as L from "../log.js";
@@ -146,10 +146,16 @@ function exerciseStep(ctx, s, w, i, save) {
   else if (sug.weight === null) suggestion = h("div.sugg", h("div.title", isTime ? `Aim for ${rangeLabel}` : `Aim for ${rangeLabel} reps`), h("div.small.t2", reasonText(sug, units)));
   else suggestion = h("div.sugg", h("div.title", `Suggested ${fmtWeight(sug.weight, units)}`), h("div.small.t2", reasonText(sug, units)));
 
+  const caption = h("div.caption", `EXERCISE ${idxOf} OF ${s.entries.length} · ${ex.equipment}`);
+  const target = h("p.t2", `${fmtSetsReps({ ...slot, sets: planned })}${slot.perSide ? " per side" : ""}${isTime ? "" : " reps"} · rest ${fmtClock(slot.restSeconds)}`);
+  const openHowTo = () => howToSheet(ctx, ex.id, { inWorkout: { s, i } });
+  const clip = ctx.clipFor(ex.id);
+  // with a clip, the poster thumbnail replaces the How-to pill and sits beside caption + name + target (0 pt extra)
+  const head = clip
+    ? [h("div.ex-top", h("div.ex-text", caption, h("h1.h2", ex.name), target), clipThumb({ clip, name: ex.name, onclick: openHowTo }))]
+    : [caption, h("div.ex-head", h("h1.h2", ex.name), h("button.pill", { onclick: openHowTo }, icon("info"), "How-to")), target];
   const content = h("div.stack",
-    h("div.caption", `EXERCISE ${idxOf} OF ${s.entries.length} · ${ex.equipment}`),
-    h("div.ex-head", h("h1.h2", ex.name), h("button.pill", { onclick: () => howToSheet(ctx, ex.id, { inWorkout: { s, i } }) }, icon("info"), "How-to")),
-    h("p.t2", `${fmtSetsReps({ ...slot, sets: planned })}${slot.perSide ? " per side" : ""}${isTime ? "" : " reps"} · rest ${fmtClock(slot.restSeconds)}`),
+    ...head,
     suggestion,
     h("div", rows),
     allDone ? h("button.btn.ghost", { onclick: () => save(L.addPlannedSet(s, i)) }, icon("plus"), "Add set") : null,

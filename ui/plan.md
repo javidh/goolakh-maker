@@ -46,5 +46,6 @@ Top bar: back, title = workout name, feedback.
  COOL-DOWN
  Walk                                 2:00
 ```
-- Tapping an exercise opens the How-to sheet (without swap footer).
+- Tapping an exercise opens the How-to sheet (without swap footer), which plays the clip if one exists.
+- Clip thumbnails: if at least one exercise in this workout has a clip, every exercise row gets a 48×48 left slot (12 gap to the text): the poster (static, never plays) or, without a clip, `--surface-2` with `info` 20 `--text-3`, so names stay aligned. No exercise has a clip → no slot. Rules: [exercise-clip.md](exercise-clip.md).
 - No Start button here (rejected: starting a non-next workout breaks the rotation logic; the user starts from Today).

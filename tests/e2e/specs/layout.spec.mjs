@@ -34,3 +34,22 @@ test("today: Start button fixed above the tab bar; feedback and settings in the 
   expect(fb.x + fb.width).toBeLessThanOrEqual(gear.x);
   expect(Math.abs(fb.y - gear.y)).toBeLessThan(2);
 });
+
+test("compact phones: clip thumbnail is 64, never in the dock, current row still above the dock", async ({ page }) => {
+  test.skip(page.viewportSize().height >= 700, "compact viewport only");
+  await seed(page);
+  await page.getByRole("button", { name: "Start Workout A" }).click();
+  await dock(page).getByRole("button", { name: "Skip warm-up" }).click();
+  const t = await page.getByRole("button", { name: "How to do Goblet squat, video" }).boundingBox();
+  expect(Math.round(t.height)).toBe(64);
+  const d = await dock(page).boundingBox();
+  expect(t.y + t.height).toBeLessThanOrEqual(d.y);
+  for (let i = 1; i <= 2; i++) {
+    await dock(page).getByRole("button", { name: `Log set ${i} of 3` }).click();
+    await dock(page).getByRole("button", { name: "Skip" }).click();
+    const row = await page.getByTestId(`set-row-${i}`).boundingBox();
+    const d2 = await dock(page).boundingBox();
+    expect(row.y + row.height).toBeLessThanOrEqual(d2.y + 1);
+    expect(row.y).toBeGreaterThanOrEqual(52 + 44);
+  }
+});

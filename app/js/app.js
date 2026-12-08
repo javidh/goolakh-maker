@@ -3,6 +3,7 @@
 
 import { APP_VERSION, PLAN_URL } from "../config.js";
 import { loadPlan, workoutById, exerciseById } from "./plan.js";
+import { loadClips, clipFor, NO_CLIPS } from "./clips.js";
 import { openBackend, loadState, saveState, activeSession, withSettings, requestPersist } from "./store.js";
 import { h, clear } from "./ui/dom.js";
 import { icon } from "./ui/icons.js";
@@ -22,7 +23,7 @@ import * as planScreen from "./screens/plan.js";
 import * as settings from "./screens/settings.js";
 
 const root = document.getElementById("app");
-const app = { plan: null, planError: null, state: null, backend: null, ui: {}, saveFailedShown: false, updateReady: false, queued: 0 };
+const app = { plan: null, planError: null, clips: NO_CLIPS, state: null, backend: null, ui: {}, saveFailedShown: false, updateReady: false, queued: 0 };
 const scrolls = new Map();
 let current = null; // { hash, screen }
 let ticker = null;
@@ -80,6 +81,7 @@ function contextFor(route) {
       return r;
     },
     workoutName: (id) => { const w = app.plan && workoutById(app.plan, id); return w ? w.name : `Workout ${id}`; },
+    clipFor: (id) => clipFor(app.clips, id),
     exerciseName: (id) => { const e = app.plan && exerciseById(app.plan, id); return e ? e.name : id; },
     topbar: (opts) => topbar({ feedback: ctx.feedbackBtn(), ...opts }),
   };
@@ -191,7 +193,7 @@ function onScroll() {
 window.addEventListener("scroll", onScroll, { passive: true });
 
 function renderPlanError() {
-  clear(root).append(h("div.err-screen", h("div.stack",
+  clear(root).append(topbar({ bare: true, feedback: feedbackButton(() => openFeedback(), app.queued > 0) }), h("div.err-screen", h("div.stack",
     h("div", { style: { color: "var(--text-3)" } }, icon("alert", "big")),
     h("div.title", "Couldn't load the training plan."),
     h("p.t2", "Check your connection and try again."),
@@ -203,12 +205,16 @@ function renderPlanError() {
 async function boot() {
   app.backend = await openBackend();
   app.state = await loadState(app.backend);
+  const clips = loadClips("anim/manifest.json"); // never throws; no manifest = no clips (D-007)
   try { app.plan = await loadPlan(PLAN_URL); } catch (e) { app.planError = e; console.error(e); }
+  app.clips = await clips;
   applyTheme();
   const route = parse(location.hash);
-  if (!app.state.settings && route.name !== "welcome") location.replace("#/welcome");
-  else if (app.state.settings && activeSession(app.state) && route.name !== "workout") location.replace("#/workout");
-  else if (!location.hash) location.replace("#/today");
+  // boot redirects rewrite the URL without a navigation (a location.replace during page load is a second navigation)
+  const to = (hash) => window.history.replaceState(window.history.state, "", hash); // "history" is the screen module here
+  if (!app.state.settings && route.name !== "welcome") to("#/welcome");
+  else if (app.state.settings && activeSession(app.state) && route.name !== "workout") to("#/workout");
+  else if (!location.hash) to("#/today");
   window.addEventListener("hashchange", render);
   render();
   registerSW();

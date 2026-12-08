@@ -46,6 +46,7 @@ function pushLayer(el, onClose) {
       const i = layers.indexOf(entry);
       if (i < 0) return;
       layers.splice(i, 1);
+      el.querySelectorAll("video").forEach((v) => { v.pause(); v.removeAttribute("src"); v.load(); }); // never decode in the background
       el.remove();
       if (!fromPop && !popping) { ignorePops++; history.back(); }
       if (onClose && !silent) onClose();
@@ -238,4 +239,69 @@ export function noteSheet({ title, placeholder, value = "", save }) {
 
 export function emptyState(iconName, title, line, button) {
   return h("div.empty", icon(iconName), h("div.title", title), h("div", line), button ? h("div", { style: { marginTop: "var(--sp-5)" } }, button) : null);
+}
+
+// ---------- exercise clips (D-007, ui/exercise-clip.md) ----------
+/** Poster thumbnail (workout card 72/64 with play badge, Plan rows 48). Never loads the mp4. */
+export function clipThumb({ clip, name, size = "card", onclick }) {
+  const img = h("img", { src: clip.poster, alt: "", loading: "lazy", decoding: "async" });
+  const btn = h("button.clip-thumb." + size, { "aria-label": `How to do ${name}, video`, "data-state": "loading", onclick },
+    img, h("span.clip-fail", icon("info")), size === "card" ? h("span.clip-badge", icon("play")) : null);
+  img.addEventListener("load", () => { btn.dataset.state = "ok"; });
+  img.addEventListener("error", () => { btn.dataset.state = "failed"; });
+  return btn;
+}
+
+/** 48 pt Plan-row slot: the poster, or an info placeholder for an exercise without a clip (names stay aligned). */
+export function clipSlot(clip) {
+  if (!clip) return h("span.clip-slot", { "data-testid": "clip-slot", "data-state": "none" }, h("span.clip-fail", icon("info")));
+  const img = h("img", { src: clip.poster, alt: "", loading: "lazy", decoding: "async" });
+  const s = h("span.clip-slot", { "data-testid": "clip-slot", "data-state": "loading" }, img, h("span.clip-fail", icon("info")));
+  img.addEventListener("load", () => { s.dataset.state = "ok"; });
+  img.addEventListener("error", () => { s.dataset.state = "failed"; });
+  return s;
+}
+
+/**
+ * How-to sheet player: <video muted playsinline loop preload="none">, no controls. Autoplays (start()) unless
+ * reduced motion; a blocked play() (Low Power Mode, policy) shows poster + play button, never retried on its own.
+ * Returns { el, start, stop }.
+ */
+export function clipPlayer(clip) {
+  const video = h("video", { preload: "none", poster: clip.poster, src: clip.mp4, "aria-hidden": "true" });
+  video.muted = true; video.loop = true; video.playsInline = true; video.controls = false;
+  ["muted", "loop", "playsinline"].forEach((a) => video.setAttribute(a, ""));
+  const playIcon = h("span.clip-play", icon("play"));
+  const toggle = h("button.clip-toggle", { "aria-label": "Play demo", onclick: () => (video.paused ? play() : video.pause()) }, playIcon);
+  const spinner = h("span.clip-spin", { hidden: true });
+  const retry = h("button.btn.ghost.inline", { onclick: () => { el.dataset.state = "paused"; video.load(); play(); } }, "Try again");
+  const fail = h("div.clip-error", icon("alert"), h("span", "Clip not available offline."), retry);
+  const el = h("div.clip-player", { "data-state": "paused" }, video, toggle, spinner, fail);
+  let spinT = null;
+  const paint = () => {
+    const playing = !video.paused && el.dataset.state !== "failed";
+    toggle.setAttribute("aria-label", playing ? "Pause demo" : "Play demo");
+    playIcon.hidden = playing;
+  };
+  function play() {
+    const p = video.play();
+    if (p && p.catch) p.catch(() => { paint(); }); // blocked: poster + play button stay; errors arrive as "error"
+  }
+  video.addEventListener("play", paint);
+  video.addEventListener("pause", paint);
+  video.addEventListener("waiting", () => { clearTimeout(spinT); spinT = setTimeout(() => { spinner.hidden = false; }, 400); });
+  video.addEventListener("playing", () => { clearTimeout(spinT); spinner.hidden = true; el.dataset.state = "playing"; paint(); });
+  video.addEventListener("error", () => { clearTimeout(spinT); spinner.hidden = true; el.dataset.state = "failed"; paint(); });
+  const onVis = () => { if (document.visibilityState === "hidden") video.pause(); };
+  document.addEventListener("visibilitychange", onVis);
+  paint();
+  return {
+    el,
+    start() { if (!matchMedia("(prefers-reduced-motion: reduce)").matches) play(); },
+    stop() {
+      clearTimeout(spinT);
+      document.removeEventListener("visibilitychange", onVis);
+      video.pause(); video.removeAttribute("src"); video.load(); el.remove();
+    },
+  };
 }

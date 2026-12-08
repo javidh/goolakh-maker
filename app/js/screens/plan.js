@@ -1,7 +1,8 @@
 // Plan tab (ui/plan.md) and the How-to sheet (ui/workout.md §3). Coach text is rendered as plain text.
 import { h } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
-import { sheet } from "../ui/components.js";
+import { sheet, clipSlot, clipPlayer } from "../ui/components.js";
+import { clipCaption } from "../clips.js";
 import { withSettings } from "../store.js";
 import { exerciseById, workoutById } from "../plan.js";
 import { position, nextWorkoutId, rotationFor } from "../schedule.js";
@@ -61,11 +62,13 @@ function workoutDetail(ctx, id) {
   const w = workoutById(plan, id);
   if (!w) return { redirect: "#/plan" };
   const swaps = ctx.settings.swaps || {};
+  const slots = w.exercises.some((x) => ctx.clipFor(x.exerciseId)); // any clip -> every row gets the 48 slot
   const simple = (list) => list.map((x) => h("div.row", { style: { minHeight: "44px", padding: "var(--sp-2) 0" } }, h("span.main.t2", x.text), h("span.num.t2", fmtClock(x.seconds))));
   const exRows = w.exercises.map((x) => {
     const ex = exerciseById(plan, x.exerciseId);
     const sw = swaps[x.exerciseId];
     return h("div", h("button.row", { style: { minHeight: "64px" }, onclick: () => howToSheet(ctx, ex.id) },
+      slots ? clipSlot(ctx.clipFor(ex.id)) : null,
       h("div.main", h("div", ex.name), h("div.sub", `rest ${fmtClock(x.restSeconds)} · start: ${x.start}`)),
       h("span.val.num", fmtSetsReps(x) + (x.perSide ? " per side" : ""))),
     sw ? h("div.row", h("span.main.small", `You use: ${ctx.exerciseName(sw)}`),
@@ -90,9 +93,14 @@ export function howToSheet(ctx, exerciseId, opts = {}) {
       if (ex[k]) footer.push(h("button.btn.sec", { onclick: async () => { sh.close(); const m = await import("./workout.js"); m.swapSheet(ctx, i, ex[k]); } }, `${label}: ${ctx.exerciseName(ex[k])}`));
     }
   }
+  const clip = ctx.clipFor(ex.id);
+  const player = clip ? clipPlayer(clip) : null;
   const sh = sheet({
     title: ex.name, tall: true, footerRow: true, footer,
+    onClose: () => player && player.stop(),
     body: [
+      player ? player.el : null,
+      clip ? h("p.cap.t3.clip-caption", clipCaption(clip)) : null,
       h("div.chips", ex.muscles.map((m) => h("span.chip", m)), h("span.chip", ex.equipment)),
       h("div.caption.section-cap", "HOW TO"),
       h("ol.howto", { style: { listStyle: "none", padding: 0, margin: 0 } }, ex.steps.map((t, n) => h("li", h("span.num-c.num", String(n + 1)), h("span", t)))),
@@ -102,5 +110,7 @@ export function howToSheet(ctx, exerciseId, opts = {}) {
       h("ul.howto", ex.mistakes.map((t) => h("li.bul.bad", t))),
     ],
   });
+  // autoplay after the slide-in (never under reduced motion); the player itself handles a blocked play()
+  if (player) setTimeout(() => player.start(), parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dur-slow")) || 0);
   return sh;
 }

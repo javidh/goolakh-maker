@@ -353,3 +353,30 @@ h1, h2, h3, p { margin: 0; }
 .err-screen { min-height: 100dvh; display: grid; place-items: center; text-align: center; padding: var(--gutter); }
 input[type=datetime-local] { background: var(--surface-2); color: var(--text); border: 1px solid var(--line); border-radius: var(--r-sm); font: inherit; padding: var(--sp-1) var(--sp-2); }
 .update-pill { margin-top: var(--sp-2); }
+
+/* ==== Exercise clips (ui/exercise-clip.md) ==== */
+.clip-thumb, .clip-slot { position: relative; flex: none; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; }
+.clip-thumb { width: 72px; height: 72px; border-radius: var(--r-md); }
+@media (max-height: 699px) { .clip-thumb { width: 64px; height: 64px; } }
+.clip-slot { width: 48px; height: 48px; border-radius: var(--r-sm); }
+.clip-thumb img, .clip-slot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--dur-base); }
+.clip-thumb[data-state=ok] img, .clip-slot[data-state=ok] img { opacity: 1; }
+.clip-fail { display: none; color: var(--text-3); }
+.clip-slot .clip-fail .icon { width: 20px; height: 20px; }
+.clip-thumb[data-state=failed] .clip-fail, .clip-slot[data-state=failed] .clip-fail, .clip-slot[data-state=none] .clip-fail { display: grid; }
+.clip-badge { position: absolute; right: 4px; bottom: 4px; width: 28px; height: 28px; border-radius: 50%; background: var(--scrim); color: #fff; display: grid; place-items: center; }
+.clip-badge .icon { width: 16px; height: 16px; fill: currentColor; }
+.ex-top { display: flex; gap: var(--sp-3); align-items: flex-start; }
+.ex-top .ex-text { flex: 1; min-width: 0; }
+.ex-top .ex-text > * + * { margin-top: 0; }
+.clip-player { position: relative; width: min(100%, 40vh, 448px); aspect-ratio: 1; margin: var(--sp-2) auto 0; border-radius: var(--r-lg); overflow: hidden; background: var(--surface-2); }
+.clip-player video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.clip-toggle { position: absolute; inset: 0; display: grid; place-items: center; }
+.clip-play { width: 64px; height: 64px; border-radius: 50%; background: var(--scrim); color: #fff; display: grid; place-items: center; }
+.clip-play .icon { width: 32px; height: 32px; fill: currentColor; }
+.clip-spin { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; margin: -16px; border-radius: 50%; border: 3px solid rgba(255,255,255,.3); border-top-color: #fff; animation: spin 1s linear infinite; pointer-events: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.clip-error { display: none; position: absolute; inset: 0; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-2); color: var(--text-2); font-size: var(--fs-small); text-align: center; padding: var(--sp-4); background: color-mix(in srgb, var(--surface-2) 70%, transparent); }
+.clip-player[data-state=failed] .clip-error { display: flex; }
+.clip-player[data-state=failed] .clip-toggle { display: none; }
+.clip-caption { text-align: center; margin-top: var(--sp-2); }

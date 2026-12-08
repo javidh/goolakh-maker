@@ -93,6 +93,10 @@ Height 40 (44 touch via padding), `--surface-2` track, selected segment `--surfa
 
 Height 32 (touch target padded to 44), radius pill, `--fs-caption`/`--fw-semi`. Variants: neutral (`--surface-3`/`--text-2`), accent (`--accent-soft`/`--accent`), success, pr (`--pr-soft`/`--pr` with `trophy` icon 14), warn.
 
+## Clip thumbnail and clip player
+
+Exercise demo clips (D-007). Thumbnail: poster only, 72 (compact 64) on the workout card with a play badge, 48 in Plan rows, never plays. Player: How-to sheet only, square, autoplay muted loop unless reduced motion or the browser blocks it (then poster + 64 play button). Full spec, states and rect rules: [exercise-clip.md](exercise-clip.md).
+
 ## Empty state
 
 Centred in the scroll area: icon 48 `--text-3`, title `--fs-title`, one line `--text-2`, optional Primary button. Copy is per screen.

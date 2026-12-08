@@ -54,6 +54,10 @@ Content:
  EXERCISE 2 OF 4 · dumbbell               caption --text-2 (equipment)
  Goblet squat                [i How-to]   --fs-h2 --fw-bold; How-to = secondary pill 36 high (44 touch)
  3 × 8–12 reps · rest 1:30                --fs-body --text-2
+   with a clip, the header becomes:
+ EXERCISE 2 OF 4 · dumbbell     ┌──────┐ thumbnail 72×72 (compact 64), poster only,
+ Goblet squat                   │  ▶   │ play badge; tap = How-to sheet. Replaces the
+ 3 × 8–12 reps · rest 1:30      └──────┘ How-to pill. Adds 0 height (exercise-clip.md)
  ┌ suggestion ──────────────────────────┐ --accent-soft r-md padding 12
  │ Suggested 42.5 kg                    │ --fs-title --fw-semi --accent
  │ You hit 12, 12, 12 last time. Up 2.5 │ --fs-small --text-2 (reason, logic-for-ui.md)
@@ -69,7 +73,8 @@ Content:
 ```
 
 - `⋯` opens the **Exercise action sheet**: "How to do it" (`info`), "Swap for easier: <name>" (`swap`), "Swap for harder: <name>" (`swap`), "Skip this exercise" (`skip`), "Add a set" (`plus`), "Remove last set" (`minus`, only if ≥ 1 logged), "Exercise note" (`note`). Swap rows only appear when the plan gives `easier`/`harder` (non-null).
-- The current set row is auto-scrolled into view (`block: nearest`) after each log.
+- The current set row is auto-scrolled into view (`block: nearest`) after each log and on entering the step; a clip thumbnail never changes this (rect rules in [exercise-clip.md](exercise-clip.md)).
+- Exercise with a clip: the How-to pill is replaced by the thumbnail (the ⋯ "How to do it" row stays). Without a clip: header exactly as drawn above.
 - Time-type exercises show "2 × 20–40 s" and set rows like "Set 1  35 s".
 - Bodyweight (equipment `bodyweight`): no suggestion card number; card text "Bodyweight. Aim for 6–10 clean reps." Weight shown in rows only if added weight was used ("BW + 5 kg").
 - Dumbbell: weight label "kg per dumbbell" (lb mode "lb per dumbbell"); volume uses the number as logged.
@@ -117,6 +122,10 @@ The dock morphs (height animates `--dur-base`) into the rest panel. Same top edg
 Bottom sheet, 92% height. From the How-to pill, the ⋯ menu, and exercise names in Plan.
 ```
  Goblet squat                         [×]   sticky header
+ ┌───────────────┐                          clip player, only if the exercise has a clip:
+ │  video loop   │                          square min(width, 40vh), autoplay muted loop
+ └───────────────┘                          unless reduced motion / blocked (exercise-clip.md)
+ Side view · loops 3 s                      --fs-caption --text-3
  quads · glutes · dumbbell                  chips neutral
  HOW TO                                     caption --text-2
  1  Hold a dumbbell at your chest.          numbered list, number in 24 circle --surface-3
@@ -130,7 +139,7 @@ Bottom sheet, 92% height. From the How-to pill, the ⋯ menu, and exercise names
  [ Easier: <name> ] [ Harder: <name> ]      two Secondary 52, only those that exist;
                                             hidden when opened outside a workout
 ```
-- All text from plan.json `exercises[]`. No images in v1 (rejected: GIFs/videos: licensing and offline size; the coach writes steps instead).
+- All text from plan.json `exercises[]`. ~~No images in v1 (rejected: GIFs/videos: licensing and offline size; the coach writes steps instead).~~ Superseded by D-007 (2026-12-08): our own Godot-rendered clips solve licensing, ≤ 400 KB each and cached on view; text steps stay and never depend on the clip. Player rules: [exercise-clip.md](exercise-clip.md).
 
 ## 4. Swap
 
@@ -176,6 +185,7 @@ Tap a logged row → sheet "Set 2 · Goblet squat" with the same two steppers (6
 ## What must never happen here
 
 - A toast, banner, button or the feedback button inside the dock area.
+- A clip playing anywhere except the How-to sheet, or any clip element inside or over the dock.
 - The dock covering the current set row (auto-scroll guarantees it is visible).
 - Any confirmation for logging a set (it is undone by editing the row).
 - Accidental double logs: Log set ignores a second tap within 600 ms.
