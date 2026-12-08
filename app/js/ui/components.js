@@ -1,0 +1,241 @@
+// Shared UI components (ui/components.md): top bar, tab bar, resume bar, sheets, action sheet, dialog, toast,
+// stepper, segmented control, toggle row, numeric sheet, note sheet. Rendering only; no app state here.
+
+import { h, clear } from "./dom.js";
+import { icon } from "./icons.js";
+import { parseNumber } from "../format.js";
+
+// ---------- layers + Back-gesture handling (a sheet/dialog pushes a history entry; Back closes it) ----------
+const layers = [];
+let popping = false;
+let ignorePops = 0; // pops caused by our own history.back() after a programmatic close
+export function layerRoot() {
+  let r = document.getElementById("layers");
+  if (!r) { r = h("div#layers"); document.body.append(r); }
+  return r;
+}
+let popWaiters = [];
+/** Resolves once our own pending history.back() calls have landed (navigate only after that, or Back undoes it). */
+export function afterPops() {
+  return ignorePops > 0 ? new Promise((r) => popWaiters.push(r)) : Promise.resolve();
+}
+window.addEventListener("popstate", () => {
+  if (ignorePops > 0) {
+    ignorePops--;
+    if (!ignorePops) { const w = popWaiters; popWaiters = []; w.forEach((f) => f()); }
+    return;
+  }
+  if (!layers.length) return;
+  popping = true;
+  layers[layers.length - 1].close(true);
+  popping = false;
+});
+export const hasLayer = () => layers.length > 0;
+/** Close every open sheet/dialog (route change). */
+export function closeAllLayers() {
+  const n = layers.length;
+  while (layers.length) layers[layers.length - 1].close(true, true);
+  if (n) { ignorePops += 1; history.go(-n); } // one popstate for the whole jump
+  return afterPops();
+}
+
+function pushLayer(el, onClose) {
+  const entry = {
+    el,
+    close(fromPop = false, silent = false) {
+      const i = layers.indexOf(entry);
+      if (i < 0) return;
+      layers.splice(i, 1);
+      el.remove();
+      if (!fromPop && !popping) { ignorePops++; history.back(); }
+      if (onClose && !silent) onClose();
+    },
+  };
+  layers.push(entry);
+  history.pushState({ gkLayer: layers.length }, "");
+  layerRoot().append(el);
+  return entry;
+}
+
+// ---------- top bar ----------
+/**
+ * left: null | { icon: "back"|"close", label, onclick }; title: string|Node; titleHidden: bool (fades in on scroll);
+ * right: [Node] extra buttons after the feedback button; brand: bool (Today); bare: bool (Welcome/Done).
+ */
+export function topbar({ left = null, title = "", titleHidden = false, right = [], brand = false, bare = false, feedback }) {
+  const l = h("div.l", left ? h("button.ib", { "aria-label": left.label, onclick: left.onclick }, icon(left.icon)) : null,
+    brand ? brandMark() : null);
+  const t = h("div.ttl" + (titleHidden ? ".hide" : ""), title);
+  const r = h("div.r", feedback, ...right);
+  const bar = h("header.topbar.fixed-col" + (bare ? ".bare" : ""), l, brand ? h("div") : t, r);
+  if (titleHidden) bar.dataset.fadeTitle = "1";
+  return bar;
+}
+
+export const brandMark = () => h("div.brand", h("b", "Goolakh"), " ", h("span", "Maker"));
+
+export function feedbackButton(onclick, queued) {
+  return h("button.ib", { "aria-label": "Send feedback", onclick }, icon("feedback"),
+    queued ? h("i.badge-dot", { "data-testid": "feedback-badge" }) : null);
+}
+
+export function iconButton(name, label, onclick) {
+  return h("button.ib", { "aria-label": label, onclick }, icon(name));
+}
+
+// ---------- tab bar + resume bar ----------
+const TABS = [["today", "Today"], ["history", "History"], ["progress", "Progress"], ["plan", "Plan"]];
+export function tabbar(active, onTap) {
+  return h("nav.tabbar.fixed-col", { "aria-label": "Tabs" }, TABS.map(([id, label]) =>
+    h("a", { href: `#/${id}`, "aria-current": id === active ? "page" : null, onclick: (e) => onTap && onTap(e, id) }, icon(id), label)));
+}
+
+export function resumeBar(text, right, onclick) {
+  return h("button.resume.fixed-col", { onclick, "aria-label": text }, icon("play"), h("span.grow", text), h("span.num", { "data-resume-clock": "1" }, right));
+}
+
+// ---------- sheets ----------
+/** Bottom sheet. Returns { el, body, close }. footer: [Node]. */
+export function sheet({ title, body = [], footer = [], tall = false, footerRow = false, onClose }) {
+  const scrim = h("div.scrim");
+  const bodyEl = h("div.body", body);
+  const s = h("div.sheet.fixed-col" + (tall ? ".tall" : ""), { role: "dialog", "aria-modal": "true", "aria-label": typeof title === "string" ? title : "Sheet" },
+    h("div.grab"),
+    h("header", h("div.title", title), h("button.ib", { "aria-label": "Close", onclick: () => entry.close() }, icon("close"))),
+    bodyEl,
+    footer.length ? h("footer" + (footerRow ? ".two" : ""), footer) : null);
+  const layer = h("div.sheet-layer", scrim, s);
+  scrim.addEventListener("click", () => entry.close());
+  swipeDown(s, () => entry.close());
+  const entry = pushLayer(layer, onClose);
+  return { el: s, body: bodyEl, close: () => entry.close() };
+}
+
+function swipeDown(s, close) {
+  let y0 = null, t0 = 0;
+  const head = () => [s.querySelector(".grab"), s.querySelector("header")];
+  s.addEventListener("touchstart", (e) => { if (head().some((x) => x && x.contains(e.target))) { y0 = e.touches[0].clientY; t0 = Date.now(); } }, { passive: true });
+  s.addEventListener("touchmove", (e) => { if (y0 !== null) s.style.transform = `translate(-50%, ${Math.max(0, e.touches[0].clientY - y0)}px)`; }, { passive: true });
+  s.addEventListener("touchend", (e) => {
+    if (y0 === null) return;
+    const dy = e.changedTouches[0].clientY - y0;
+    const fast = dy > 30 && Date.now() - t0 < 200;
+    s.style.transform = "";
+    y0 = null;
+    if (dy > 80 || fast) close();
+  });
+}
+
+/** Action sheet: rows [{ icon, label, danger, onclick }]. */
+export function actionSheet(title, rows) {
+  let sh;
+  const list = rows.filter(Boolean).map((r) => h("button.action-row" + (r.danger ? ".danger" : ""), {
+    onclick: () => { sh.close(); r.onclick(); },
+  }, icon(r.icon), r.label));
+  list.push(h("button.action-row.cancel", { onclick: () => sh.close() }, "Cancel"));
+  sh = sheet({ title, body: list });
+  return sh;
+}
+
+// ---------- dialog ----------
+/** Confirm dialog. buttons: [{ label, kind: "danger"|"pri"|"sec", onclick }]. Scrim tap = cancel. */
+export function dialog({ title, body, buttons }) {
+  const scrim = h("div.scrim");
+  const d = h("div.dialog", { role: "dialog", "aria-modal": "true", "aria-label": title },
+    h("div.title", title), body ? h("p", body) : null,
+    h("div.btns", buttons.map((b) => h("button.btn." + (b.kind || "sec"), { onclick: () => { entry.close(); b.onclick && b.onclick(); } }, b.label))));
+  const layer = h("div.dialog-layer", scrim, d);
+  scrim.addEventListener("click", () => entry.close());
+  const entry = pushLayer(layer);
+  return { close: () => entry.close() };
+}
+
+// ---------- toast ----------
+let toastTimer = null;
+/** Toast at the top. undo: optional callback (5 s, the Undo label is tappable). */
+export function toast(text, undo) {
+  const root = layerRoot();
+  let t = document.getElementById("toast");
+  if (!t) { t = h("div#toast.toast.fixed-col", { role: "status", "aria-live": "polite" }); root.append(t); }
+  clear(t).append(h("div", h("span", text), undo ? h("button", { onclick: () => { hideToast(); undo(); } }, "Undo") : null));
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, undo ? 5000 : 2500);
+}
+export function hideToast() { const t = document.getElementById("toast"); if (t) t.hidden = true; }
+
+// ---------- segmented, toggle ----------
+export function segmented(name, options, value, onchange) {
+  return h("div.seg", { role: "radiogroup" }, options.map(([v, label]) =>
+    h("label", h("input", { type: "radio", name, value: v, checked: v === value, "aria-label": label, onchange: () => onchange(v) }), label)));
+}
+
+export function toggleRow({ title, sub, checked, disabled, onchange }) {
+  const input = h("input", { type: "checkbox", checked: !!checked, disabled: !!disabled, "aria-label": title, onchange: (e) => onchange(e.target.checked) });
+  return h("label.row" + (disabled ? ".disabled" : ""), h("div.main", h("div", title), sub ? h("div.sub", sub) : null), h("span.switch", input, h("i")));
+}
+
+// ---------- stepper ----------
+/**
+ * Stepper: { label (caption), name ("weight"|"reps"|"seconds"), value, unit, step, min, max, prefill, onchange, onTapValue }.
+ * Long-press auto-repeats at 8 steps/s after 400 ms.
+ */
+export function stepper({ name, value, unit, step, min = 0, max, prefill, onchange, onTapValue, format = (v) => v }) {
+  const fix = (v) => Math.round(v * 100) / 100;
+  let cur = value;
+  const valEl = h("button.value", { "data-testid": `${name === "seconds" ? "reps" : name}-value`, "aria-label": `${name}: tap to type`, onclick: () => onTapValue && onTapValue(cur) });
+  const minus = h("button", { "aria-label": `Decrease ${name}` }, icon("minus"));
+  const plus = h("button", { "aria-label": `Increase ${name}` }, icon("plus"));
+  const paint = () => {
+    clear(valEl).append(format(cur), h("small", unit));
+    valEl.classList.toggle("changed", prefill !== undefined && cur !== prefill);
+    minus.disabled = cur <= min;
+    plus.disabled = cur >= max;
+  };
+  const bump = (dir) => {
+    const next = Math.min(max, Math.max(min, fix(cur + dir * step)));
+    if (next === cur) return false;
+    cur = next; paint(); onchange(cur); return true;
+  };
+  for (const [btn, dir] of [[minus, -1], [plus, 1]]) {
+    let hold = null, rep = null, fired = false;
+    const stop = () => { clearTimeout(hold); clearInterval(rep); hold = rep = null; };
+    btn.addEventListener("pointerdown", () => {
+      fired = false;
+      hold = setTimeout(() => { fired = true; rep = setInterval(() => { if (!bump(dir)) stop(); }, 125); }, 400);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => btn.addEventListener(ev, stop));
+    btn.addEventListener("click", () => { if (!fired) bump(dir); fired = false; });
+  }
+  paint();
+  return h("div.stepper", minus, valEl, plus);
+}
+
+/** Numeric sheet: type a value. kind: "weight" (decimal) | "reps" | "seconds". Calls done(number). */
+export function numericSheet({ title, kind, value, round = (v) => v, max, done }) {
+  const input = h("input.numinput", { type: "text", inputmode: kind === "weight" ? "decimal" : "numeric", value: String(value), "aria-label": title });
+  const ok = h("button.btn.pri", { onclick: () => submit() }, "Done");
+  const valid = () => {
+    const n = parseNumber(input.value);
+    return n !== null && n <= max && (kind === "weight" || Number.isInteger(n));
+  };
+  const submit = () => { if (!valid()) return; const n = round(parseNumber(input.value)); sh.close(); done(n); };
+  input.addEventListener("input", () => { ok.disabled = !valid(); });
+  input.addEventListener("keydown", (e) => { if (e.key === "Enter") submit(); });
+  const sh = sheet({ title, body: [input], footer: [h("button.btn.sec", { onclick: () => sh.close() }, "Cancel"), ok], footerRow: true });
+  setTimeout(() => { input.focus(); input.select(); }, 50);
+  return sh;
+}
+
+/** Note sheet with a textarea; save(text). */
+export function noteSheet({ title, placeholder, value = "", save }) {
+  const ta = h("textarea.textarea", { placeholder, "aria-label": title, rows: 4 });
+  ta.value = value;
+  const sh = sheet({ title, body: [ta], footer: [h("button.btn.pri", { onclick: () => { sh.close(); save(ta.value); } }, "Save")] });
+  setTimeout(() => ta.focus(), 50);
+  return sh;
+}
+
+export function emptyState(iconName, title, line, button) {
+  return h("div.empty", icon(iconName), h("div.title", title), h("div", line), button ? h("div", { style: { marginTop: "var(--sp-5)" } }, button) : null);
+}

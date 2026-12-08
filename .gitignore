@@ -1,0 +1,11 @@
+# generated at serve/deploy time from plan/plan.json (scripts/serve.py, .github/workflows/pages.yml)
+app/plan.json
+# feedback stays on the Mac (public repo)
+feedback/
+.logs/
+__pycache__/
+node_modules/
+tests/e2e/out/
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+.DS_Store

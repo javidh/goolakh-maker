@@ -1,0 +1,225 @@
+{
+ "version": 1,
+ "program": {
+  "id": "fixture-phases",
+  "name": "Two-phase fixture",
+  "summary": "Tiny plan for app tests.",
+  "daysPerWeek": 3,
+  "weeks": 2,
+  "rotation": [
+   "A",
+   "B"
+  ],
+  "restDays": "Rest a day between sessions."
+ },
+ "phases": [
+  {
+   "id": "p1",
+   "name": "Learn",
+   "fromWeek": 1,
+   "toWeek": 1,
+   "goal": "Learn the moves.",
+   "notes": [],
+   "rotation": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "id": "p2",
+   "name": "Build",
+   "fromWeek": 2,
+   "toWeek": 2,
+   "goal": "Build.",
+   "notes": [],
+   "rotation": [
+    "C"
+   ]
+  }
+ ],
+ "workouts": [
+  {
+   "id": "A",
+   "name": "Workout A",
+   "minutes": 30,
+   "warmup": [
+    {
+     "text": "Easy bike",
+     "seconds": 300
+    }
+   ],
+   "exercises": [
+    {
+     "exerciseId": "goblet-squat",
+     "sets": 3,
+     "type": "reps",
+     "reps": [
+      8,
+      12
+     ],
+     "restSeconds": 90,
+     "start": "8 kg dumbbell"
+    },
+    {
+     "exerciseId": "plank",
+     "sets": 2,
+     "type": "time",
+     "reps": [
+      20,
+      40
+     ],
+     "restSeconds": 60,
+     "start": "Bodyweight"
+    }
+   ],
+   "cooldown": [
+    {
+     "text": "Walk",
+     "seconds": 120
+    }
+   ]
+  },
+  {
+   "id": "B",
+   "name": "Workout B",
+   "minutes": 30,
+   "warmup": [
+    {
+     "text": "Easy bike",
+     "seconds": 300
+    }
+   ],
+   "exercises": [
+    {
+     "exerciseId": "goblet-squat",
+     "sets": 3,
+     "type": "reps",
+     "reps": [
+      8,
+      12
+     ],
+     "restSeconds": 90,
+     "start": "8 kg dumbbell"
+    },
+    {
+     "exerciseId": "plank",
+     "sets": 2,
+     "type": "time",
+     "reps": [
+      20,
+      40
+     ],
+     "restSeconds": 60,
+     "start": "Bodyweight"
+    }
+   ],
+   "cooldown": [
+    {
+     "text": "Walk",
+     "seconds": 120
+    }
+   ]
+  },
+  {
+   "id": "C",
+   "name": "Workout C",
+   "minutes": 30,
+   "warmup": [
+    {
+     "text": "Easy bike",
+     "seconds": 300
+    }
+   ],
+   "exercises": [
+    {
+     "exerciseId": "goblet-squat",
+     "sets": 3,
+     "type": "reps",
+     "reps": [
+      8,
+      12
+     ],
+     "restSeconds": 90,
+     "start": "8 kg dumbbell",
+     "perSide": true
+    },
+    {
+     "exerciseId": "plank",
+     "sets": 2,
+     "type": "time",
+     "reps": [
+      20,
+      40
+     ],
+     "restSeconds": 60,
+     "start": "Bodyweight",
+     "perSide": false
+    }
+   ],
+   "cooldown": [
+    {
+     "text": "Walk",
+     "seconds": 120
+    }
+   ]
+  }
+ ],
+ "exercises": [
+  {
+   "id": "goblet-squat",
+   "name": "Goblet squat",
+   "muscles": [
+    "quads",
+    "glutes"
+   ],
+   "equipment": "dumbbell",
+   "steps": [
+    "Hold a dumbbell at your chest.",
+    "Sit down between your heels.",
+    "Stand up."
+   ],
+   "cues": [
+    "Chest up"
+   ],
+   "mistakes": [
+    "Heels lifting"
+   ],
+   "easier": null,
+   "harder": null,
+   "increment": 2
+  },
+  {
+   "id": "plank",
+   "name": "Plank",
+   "muscles": [
+    "core"
+   ],
+   "equipment": "bodyweight",
+   "steps": [
+    "Forearms on the floor.",
+    "Body straight.",
+    "Hold."
+   ],
+   "cues": [
+    "Squeeze glutes"
+   ],
+   "mistakes": [
+    "Hips sagging"
+   ],
+   "easier": null,
+   "harder": null,
+   "increment": 0
+  }
+ ],
+ "progression": {
+  "rule": "Hit the top of the rep range on every set, then add weight.",
+  "deload": "Drop 10% after two stalls.",
+  "missedSession": "Just do the next workout."
+ },
+ "tips": [
+  {
+   "title": "Breathe",
+   "text": "Do not hold your breath for long."
+  }
+ ]
+}

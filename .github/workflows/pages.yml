@@ -1,0 +1,42 @@
+# Deploy app/ to GitHub Pages (D-003). plan/plan.json is copied to app/plan.json here (the fixture when the real
+# plan is missing), after the contract validator and the unit tests pass. No build step otherwise.
+name: pages
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Put the plan at app/plan.json
+        run: |
+          if [ -f plan/plan.json ]; then src=plan/plan.json; else src=contract/fixtures/plan.min.json; echo "::warning::plan/plan.json missing, deploying the fixture"; fi
+          node contract/validate.mjs "$src"
+          cp "$src" app/plan.json
+      - name: Unit tests
+        run: node --test tests/unit/*.test.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: app
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
