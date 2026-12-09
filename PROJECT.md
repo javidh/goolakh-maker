@@ -7,7 +7,7 @@ TODO(human): one-sentence pitch, then 2–4 sentences on where it stands, in you
 
 ## 2. Resume here [agent]
 - **Stopped at:** v0.3.0 + 35 exercise clips live on https://javidh.github.io/goolakh-maker/ (lb units, visual UI, body map; MakeHuman CC0 body rendered in Godot, muscles glow, every brief coach-approved; D-007..D-009). Personas: coach, ui-ux-designer, swe, animator. Gate: 106 unit, server, 33 Playwright, both validators.
-- **Left:** user's first real workout on iPhone; feedback inbox `feedback/inbox/` (processed notes in `feedback/processed/<date>/`).
+- **Left:** user's first real workout on iPhone; after a Mac reboot run `scripts/up.sh` (serve.py does not autostart); feedback inbox `feedback/inbox/` (processed notes in `feedback/processed/<date>/`).
 - **Next action:** process new feedback notes and route each to its owner persona.
 - **Parked:** glute-bridge glutes show only in profile (accepted); spec simplifications (hold timer one beep, History "Show more", no PR fade); human sections 1, 3–7.
 
