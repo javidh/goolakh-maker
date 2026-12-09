@@ -1,15 +1,15 @@
 # Goolakh Maker
 
-`P-002 · Status: Active · Appetite: TBD · Last verified: 2026-12-07 @ 7cb4139`
+`P-002 · Status: Active · Appetite: TBD · Last verified: 2026-12-09 @ c900ca7`
 
 ## 1. Bottom line [human]
 TODO(human): one-sentence pitch, then 2–4 sentences on where it stands, in your own words.
 
 ## 2. Resume here [agent]
-- **Stopped at:** v1 live at https://javidh.github.io/goolakh-maker/ (repo javidh/goolakh-maker, public) and on the tailnet at https://javids-macbook-air.tail549976.ts.net:8444 (`scripts/up.sh`). Gate green: 81 unit, 17/17 mutants, server test, 22 Playwright.
-- **Left:** user's first real gym session on iPhone; feedback lands in `feedback/inbox/`.
-- **Next action:** read `feedback/inbox/` after the first workout and route each note to coach / ui-ux-designer / swe.
-- **Parked:** spec simplifications (hold timer one beep, History "Show more", no PR fade); human sections 1, 3–7.
+- **Stopped at:** v0.3.0 + 35 exercise clips live on https://javidh.github.io/goolakh-maker/ (lb units, visual UI, body map; MakeHuman CC0 body rendered in Godot, muscles glow, every brief coach-approved; D-007..D-009). Personas: coach, ui-ux-designer, swe, animator. Gate: 106 unit, server, 33 Playwright, both validators.
+- **Left:** user's first real workout on iPhone; feedback inbox `feedback/inbox/` (processed notes in `feedback/processed/<date>/`).
+- **Next action:** process new feedback notes and route each to its owner persona.
+- **Parked:** glute-bridge glutes show only in profile (accepted); spec simplifications (hold timer one beep, History "Show more", no PR fade); human sections 1, 3–7.
 
 ## 3. Why [human]
 TODO(human): the problem as one concrete story, and who it's for.
