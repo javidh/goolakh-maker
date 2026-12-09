@@ -78,3 +78,11 @@ Decision: We will (1) bump the plan contract to v2: loads and increments in lb w
 Consequences: plan.json, the app's units and progression, clips and ui/ specs all change; the pilot 3 clips are re-rendered.
 Rejected options: converting kg to lb in the app (odd numbers like 26.5 lb, wrong increments for US gyms); free-text muscle names (can't map to meshes).
 Confirmation: `node contract/validate.mjs` (v2, muscle ids) and `node contract/validate-anim.mjs` (muscles match the plan, approved) pass.
+
+## D-009 · 2026-12-08 · Mannequin from MakeHuman (CC0), muscles as painted regions
+Status: accepted
+Context: Three rounds of the hand-built primitive mannequin still looked odd (stuck-on muscles, face). User asked for an open-source 3D model and chose MakeHuman (2026-12-08).
+Decision: We will make the body in Blender with the MakeHuman MPFB add-on (CC0 output; muscular male, game-engine rig), paint the 18 muscle ids of contract/PLAN.md as regions (vertex colours or an ID mask texture), export glTF to the Godot project, and drive its skeleton from the approved briefs. A shader glows the clip's primary/secondary regions. Supersedes the "build from primitives" line of D-007 and the "one mesh per muscle" line of D-008; the contract's muscle ids, colours and coach sign-off stay.
+Consequences: Real human shape and smooth skinning; Blender becomes an authoring tool (not needed to render once the .glb is in the repo). Attribution not required (CC0), but anim/README.md names the source.
+Rejected options: Z-Anatomy / BodyParts3D (separate anatomical muscles, but unrigged and CC BY-SA would make the clips share-alike); Mixamo (licence limits redistribution in a public repo); more rounds on the primitive mannequin.
+Confirmation: anim/README.md lists the MakeHuman/MPFB version and CC0 licence; validator passes; user approves the pilot.

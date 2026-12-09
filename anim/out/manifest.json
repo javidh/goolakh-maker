@@ -1,0 +1,582 @@
+{
+  "version": 1,
+  "clips": {
+    "assisted-pull-up": {
+      "mp4": "assisted-pull-up.mp4",
+      "poster": "assisted-pull-up.jpg",
+      "seconds": 4.12,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "lats"
+        ],
+        "secondary": [
+          "biceps",
+          "upper-back",
+          "forearms"
+        ]
+      },
+      "approved": true
+    },
+    "barbell-back-squat": {
+      "mp4": "barbell-back-squat.mp4",
+      "poster": "barbell-back-squat.jpg",
+      "seconds": 4.04,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "quads",
+          "glutes"
+        ],
+        "secondary": [
+          "adductors",
+          "lower-back",
+          "abs"
+        ]
+      },
+      "approved": true
+    },
+    "barbell-bench-press": {
+      "mp4": "barbell-bench-press.mp4",
+      "poster": "barbell-bench-press.jpg",
+      "seconds": 3.96,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "front-delts",
+          "triceps"
+        ]
+      },
+      "approved": true
+    },
+    "barbell-deadlift": {
+      "mp4": "barbell-deadlift.mp4",
+      "poster": "barbell-deadlift.jpg",
+      "seconds": 4.12,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "glutes",
+          "hamstrings",
+          "lower-back"
+        ],
+        "secondary": [
+          "quads",
+          "traps",
+          "lats",
+          "forearms",
+          "adductors"
+        ]
+      },
+      "approved": true
+    },
+    "barbell-front-squat": {
+      "mp4": "barbell-front-squat.mp4",
+      "poster": "barbell-front-squat.jpg",
+      "seconds": 4.04,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "quads",
+          "glutes"
+        ],
+        "secondary": [
+          "upper-back",
+          "abs",
+          "adductors"
+        ]
+      },
+      "approved": true
+    },
+    "barbell-romanian-deadlift": {
+      "mp4": "barbell-romanian-deadlift.mp4",
+      "poster": "barbell-romanian-deadlift.jpg",
+      "seconds": 4.04,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "hamstrings",
+          "glutes"
+        ],
+        "secondary": [
+          "lower-back",
+          "forearms",
+          "upper-back"
+        ]
+      },
+      "approved": true
+    },
+    "barbell-row": {
+      "mp4": "barbell-row.mp4",
+      "poster": "barbell-row.jpg",
+      "seconds": 4.12,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "upper-back",
+          "lats"
+        ],
+        "secondary": [
+          "rear-delts",
+          "biceps",
+          "lower-back"
+        ]
+      },
+      "approved": true
+    },
+    "bodyweight-box-squat": {
+      "mp4": "bodyweight-box-squat.mp4",
+      "poster": "bodyweight-box-squat.jpg",
+      "seconds": 4.04,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "quads",
+          "glutes"
+        ],
+        "secondary": [
+          "adductors",
+          "abs"
+        ]
+      },
+      "approved": true
+    },
+    "bulgarian-split-squat": {
+      "mp4": "bulgarian-split-squat.mp4",
+      "poster": "bulgarian-split-squat.jpg",
+      "seconds": 4.04,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "quads",
+          "glutes"
+        ],
+        "secondary": [
+          "adductors",
+          "hamstrings"
+        ]
+      },
+      "approved": true
+    },
+    "cable-curl": {
+      "mp4": "cable-curl.mp4",
+      "poster": "cable-curl.jpg",
+      "seconds": 3.96,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "biceps"
+        ],
+        "secondary": [
+          "forearms"
+        ]
+      },
+      "approved": true
+    },
+    "cable-triceps-pushdown": {
+      "mp4": "cable-triceps-pushdown.mp4",
+      "poster": "cable-triceps-pushdown.jpg",
+      "seconds": 3.96,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "triceps"
+        ],
+        "secondary": []
+      },
+      "approved": true
+    },
+    "dead-bug": {
+      "mp4": "dead-bug.mp4",
+      "poster": "dead-bug.jpg",
+      "seconds": 4.33,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "abs"
+        ],
+        "secondary": [
+          "obliques"
+        ]
+      },
+      "approved": true
+    },
+    "dumbbell-bench-press": {
+      "mp4": "dumbbell-bench-press.mp4",
+      "poster": "dumbbell-bench-press.jpg",
+      "seconds": 3.96,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "front-delts",
+          "triceps"
+        ]
+      },
+      "approved": true
+    },
+    "dumbbell-curl": {
+      "mp4": "dumbbell-curl.mp4",
+      "poster": "dumbbell-curl.jpg",
+      "seconds": 3.96,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "biceps"
+        ],
+        "secondary": [
+          "forearms"
+        ]
+      },
+      "approved": true
+    },
+    "dumbbell-lateral-raise": {
+      "mp4": "dumbbell-lateral-raise.mp4",
+      "poster": "dumbbell-lateral-raise.jpg",
+      "seconds": 4.0,
+      "view": "front",
+      "muscles": {
+        "primary": [
+          "side-delts"
+        ],
+        "secondary": [
+          "traps"
+        ]
+      },
+      "approved": true
+    },
+    "dumbbell-romanian-deadlift": {
+      "mp4": "dumbbell-romanian-deadlift.mp4",
+      "poster": "dumbbell-romanian-deadlift.jpg",
+      "seconds": 4.04,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "hamstrings",
+          "glutes"
+        ],
+        "secondary": [
+          "lower-back",
+          "forearms"
+        ]
+      },
+      "approved": true
+    },
+    "dumbbell-walking-lunge": {
+      "mp4": "dumbbell-walking-lunge.mp4",
+      "poster": "dumbbell-walking-lunge.jpg",
+      "seconds": 4.75,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "quads",
+          "glutes"
+        ],
+        "secondary": [
+          "adductors",
+          "hamstrings"
+        ]
+      },
+      "approved": true
+    },
+    "glute-bridge": {
+      "mp4": "glute-bridge.mp4",
+      "poster": "glute-bridge.jpg",
+      "seconds": 4.62,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings"
+        ]
+      },
+      "approved": true
+    },
+    "goblet-squat": {
+      "mp4": "goblet-squat.mp4",
+      "poster": "goblet-squat.jpg",
+      "seconds": 4.04,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "quads",
+          "glutes"
+        ],
+        "secondary": [
+          "adductors",
+          "abs",
+          "upper-back"
+        ]
+      },
+      "approved": true
+    },
+    "hanging-knee-raise": {
+      "mp4": "hanging-knee-raise.mp4",
+      "poster": "hanging-knee-raise.jpg",
+      "seconds": 4.12,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "abs"
+        ],
+        "secondary": [
+          "obliques",
+          "forearms"
+        ]
+      },
+      "approved": true
+    },
+    "incline-dumbbell-press": {
+      "mp4": "incline-dumbbell-press.mp4",
+      "poster": "incline-dumbbell-press.jpg",
+      "seconds": 3.96,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "chest",
+          "front-delts"
+        ],
+        "secondary": [
+          "triceps"
+        ]
+      },
+      "approved": true
+    },
+    "incline-push-up": {
+      "mp4": "incline-push-up.mp4",
+      "poster": "incline-push-up.jpg",
+      "seconds": 3.83,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "front-delts",
+          "triceps",
+          "abs"
+        ]
+      },
+      "approved": true
+    },
+    "lat-pulldown": {
+      "mp4": "lat-pulldown.mp4",
+      "poster": "lat-pulldown.jpg",
+      "seconds": 4.12,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "lats"
+        ],
+        "secondary": [
+          "biceps",
+          "upper-back",
+          "rear-delts"
+        ]
+      },
+      "approved": true
+    },
+    "leg-press": {
+      "mp4": "leg-press.mp4",
+      "poster": "leg-press.jpg",
+      "seconds": 4.04,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "quads",
+          "glutes"
+        ],
+        "secondary": [
+          "adductors"
+        ]
+      },
+      "approved": true
+    },
+    "lying-leg-curl": {
+      "mp4": "lying-leg-curl.mp4",
+      "poster": "lying-leg-curl.jpg",
+      "seconds": 3.96,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "hamstrings"
+        ],
+        "secondary": [
+          "calves"
+        ]
+      },
+      "approved": true
+    },
+    "machine-chest-press": {
+      "mp4": "machine-chest-press.mp4",
+      "poster": "machine-chest-press.jpg",
+      "seconds": 4.04,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "front-delts",
+          "triceps"
+        ]
+      },
+      "approved": true
+    },
+    "machine-shoulder-press": {
+      "mp4": "machine-shoulder-press.mp4",
+      "poster": "machine-shoulder-press.jpg",
+      "seconds": 4.04,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "front-delts"
+        ],
+        "secondary": [
+          "side-delts",
+          "triceps"
+        ]
+      },
+      "approved": true
+    },
+    "one-arm-dumbbell-row": {
+      "mp4": "one-arm-dumbbell-row.mp4",
+      "poster": "one-arm-dumbbell-row.jpg",
+      "seconds": 4.12,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "lats",
+          "upper-back"
+        ],
+        "secondary": [
+          "rear-delts",
+          "biceps"
+        ]
+      },
+      "approved": true
+    },
+    "overhead-dumbbell-triceps-extension": {
+      "mp4": "overhead-dumbbell-triceps-extension.mp4",
+      "poster": "overhead-dumbbell-triceps-extension.jpg",
+      "seconds": 3.88,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "triceps"
+        ],
+        "secondary": []
+      },
+      "approved": true
+    },
+    "plank": {
+      "mp4": "plank.mp4",
+      "poster": "plank.jpg",
+      "seconds": 3.04,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "abs"
+        ],
+        "secondary": [
+          "obliques",
+          "glutes"
+        ]
+      },
+      "approved": true
+    },
+    "pull-up": {
+      "mp4": "pull-up.mp4",
+      "poster": "pull-up.jpg",
+      "seconds": 4.12,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "lats"
+        ],
+        "secondary": [
+          "biceps",
+          "upper-back",
+          "forearms",
+          "abs"
+        ]
+      },
+      "approved": true
+    },
+    "seated-cable-row": {
+      "mp4": "seated-cable-row.mp4",
+      "poster": "seated-cable-row.jpg",
+      "seconds": 4.12,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "upper-back",
+          "lats"
+        ],
+        "secondary": [
+          "rear-delts",
+          "biceps"
+        ]
+      },
+      "approved": true
+    },
+    "seated-dumbbell-shoulder-press": {
+      "mp4": "seated-dumbbell-shoulder-press.mp4",
+      "poster": "seated-dumbbell-shoulder-press.jpg",
+      "seconds": 4.04,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "front-delts"
+        ],
+        "secondary": [
+          "side-delts",
+          "triceps"
+        ]
+      },
+      "approved": true
+    },
+    "split-squat": {
+      "mp4": "split-squat.mp4",
+      "poster": "split-squat.jpg",
+      "seconds": 4.04,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "quads",
+          "glutes"
+        ],
+        "secondary": [
+          "adductors",
+          "hamstrings"
+        ]
+      },
+      "approved": true
+    },
+    "standing-overhead-press": {
+      "mp4": "standing-overhead-press.mp4",
+      "poster": "standing-overhead-press.jpg",
+      "seconds": 4.04,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "front-delts"
+        ],
+        "secondary": [
+          "side-delts",
+          "triceps",
+          "traps",
+          "abs"
+        ]
+      },
+      "approved": true
+    }
+  }
+}

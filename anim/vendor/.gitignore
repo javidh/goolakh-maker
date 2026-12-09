@@ -1,0 +1,4 @@
+# raw third-party downloads and the isolated Blender user dir: never committed (D-009). Rebuild: see anim/README.md
+*
+!.gitignore
+!.gdignore

@@ -1,6 +1,6 @@
 # Animation brief review (coach, D-008)
 
-Reviewed 2026-12-08 against plan/plan.json v2: joint paths and ranges, tempo, safe form, camera, glowing muscles. The muscles in all 35 briefs match the plan.
+Reviewed 2026-12-08 (re-reviewed after render changes: seated-cable-row; round 3: 13 camera/prop changes; round 4: barbell-row, glute-bridge, with deadlift, back squat and barbell row clips checked frame by frame) against plan/plan.json v2: joint paths and ranges, tempo, safe form, camera, glowing muscles. The muscles in all 35 briefs match the plan.
 
 assisted-pull-up: approved
 barbell-back-squat: approved
