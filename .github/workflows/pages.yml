@@ -25,6 +25,8 @@ jobs:
           if [ -f plan/plan.json ]; then src=plan/plan.json; else src=contract/fixtures/plan.min.json; echo "::warning::plan/plan.json missing, deploying the fixture"; fi
           node contract/validate.mjs "$src"
           cp "$src" app/plan.json
+      - name: Install ffprobe (the clip validator checks codec and size)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Put the exercise clips at app/anim/ (D-007; no manifest = the app shows no clips)
         run: |
           if [ -f anim/out/manifest.json ]; then node contract/validate-anim.mjs anim/out "$( [ -f plan/plan.json ] && echo plan/plan.json || echo contract/fixtures/plan.min.json )"; mkdir -p app/anim; cp anim/out/manifest.json anim/out/*.mp4 anim/out/*.jpg app/anim/ 2>/dev/null || true; else echo "::warning::anim/out/manifest.json missing, deploying without clips"; fi
