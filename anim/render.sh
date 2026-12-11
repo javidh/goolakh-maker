@@ -20,8 +20,11 @@ mkdir -p out/tmp
 
 for id in "${ids[@]}"; do
   # contract/ANIM.md: only briefs the coach approved in plan/anim-review.md are rendered
-  # a brief changed after review (marked "Needs coach re-approval") renders for review but stays approved: false
-  pending=0; grep -q "Needs coach re-approval" "briefs/$id.md" 2>/dev/null && pending=1
+  # a brief changed after review ("Needs coach re-approval") or a new one ("Needs coach review") renders for review
+  # but stays approved: false until plan/anim-review.md says "<id>: approved"
+  pending=0
+  if ! grep -qx "$id: approved" ../plan/anim-review.md 2>/dev/null; then
+    grep -q "Needs coach re-approval\|Needs coach review" "briefs/$id.md" 2>/dev/null && pending=1; fi
   if ! grep -qx "$id: approved" ../plan/anim-review.md 2>/dev/null && [ $pending = 0 ]; then
     echo "$id: brief not approved in plan/anim-review.md, skipped" >&2; continue; fi
   info=$("$GODOT" --headless --path . -- "$id" --info 2>&1 | grep '^FRAMES=' || true)

@@ -92,8 +92,21 @@ export function tabbar(active, onTap) {
     h("a", { href: `#/${id}`, "aria-current": id === active ? "page" : null, onclick: (e) => onTap && onTap(e, id) }, icon(id), label)));
 }
 
-export function resumeBar(text, right, onclick) {
-  return h("button.resume.fixed-col", { onclick, "aria-label": text }, icon("play"), h("span.grow", text), h("span.num", { "data-resume-clock": "1" }, right));
+/** Live dot (D-013): the one mode cue, shown only while a session is in progress. */
+export const liveDot = () => h("i.live-dot", { "aria-hidden": "true" });
+
+/** Resume bar (D-013): live dot + session name + "in progress" + clock + chevron; aria "<name> in progress, 12:34. Open". */
+export function resumeBar(name, right, onclick) {
+  const b = h("button.resume.fixed-col", { onclick, "aria-label": `${name} in progress, ${right}. Open` }, liveDot(),
+    h("span.grow", name, " ", h("span.in", "in progress")), h("span.num", { "data-resume-clock": "1" }, right), icon("chevron"));
+  return b;
+}
+
+/** Workout top-bar session chip (D-013): live dot, name, elapsed. Not tappable. */
+export function sessionChip(name, clockText) {
+  const clock = h("span.num", clockText);
+  const el = h("span.session-chip", { role: "img", "aria-label": `${name} in progress, ${clockText}` }, liveDot(), h("span.nm", { "aria-hidden": "true" }, name), h("span", { "aria-hidden": "true" }, clock));
+  return { el, set(t) { clock.textContent = t; el.setAttribute("aria-label", `${name} in progress, ${t}`); } };
 }
 
 // ---------- sheets ----------
@@ -132,7 +145,7 @@ function swipeDown(s, close) {
 export function actionSheet(title, rows) {
   let sh;
   const list = rows.filter(Boolean).map((r) => h("button.action-row" + (r.danger ? ".danger" : ""), {
-    onclick: () => { sh.close(); r.onclick(); },
+    onclick: () => { sh.close(); afterPops().then(r.onclick); }, // the next sheet opens after our Back lands
   }, icon(r.icon), r.label));
   list.push(h("button.action-row.cancel", { onclick: () => sh.close() }, "Cancel"));
   sh = sheet({ title, body: list });

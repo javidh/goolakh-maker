@@ -57,6 +57,60 @@ ex.forEach((e) => ["easier", "harder"].forEach((k) => need(e[k] === null || ex.h
     need(x.perSide === undefined || typeof x.perSide === "boolean", `${at} perSide must be boolean`);
   });
 });
+// v2.1 (minor 1): places and free style (D-011). All optional when minor is absent or 0.
+const minor = p.minor === undefined ? 0 : p.minor;
+need(Number.isInteger(minor) && minor >= 0, "minor must be a non-negative integer");
+const NEWKEYS = ["needs", "alternatives", "start", "defaults", "kind", "level", "aliases"];
+if (minor < 1) {
+  for (const k of ["equipmentItems", "muscleGroups", "freestyle"]) need(p[k] === undefined, `${k} needs minor >= 1`);
+  ex.forEach((e) => NEWKEYS.forEach((k) => need(e[k] === undefined, `${e.id}.${k} needs minor >= 1`)));
+} else {
+  const items = new Map();
+  need(Array.isArray(p.equipmentItems) && p.equipmentItems.length > 0, "equipmentItems missing");
+  (p.equipmentItems || []).forEach((it) => {
+    need(/^[a-z0-9]+(-[a-z0-9]+)*$/.test(it.id || "") && !items.has(it.id), `equipment item ${it.id} id`);
+    items.set(it.id, it);
+    need(str(it.name), `equipment item ${it.id}.name`);
+    need(EQ.includes(it.icon), `equipment item ${it.id}.icon must be an equipment category`);
+    for (const k of ["group", "hint"]) need(it[k] === undefined || str(it[k]), `equipment item ${it.id}.${k}`);
+    need(it.alwaysPresent === undefined || typeof it.alwaysPresent === "boolean", `equipment item ${it.id}.alwaysPresent`);
+  });
+  items.forEach((it) => need(it.implies === undefined || (Array.isArray(it.implies) && it.implies.every((i) => items.has(i) && i !== it.id)), `equipment item ${it.id}.implies`));
+  const seen = new Map();
+  need(Array.isArray(p.muscleGroups) && p.muscleGroups.length > 0, "muscleGroups missing");
+  (p.muscleGroups || []).forEach((g) => {
+    need(str(g.id) && str(g.name), `muscle group ${g.id} fields`);
+    need(g.recoveryHours > 0 && g.weeklySets > 0, `muscle group ${g.id} recoveryHours/weeklySets`);
+    need(Array.isArray(g.muscles) && g.muscles.length > 0, `muscle group ${g.id}.muscles`);
+    (g.muscles || []).forEach((m) => { need(MUSCLES.includes(m) && !seen.has(m), `muscle ${m} in group ${g.id}: unknown or in two groups`); seen.set(m, g.id); });
+  });
+  MUSCLES.forEach((m) => need(seen.has(m), `muscle ${m} is in no muscle group`));
+  const fs = p.freestyle || {};
+  const epg = fs.exercisesPerGroup;
+  need(Array.isArray(epg) && epg.length === 2 && epg[0] > 0 && epg[1] >= epg[0], "freestyle.exercisesPerGroup");
+  for (const k of ["warmup", "cooldown"]) need(Array.isArray(fs[k]) && fs[k].every((s) => str(s.text) && s.seconds > 0), `freestyle.${k}`);
+  need(Array.isArray(fs.notes) && fs.notes.every(str), "freestyle.notes");
+  const okNeed = (r) => (typeof r === "string" && items.has(r)) || (Array.isArray(r) && r.length > 1 && r.every((i) => items.has(i)));
+  const bodyweight = (e) => Array.isArray(e.needs) && e.needs.length === 0;
+  ex.forEach((e) => {
+    need(Array.isArray(e.needs) && e.needs.every(okNeed), `${e.id}.needs must list equipment item ids (or any-of arrays of 2+ ids)`);
+    const d = e.defaults || {};
+    need(Number.isInteger(d.sets) && d.sets > 0 && (d.type === "reps" || d.type === "time") && Array.isArray(d.reps) && d.reps.length === 2 && d.reps[0] > 0 && d.reps[1] >= d.reps[0] && d.restSeconds >= 0 && (d.perSide === undefined || typeof d.perSide === "boolean"), `${e.id}.defaults`);
+    need(str(e.start), `${e.id}.start`);
+    need(e.kind === "compound" || e.kind === "isolation", `${e.id}.kind`);
+    need([1, 2, 3].includes(e.level), `${e.id}.level must be 1, 2 or 3`);
+    need(Array.isArray(e.aliases) && e.aliases.every(str), `${e.id}.aliases`);
+    const a = e.alternatives;
+    need(Array.isArray(a) && a.length > 0 && new Set(a).size === a.length && !a.includes(e.id), `${e.id}.alternatives must be distinct, non-empty, not itself`);
+    (a || []).forEach((id) => {
+      const x = ex.get(id);
+      need(x, `${e.id}.alternatives -> unknown ${id}`);
+      if (x) need([...x.primary, ...x.secondary].some((m) => e.primary.includes(m)), `${e.id}.alternatives -> ${id} works none of its primary muscles`);
+    });
+    if (Array.isArray(a) && a.length) need(ex.has(a[a.length - 1]) && bodyweight(ex.get(a[a.length - 1])), `${e.id}.alternatives must end with a bodyweight exercise (needs [])`);
+  });
+  (p.muscleGroups || []).forEach((g) => need([...ex.values()].some((e) => bodyweight(e) && e.primary.some((m) => (g.muscles || []).includes(m))), `muscle group ${g.id} has no bodyweight exercise`));
+}
 const pr = p.progression || {};
 for (const k of ["rule", "deload", "missedSession"]) need(str(pr[k]), `progression.${k}`);
 need(Array.isArray(p.tips) && p.tips.every((t) => str(t.title) && str(t.text)), "tips");

@@ -18,6 +18,114 @@
       },
       "approved": true
     },
+    "back-extension": {
+      "mp4": "back-extension.mp4",
+      "poster": "back-extension.jpg",
+      "seconds": 4.04,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "lower-back",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings"
+        ]
+      },
+      "approved": true
+    },
+    "band-curl": {
+      "mp4": "band-curl.mp4",
+      "poster": "band-curl.jpg",
+      "seconds": 3.96,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "biceps"
+        ],
+        "secondary": [
+          "forearms"
+        ]
+      },
+      "approved": true
+    },
+    "band-lat-pulldown": {
+      "mp4": "band-lat-pulldown.mp4",
+      "poster": "band-lat-pulldown.jpg",
+      "seconds": 4.12,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "lats"
+        ],
+        "secondary": [
+          "biceps",
+          "upper-back"
+        ]
+      },
+      "approved": true
+    },
+    "band-lateral-raise": {
+      "mp4": "band-lateral-raise.mp4",
+      "poster": "band-lateral-raise.jpg",
+      "seconds": 4.0,
+      "view": "front",
+      "muscles": {
+        "primary": [
+          "side-delts"
+        ],
+        "secondary": [
+          "traps"
+        ]
+      },
+      "approved": true
+    },
+    "band-pull-apart": {
+      "mp4": "band-pull-apart.mp4",
+      "poster": "band-pull-apart.jpg",
+      "seconds": 4.0,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "rear-delts"
+        ],
+        "secondary": [
+          "upper-back",
+          "traps"
+        ]
+      },
+      "approved": true
+    },
+    "band-row": {
+      "mp4": "band-row.mp4",
+      "poster": "band-row.jpg",
+      "seconds": 4.12,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "upper-back",
+          "lats"
+        ],
+        "secondary": [
+          "rear-delts",
+          "biceps"
+        ]
+      },
+      "approved": true
+    },
+    "band-triceps-pushdown": {
+      "mp4": "band-triceps-pushdown.mp4",
+      "poster": "band-triceps-pushdown.jpg",
+      "seconds": 3.96,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "triceps"
+        ],
+        "secondary": []
+      },
+      "approved": true
+    },
     "barbell-back-squat": {
       "mp4": "barbell-back-squat.mp4",
       "poster": "barbell-back-squat.jpg",
@@ -127,6 +235,23 @@
       },
       "approved": true
     },
+    "bird-dog": {
+      "mp4": "bird-dog.mp4",
+      "poster": "bird-dog.jpg",
+      "seconds": 4.83,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "lower-back",
+          "abs"
+        ],
+        "secondary": [
+          "glutes",
+          "obliques"
+        ]
+      },
+      "approved": true
+    },
     "bodyweight-box-squat": {
       "mp4": "bodyweight-box-squat.mp4",
       "poster": "bodyweight-box-squat.jpg",
@@ -139,6 +264,38 @@
         ],
         "secondary": [
           "adductors",
+          "abs"
+        ]
+      },
+      "approved": true
+    },
+    "bodyweight-squat": {
+      "mp4": "bodyweight-squat.mp4",
+      "poster": "bodyweight-squat.jpg",
+      "seconds": 4.04,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "quads",
+          "glutes"
+        ],
+        "secondary": [
+          "adductors",
+          "abs"
+        ]
+      },
+      "approved": true
+    },
+    "bodyweight-triceps-extension": {
+      "mp4": "bodyweight-triceps-extension.mp4",
+      "poster": "bodyweight-triceps-extension.jpg",
+      "seconds": 3.83,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "triceps"
+        ],
+        "secondary": [
           "abs"
         ]
       },
@@ -161,6 +318,21 @@
       },
       "approved": true
     },
+    "cable-chest-fly": {
+      "mp4": "cable-chest-fly.mp4",
+      "poster": "cable-chest-fly.jpg",
+      "seconds": 4.08,
+      "view": "front",
+      "muscles": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "front-delts"
+        ]
+      },
+      "approved": true
+    },
     "cable-curl": {
       "mp4": "cable-curl.mp4",
       "poster": "cable-curl.jpg",
@@ -172,6 +344,21 @@
         ],
         "secondary": [
           "forearms"
+        ]
+      },
+      "approved": true
+    },
+    "cable-lateral-raise": {
+      "mp4": "cable-lateral-raise.mp4",
+      "poster": "cable-lateral-raise.jpg",
+      "seconds": 4.0,
+      "view": "front",
+      "muscles": {
+        "primary": [
+          "side-delts"
+        ],
+        "secondary": [
+          "traps"
         ]
       },
       "approved": true
@@ -189,6 +376,58 @@
       },
       "approved": true
     },
+    "chest-supported-dumbbell-row": {
+      "mp4": "chest-supported-dumbbell-row.mp4",
+      "poster": "chest-supported-dumbbell-row.jpg",
+      "seconds": 4.12,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "upper-back",
+          "lats"
+        ],
+        "secondary": [
+          "rear-delts",
+          "biceps"
+        ]
+      },
+      "approved": true
+    },
+    "chin-up": {
+      "mp4": "chin-up.mp4",
+      "poster": "chin-up.jpg",
+      "seconds": 4.12,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "lats",
+          "biceps"
+        ],
+        "secondary": [
+          "upper-back",
+          "forearms",
+          "abs"
+        ]
+      },
+      "approved": true
+    },
+    "close-grip-push-up": {
+      "mp4": "close-grip-push-up.mp4",
+      "poster": "close-grip-push-up.jpg",
+      "seconds": 3.83,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "triceps",
+          "chest"
+        ],
+        "secondary": [
+          "front-delts",
+          "abs"
+        ]
+      },
+      "approved": true
+    },
     "dead-bug": {
       "mp4": "dead-bug.mp4",
       "poster": "dead-bug.jpg",
@@ -200,6 +439,55 @@
         ],
         "secondary": [
           "obliques"
+        ]
+      },
+      "approved": true
+    },
+    "decline-push-up": {
+      "mp4": "decline-push-up.mp4",
+      "poster": "decline-push-up.jpg",
+      "seconds": 3.83,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "chest",
+          "front-delts"
+        ],
+        "secondary": [
+          "triceps",
+          "abs"
+        ]
+      },
+      "approved": true
+    },
+    "doorframe-curl": {
+      "mp4": "doorframe-curl.mp4",
+      "poster": "doorframe-curl.jpg",
+      "seconds": 3.96,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "biceps"
+        ],
+        "secondary": [
+          "forearms"
+        ]
+      },
+      "approved": true
+    },
+    "doorway-row": {
+      "mp4": "doorway-row.mp4",
+      "poster": "doorway-row.jpg",
+      "seconds": 4.12,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "upper-back",
+          "lats"
+        ],
+        "secondary": [
+          "biceps",
+          "rear-delts"
         ]
       },
       "approved": true
@@ -231,6 +519,38 @@
         ],
         "secondary": [
           "forearms"
+        ]
+      },
+      "approved": true
+    },
+    "dumbbell-floor-press": {
+      "mp4": "dumbbell-floor-press.mp4",
+      "poster": "dumbbell-floor-press.jpg",
+      "seconds": 4.25,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "triceps",
+          "front-delts"
+        ]
+      },
+      "approved": true
+    },
+    "dumbbell-hip-thrust": {
+      "mp4": "dumbbell-hip-thrust.mp4",
+      "poster": "dumbbell-hip-thrust.jpg",
+      "seconds": 4.25,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "quads"
         ]
       },
       "approved": true
@@ -267,6 +587,21 @@
       },
       "approved": true
     },
+    "dumbbell-shrug": {
+      "mp4": "dumbbell-shrug.mp4",
+      "poster": "dumbbell-shrug.jpg",
+      "seconds": 4.04,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "traps"
+        ],
+        "secondary": [
+          "forearms"
+        ]
+      },
+      "approved": true
+    },
     "dumbbell-walking-lunge": {
       "mp4": "dumbbell-walking-lunge.mp4",
       "poster": "dumbbell-walking-lunge.jpg",
@@ -280,6 +615,57 @@
         "secondary": [
           "adductors",
           "hamstrings"
+        ]
+      },
+      "approved": true
+    },
+    "elevated-pike-push-up": {
+      "mp4": "elevated-pike-push-up.mp4",
+      "poster": "elevated-pike-push-up.jpg",
+      "seconds": 3.83,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "front-delts"
+        ],
+        "secondary": [
+          "side-delts",
+          "triceps",
+          "chest"
+        ]
+      },
+      "approved": true
+    },
+    "face-pull": {
+      "mp4": "face-pull.mp4",
+      "poster": "face-pull.jpg",
+      "seconds": 4.12,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "rear-delts",
+          "upper-back"
+        ],
+        "secondary": [
+          "traps"
+        ]
+      },
+      "approved": true
+    },
+    "farmer-carry": {
+      "mp4": "farmer-carry.mp4",
+      "poster": "farmer-carry.jpg",
+      "seconds": 2.46,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "forearms",
+          "traps"
+        ],
+        "secondary": [
+          "abs",
+          "obliques",
+          "upper-back"
         ]
       },
       "approved": true
@@ -317,6 +703,20 @@
       },
       "approved": true
     },
+    "hammer-curl": {
+      "mp4": "hammer-curl.mp4",
+      "poster": "hammer-curl.jpg",
+      "seconds": 3.96,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "biceps",
+          "forearms"
+        ],
+        "secondary": []
+      },
+      "approved": true
+    },
     "hanging-knee-raise": {
       "mp4": "hanging-knee-raise.mp4",
       "poster": "hanging-knee-raise.jpg",
@@ -330,6 +730,32 @@
           "obliques",
           "forearms"
         ]
+      },
+      "approved": true
+    },
+    "hip-abduction-machine": {
+      "mp4": "hip-abduction-machine.mp4",
+      "poster": "hip-abduction-machine.jpg",
+      "seconds": 4.21,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "glutes"
+        ],
+        "secondary": []
+      },
+      "approved": true
+    },
+    "hip-adduction-machine": {
+      "mp4": "hip-adduction-machine.mp4",
+      "poster": "hip-adduction-machine.jpg",
+      "seconds": 4.21,
+      "view": "front",
+      "muscles": {
+        "primary": [
+          "adductors"
+        ],
+        "secondary": []
       },
       "approved": true
     },
@@ -366,6 +792,42 @@
       },
       "approved": true
     },
+    "inverted-row": {
+      "mp4": "inverted-row.mp4",
+      "poster": "inverted-row.jpg",
+      "seconds": 4.12,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "upper-back",
+          "lats"
+        ],
+        "secondary": [
+          "rear-delts",
+          "biceps",
+          "abs"
+        ]
+      },
+      "approved": true
+    },
+    "kettlebell-swing": {
+      "mp4": "kettlebell-swing.mp4",
+      "poster": "kettlebell-swing.jpg",
+      "seconds": 2.46,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "glutes",
+          "hamstrings"
+        ],
+        "secondary": [
+          "lower-back",
+          "forearms",
+          "abs"
+        ]
+      },
+      "approved": true
+    },
     "lat-pulldown": {
       "mp4": "lat-pulldown.mp4",
       "poster": "lat-pulldown.jpg",
@@ -383,6 +845,36 @@
       },
       "approved": true
     },
+    "lateral-lunge": {
+      "mp4": "lateral-lunge.mp4",
+      "poster": "lateral-lunge.jpg",
+      "seconds": 4.21,
+      "view": "front",
+      "muscles": {
+        "primary": [
+          "quads",
+          "adductors"
+        ],
+        "secondary": [
+          "glutes",
+          "hamstrings"
+        ]
+      },
+      "approved": true
+    },
+    "leg-extension": {
+      "mp4": "leg-extension.mp4",
+      "poster": "leg-extension.jpg",
+      "seconds": 4.21,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "quads"
+        ],
+        "secondary": []
+      },
+      "approved": true
+    },
     "leg-press": {
       "mp4": "leg-press.mp4",
       "poster": "leg-press.jpg",
@@ -396,6 +888,19 @@
         "secondary": [
           "adductors"
         ]
+      },
+      "approved": true
+    },
+    "leg-press-calf-raise": {
+      "mp4": "leg-press-calf-raise.mp4",
+      "poster": "leg-press-calf-raise.jpg",
+      "seconds": 4.21,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "calves"
+        ],
+        "secondary": []
       },
       "approved": true
     },
@@ -446,6 +951,24 @@
       },
       "approved": true
     },
+    "one-arm-doorway-row": {
+      "mp4": "one-arm-doorway-row.mp4",
+      "poster": "one-arm-doorway-row.jpg",
+      "seconds": 4.12,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "upper-back",
+          "lats"
+        ],
+        "secondary": [
+          "biceps",
+          "rear-delts",
+          "obliques"
+        ]
+      },
+      "approved": true
+    },
     "one-arm-dumbbell-row": {
       "mp4": "one-arm-dumbbell-row.mp4",
       "poster": "one-arm-dumbbell-row.jpg",
@@ -476,6 +999,37 @@
       },
       "approved": true
     },
+    "pallof-press": {
+      "mp4": "pallof-press.mp4",
+      "poster": "pallof-press.jpg",
+      "seconds": 4.25,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "obliques",
+          "abs"
+        ],
+        "secondary": []
+      },
+      "approved": true
+    },
+    "pike-push-up": {
+      "mp4": "pike-push-up.mp4",
+      "poster": "pike-push-up.jpg",
+      "seconds": 3.83,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "front-delts"
+        ],
+        "secondary": [
+          "side-delts",
+          "triceps",
+          "chest"
+        ]
+      },
+      "approved": true
+    },
     "plank": {
       "mp4": "plank.mp4",
       "poster": "plank.jpg",
@@ -488,6 +1042,23 @@
         "secondary": [
           "obliques",
           "glutes"
+        ]
+      },
+      "approved": true
+    },
+    "prone-y-raise": {
+      "mp4": "prone-y-raise.mp4",
+      "poster": "prone-y-raise.jpg",
+      "seconds": 4.96,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "rear-delts",
+          "traps"
+        ],
+        "secondary": [
+          "side-delts",
+          "upper-back"
         ]
       },
       "approved": true
@@ -506,6 +1077,71 @@
           "upper-back",
           "forearms",
           "abs"
+        ]
+      },
+      "approved": true
+    },
+    "push-up": {
+      "mp4": "push-up.mp4",
+      "poster": "push-up.jpg",
+      "seconds": 3.83,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "front-delts",
+          "triceps",
+          "abs"
+        ]
+      },
+      "approved": true
+    },
+    "reverse-crunch": {
+      "mp4": "reverse-crunch.mp4",
+      "poster": "reverse-crunch.jpg",
+      "seconds": 4.12,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "abs"
+        ],
+        "secondary": [
+          "obliques"
+        ]
+      },
+      "approved": true
+    },
+    "reverse-dumbbell-fly": {
+      "mp4": "reverse-dumbbell-fly.mp4",
+      "poster": "reverse-dumbbell-fly.jpg",
+      "seconds": 4.08,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "rear-delts"
+        ],
+        "secondary": [
+          "upper-back",
+          "traps"
+        ]
+      },
+      "approved": true
+    },
+    "reverse-lunge": {
+      "mp4": "reverse-lunge.mp4",
+      "poster": "reverse-lunge.jpg",
+      "seconds": 4.21,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "quads",
+          "glutes"
+        ],
+        "secondary": [
+          "adductors",
+          "hamstrings"
         ]
       },
       "approved": true
@@ -543,6 +1179,68 @@
       },
       "approved": true
     },
+    "side-plank": {
+      "mp4": "side-plank.mp4",
+      "poster": "side-plank.jpg",
+      "seconds": 3.04,
+      "view": "front",
+      "muscles": {
+        "primary": [
+          "obliques"
+        ],
+        "secondary": [
+          "abs",
+          "glutes"
+        ]
+      },
+      "approved": true
+    },
+    "single-leg-calf-raise": {
+      "mp4": "single-leg-calf-raise.mp4",
+      "poster": "single-leg-calf-raise.jpg",
+      "seconds": 4.46,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "calves"
+        ],
+        "secondary": []
+      },
+      "approved": true
+    },
+    "single-leg-glute-bridge": {
+      "mp4": "single-leg-glute-bridge.mp4",
+      "poster": "single-leg-glute-bridge.jpg",
+      "seconds": 4.62,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "abs"
+        ]
+      },
+      "approved": true
+    },
+    "single-leg-romanian-deadlift": {
+      "mp4": "single-leg-romanian-deadlift.mp4",
+      "poster": "single-leg-romanian-deadlift.jpg",
+      "seconds": 4.12,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "hamstrings",
+          "glutes"
+        ],
+        "secondary": [
+          "adductors",
+          "lower-back"
+        ]
+      },
+      "approved": true
+    },
     "split-squat": {
       "mp4": "split-squat.mp4",
       "poster": "split-squat.jpg",
@@ -556,6 +1254,36 @@
         "secondary": [
           "adductors",
           "hamstrings"
+        ]
+      },
+      "approved": true
+    },
+    "standing-calf-raise": {
+      "mp4": "standing-calf-raise.mp4",
+      "poster": "standing-calf-raise.jpg",
+      "seconds": 4.46,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "calves"
+        ],
+        "secondary": []
+      },
+      "approved": true
+    },
+    "standing-dumbbell-shoulder-press": {
+      "mp4": "standing-dumbbell-shoulder-press.mp4",
+      "poster": "standing-dumbbell-shoulder-press.jpg",
+      "seconds": 4.04,
+      "view": "three-quarter",
+      "muscles": {
+        "primary": [
+          "front-delts"
+        ],
+        "secondary": [
+          "side-delts",
+          "triceps",
+          "abs"
         ]
       },
       "approved": true
@@ -574,6 +1302,88 @@
           "triceps",
           "traps",
           "abs"
+        ]
+      },
+      "approved": true
+    },
+    "step-up": {
+      "mp4": "step-up.mp4",
+      "poster": "step-up.jpg",
+      "seconds": 4.25,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "quads",
+          "glutes"
+        ],
+        "secondary": [
+          "hamstrings",
+          "adductors"
+        ]
+      },
+      "approved": true
+    },
+    "straight-arm-pulldown": {
+      "mp4": "straight-arm-pulldown.mp4",
+      "poster": "straight-arm-pulldown.jpg",
+      "seconds": 4.12,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "lats"
+        ],
+        "secondary": [
+          "triceps",
+          "abs"
+        ]
+      },
+      "approved": true
+    },
+    "superman": {
+      "mp4": "superman.mp4",
+      "poster": "superman.jpg",
+      "seconds": 4.96,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "lower-back",
+          "glutes"
+        ],
+        "secondary": [
+          "upper-back",
+          "hamstrings"
+        ]
+      },
+      "approved": true
+    },
+    "towel-leg-curl": {
+      "mp4": "towel-leg-curl.mp4",
+      "poster": "towel-leg-curl.jpg",
+      "seconds": 4.04,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "hamstrings"
+        ],
+        "secondary": [
+          "glutes",
+          "calves"
+        ]
+      },
+      "approved": true
+    },
+    "wall-push-up": {
+      "mp4": "wall-push-up.mp4",
+      "poster": "wall-push-up.jpg",
+      "seconds": 3.83,
+      "view": "side",
+      "muscles": {
+        "primary": [
+          "chest"
+        ],
+        "secondary": [
+          "front-delts",
+          "triceps"
         ]
       },
       "approved": true

@@ -24,7 +24,7 @@ GK_INBOX overrides the inbox folder (tests); GK_QUIET=1 silences the request log
 
 Usage: python3 scripts/serve.py [port]   (default 8770, bound to 127.0.0.1; scripts/up.sh also runs tailscale serve :8444)
 """
-import base64, datetime, functools, http.server, json, os, re, shutil, subprocess, sys, tempfile, threading, urllib.parse, urllib.request, uuid
+import base64, datetime, email.utils, functools, http.server, json, os, re, shutil, subprocess, sys, tempfile, threading, urllib.parse, urllib.request, uuid
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = os.path.join(ROOT, "app")
@@ -242,7 +242,25 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         f = os.path.join(ANIM, name)
         if not ANIM_NAME.match(name) or not os.path.isfile(f):
             return self.send_error(404)
-        size = os.path.getsize(f)
+        st = os.stat(f)
+        size = st.st_size
+        # Validators: clips are re-rendered under the same names, so the service worker revalidates its cached copy
+        # with If-None-Match / If-Modified-Since and gets a cheap 304 when unchanged (GitHub Pages sends both too).
+        etag = f'"{st.st_mtime_ns:x}-{size:x}"'
+        lm = email.utils.formatdate(int(st.st_mtime), usegmt=True)
+        inm, ims = self.headers.get("If-None-Match"), self.headers.get("If-Modified-Since")
+        fresh = etag in [t.strip() for t in inm.split(",")] if inm else False
+        if not inm and ims:
+            try:
+                fresh = int(st.st_mtime) <= email.utils.parsedate_to_datetime(ims).timestamp()
+            except (TypeError, ValueError):
+                fresh = False
+        if fresh:
+            self.send_response(304)
+            self.send_header("ETag", etag)
+            self.send_header("Last-Modified", lm)
+            self.end_headers()
+            return
         start, end, code = 0, size - 1, 200
         m = re.match(r"^bytes=(\d*)-(\d*)$", self.headers.get("Range", "").strip())
         if m and (m.group(1) or m.group(2)):
@@ -264,6 +282,8 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", self.guess_type(f))
         self.send_header("Accept-Ranges", "bytes")
+        self.send_header("ETag", etag)
+        self.send_header("Last-Modified", lm)
         self.send_header("Content-Length", str(len(body)))
         if code == 206:
             self.send_header("Content-Range", f"bytes {start}-{end}/{size}")

@@ -6,19 +6,20 @@ These are display rules, so the screens agree with each other. The swe owns the 
 
 ## Session and set
 
-- A **session** = one started workout: id, workoutId, startedAt, endedAt, per exercise (in done order) the exerciseId actually used (after swaps), the planned exerciseId, status (done / skipped), logged sets, note; plus a workout note.
+- A **session** = one started workout: id, kind (plan / free, D-010), place id + name snapshot, workoutId (null for free), startedAt, endedAt, per exercise (in done order) the exerciseId actually used (after swaps), the planned exerciseId, how it was chosen (planned / place / override / swap / free), for free style the prescription used, status (done / skipped), logged sets, note; plus a workout note.
 - A **set** = weight (null for bodyweight without added load), reps (reps type) or seconds (time type), loggedAt.
 - A session counts as **completed** when finished via "Finish workout" with ≥ 1 logged set. Discarded sessions are deleted. Sessions finished with 0 sets are not saved.
 
 ## Next workout and week
 
-- Next workout = `rotation[completedCount % rotation.length]`, where `completedCount` = number of completed sessions. (Skipping a workout in the rotation is not a feature; the user can just do it.)
+- Next workout = `rotation[completedCount % rotation.length]`, where `completedCount` = number of completed **plan** sessions (kind plan). Free-style sessions never count here, nor in week, phase, program progress or "Program finished" (D-010: they'd advance the rotation and skip planned work). (Skipping a workout in the rotation is not a feature; the user can just do it.)
 - Week = `min(floor(completedCount / daysPerWeek) + 1, weeks)`. Session-based, not calendar-based, so a missed week does not push a beginner into a harder phase. Phase = the phase whose `fromWeek ≤ week ≤ toWeek`.
 - Program progress bar = `min(completedCount / (weeks × daysPerWeek), 1)`.
 
 ## Streak and this week
 
 - Week boundaries: Monday 00:00 local time.
+- Here "completed sessions" means **all kinds** (plan and free style): streak, this-week dots, History activity grid, "Done today", backup-overdue session count.
 - A calendar week is **hit** if it has ≥ `min(2, daysPerWeek)` completed sessions.
 - Streak = number of consecutive hit weeks ending with last week; the current week adds 1 if it is already hit, and never breaks the streak while it is still running. Display "N-week streak" (N ≥ 1) or "Your streak starts today." (N = 0).
 - "This week" dots = `daysPerWeek` dots, filled for completed sessions this calendar week (extra sessions beyond daysPerWeek add filled dots, max 7).
@@ -32,6 +33,22 @@ Uses the last completed session that contains this exerciseId (status done, ≥ 
 4. If the last two sessions with this exercise both fell into case 3 with **no** set reaching `reps[0]` → suggest last weight × 0.9, rounded down to the stepper step (5 lb, barbell 2.5 lb). Delta chip `arrow-down` "−10%". (Follows `progression.deload`.)
 
 Prefill per set: weight = the previous logged set in this session for this exercise if any, else the suggestion. Reps = last time's reps for the same set number if any, else `reps[0]`. Time type: `reps[0]` seconds.
+
+Suggested weight, PRs, best sets and Progress are keyed by exerciseId and use sessions of both kinds.
+
+## Place resolution (D-010)
+
+Pure function (plan, place, overrides) → for each planned exercise: the exercise to do and why (planned / place alternative / override / no fit), plus the missing equipment ids. Order and the meaning of "fits": [places.md](places.md#how-the-plan-updates-resolution). It runs when Today, Plan or a workout renders; a started session stores its resolved exercises, so editing a place later never rewrites History. The free-style next move (below) and the picker's filters are also pure functions of (library, place, sessions).
+
+## Free-style next move (D-013)
+
+One suggested move on the free-style Choose step (free-style.md). Pure function of (plan, place, completed sessions, the in-progress free session, now), using only the contract's rules (contract/PLAN.md "Places and free style"):
+1. Rank the groups with the contract's **Suggested muscle group** steps 1–5, where the in-progress session's entries with ≥ 1 logged set are credited as if that session ended now (so a group just trained this session counts as hit now).
+2. Walk the ranked groups from rank 1: in each, take the contract's **Exercise list for a group** (fits the place, phase/compound/level/file order) and return the first exercise **not already in this session**.
+3. If every fitting exercise of every group is already in the session, return the first exercise of the rank-1 group (a repeat).
+- `allRecovering` for the "go light" line is computed on completed sessions only (step 6 of the contract), and shown only before the first move.
+- Computed once when the Choose step opens; stable until it is left.
+- Not used anymore: the contract's **Preselect** (D-013 removed multi-pick). Coaching question on staying in a group for 2 moves: free-style.md "Open question for the coach".
 
 ## Volume and PRs
 

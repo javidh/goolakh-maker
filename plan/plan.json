@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "minor": 1,
   "program": {
     "id": "beginner-full-body",
     "name": "Goolakh Maker: 12-week beginner",
@@ -743,8 +744,30 @@
         "Knees caving in"
       ],
       "easier": null,
-      "harder": "goblet-squat",
-      "increment": 0
+      "harder": "bodyweight-squat",
+      "increment": 0,
+      "needs": [],
+      "start": "Bodyweight; higher seat = easier",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "chair squat",
+        "sit to stand"
+      ],
+      "alternatives": [
+        "goblet-squat",
+        "leg-press",
+        "bodyweight-squat"
+      ]
     },
     {
       "id": "goblet-squat",
@@ -775,7 +798,34 @@
       ],
       "easier": "bodyweight-box-squat",
       "harder": "barbell-back-squat",
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        [
+          "dumbbells",
+          "kettlebells"
+        ]
+      ],
+      "start": "15–25 lb dumbbell",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "squat",
+        "kettlebell squat"
+      ],
+      "alternatives": [
+        "leg-press",
+        "split-squat",
+        "bodyweight-squat"
+      ]
     },
     {
       "id": "leg-press",
@@ -804,7 +854,31 @@
       ],
       "easier": "bodyweight-box-squat",
       "harder": "barbell-back-squat",
-      "increment": 10
+      "increment": 10,
+      "needs": [
+        "leg-press"
+      ],
+      "start": "Lightest weight for 12 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "legs"
+      ],
+      "alternatives": [
+        "goblet-squat",
+        "barbell-back-squat",
+        "split-squat",
+        "bodyweight-squat"
+      ]
     },
     {
       "id": "barbell-back-squat",
@@ -835,7 +909,33 @@
       ],
       "easier": "goblet-squat",
       "harder": "barbell-front-squat",
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "barbell",
+        "squat-rack"
+      ],
+      "start": "Empty 45 lb bar, safeties set",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          6,
+          8
+        ],
+        "restSeconds": 150
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "squat",
+        "back squat"
+      ],
+      "alternatives": [
+        "goblet-squat",
+        "leg-press",
+        "bulgarian-split-squat",
+        "split-squat"
+      ]
     },
     {
       "id": "barbell-front-squat",
@@ -866,7 +966,32 @@
       ],
       "easier": "barbell-back-squat",
       "harder": null,
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "barbell",
+        "squat-rack"
+      ],
+      "start": "Empty 45 lb bar, safeties set",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          6,
+          8
+        ],
+        "restSeconds": 150
+      },
+      "kind": "compound",
+      "level": 3,
+      "aliases": [
+        "front squat"
+      ],
+      "alternatives": [
+        "barbell-back-squat",
+        "goblet-squat",
+        "leg-press",
+        "bulgarian-split-squat"
+      ]
     },
     {
       "id": "split-squat",
@@ -895,8 +1020,30 @@
         "Front heel lifting"
       ],
       "easier": null,
-      "harder": "dumbbell-walking-lunge",
-      "increment": 0
+      "harder": "bulgarian-split-squat",
+      "increment": 0,
+      "needs": [],
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 60,
+        "perSide": true
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "static lunge"
+      ],
+      "alternatives": [
+        "reverse-lunge",
+        "bulgarian-split-squat",
+        "bodyweight-squat"
+      ]
     },
     {
       "id": "dumbbell-walking-lunge",
@@ -926,7 +1073,31 @@
       ],
       "easier": "split-squat",
       "harder": "bulgarian-split-squat",
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "dumbbells"
+      ],
+      "start": "2 × 10–15 lb dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 90,
+        "perSide": true
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "lunge"
+      ],
+      "alternatives": [
+        "reverse-lunge",
+        "split-squat",
+        "step-up"
+      ]
     },
     {
       "id": "bulgarian-split-squat",
@@ -956,7 +1127,30 @@
       ],
       "easier": "dumbbell-walking-lunge",
       "harder": null,
-      "increment": 5
+      "increment": 5,
+      "needs": [],
+      "start": "Bodyweight first, then light dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 90,
+        "perSide": true
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "rear foot elevated split squat",
+        "bss"
+      ],
+      "alternatives": [
+        "split-squat",
+        "reverse-lunge",
+        "step-up"
+      ]
     },
     {
       "id": "glute-bridge",
@@ -983,8 +1177,28 @@
         "Pushing through your toes"
       ],
       "easier": null,
-      "harder": "dumbbell-romanian-deadlift",
-      "increment": 0
+      "harder": "single-leg-glute-bridge",
+      "increment": 0,
+      "needs": [],
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          12,
+          20
+        ],
+        "restSeconds": 60
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "hip bridge"
+      ],
+      "alternatives": [
+        "dumbbell-hip-thrust",
+        "single-leg-glute-bridge"
+      ]
     },
     {
       "id": "dumbbell-romanian-deadlift",
@@ -1014,7 +1228,33 @@
       ],
       "easier": "glute-bridge",
       "harder": "barbell-romanian-deadlift",
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "dumbbells"
+      ],
+      "start": "2 × 15–20 lb dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "rdl",
+        "stiff leg deadlift"
+      ],
+      "alternatives": [
+        "barbell-romanian-deadlift",
+        "back-extension",
+        "kettlebell-swing",
+        "single-leg-romanian-deadlift",
+        "glute-bridge"
+      ]
     },
     {
       "id": "barbell-romanian-deadlift",
@@ -1045,7 +1285,31 @@
       ],
       "easier": "dumbbell-romanian-deadlift",
       "harder": "barbell-deadlift",
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "barbell"
+      ],
+      "start": "Empty 45 lb bar",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          6,
+          10
+        ],
+        "restSeconds": 120
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "rdl"
+      ],
+      "alternatives": [
+        "dumbbell-romanian-deadlift",
+        "back-extension",
+        "kettlebell-swing",
+        "single-leg-romanian-deadlift"
+      ]
     },
     {
       "id": "barbell-deadlift",
@@ -1079,7 +1343,32 @@
       ],
       "easier": "barbell-romanian-deadlift",
       "harder": null,
-      "increment": 10
+      "increment": 10,
+      "needs": [
+        "barbell"
+      ],
+      "start": "95 lb with the bar raised to mid-shin",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          5,
+          6
+        ],
+        "restSeconds": 180
+      },
+      "kind": "compound",
+      "level": 3,
+      "aliases": [
+        "deadlift"
+      ],
+      "alternatives": [
+        "barbell-romanian-deadlift",
+        "dumbbell-romanian-deadlift",
+        "kettlebell-swing",
+        "back-extension",
+        "single-leg-romanian-deadlift"
+      ]
     },
     {
       "id": "lying-leg-curl",
@@ -1107,7 +1396,31 @@
       ],
       "easier": "glute-bridge",
       "harder": "barbell-romanian-deadlift",
-      "increment": 10
+      "increment": 10,
+      "needs": [
+        "leg-curl"
+      ],
+      "start": "Lightest weight for 12 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "hamstring curl",
+        "seated leg curl"
+      ],
+      "alternatives": [
+        "dumbbell-romanian-deadlift",
+        "towel-leg-curl",
+        "single-leg-romanian-deadlift"
+      ]
     },
     {
       "id": "incline-push-up",
@@ -1135,9 +1448,31 @@
         "Hips sagging",
         "Elbows flared straight out"
       ],
-      "easier": null,
-      "harder": "machine-chest-press",
-      "increment": 0
+      "easier": "wall-push-up",
+      "harder": "push-up",
+      "increment": 0,
+      "needs": [],
+      "start": "Bodyweight; higher hands = easier",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "push-up",
+        "pushup"
+      ],
+      "alternatives": [
+        "push-up",
+        "machine-chest-press",
+        "wall-push-up"
+      ]
     },
     {
       "id": "machine-chest-press",
@@ -1166,7 +1501,32 @@
       ],
       "easier": "incline-push-up",
       "harder": "dumbbell-bench-press",
-      "increment": 10
+      "increment": 10,
+      "needs": [
+        "chest-press"
+      ],
+      "start": "Lightest weight for 12 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "chest press"
+      ],
+      "alternatives": [
+        "dumbbell-bench-press",
+        "dumbbell-floor-press",
+        "barbell-bench-press",
+        "incline-push-up",
+        "push-up"
+      ]
     },
     {
       "id": "dumbbell-bench-press",
@@ -1195,7 +1555,34 @@
       ],
       "easier": "machine-chest-press",
       "harder": "barbell-bench-press",
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "dumbbells",
+        "bench"
+      ],
+      "start": "2 × 15–25 lb dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "db bench",
+        "chest press"
+      ],
+      "alternatives": [
+        "machine-chest-press",
+        "dumbbell-floor-press",
+        "barbell-bench-press",
+        "push-up",
+        "incline-push-up"
+      ]
     },
     {
       "id": "incline-dumbbell-press",
@@ -1224,7 +1611,34 @@
       ],
       "easier": "machine-chest-press",
       "harder": "barbell-bench-press",
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "dumbbells",
+        "adjustable-bench"
+      ],
+      "start": "2 × 15–20 lb dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "incline press"
+      ],
+      "alternatives": [
+        "dumbbell-bench-press",
+        "machine-chest-press",
+        "dumbbell-floor-press",
+        "decline-push-up",
+        "push-up",
+        "incline-push-up"
+      ]
     },
     {
       "id": "barbell-bench-press",
@@ -1253,7 +1667,35 @@
       ],
       "easier": "dumbbell-bench-press",
       "harder": null,
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "barbell",
+        "bench",
+        "squat-rack"
+      ],
+      "start": "Empty 45 lb bar, safeties set",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          6,
+          8
+        ],
+        "restSeconds": 150
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "bench",
+        "bench press"
+      ],
+      "alternatives": [
+        "dumbbell-bench-press",
+        "machine-chest-press",
+        "dumbbell-floor-press",
+        "push-up",
+        "incline-push-up"
+      ]
     },
     {
       "id": "machine-shoulder-press",
@@ -1282,7 +1724,31 @@
       ],
       "easier": null,
       "harder": "seated-dumbbell-shoulder-press",
-      "increment": 10
+      "increment": 10,
+      "needs": [
+        "shoulder-press"
+      ],
+      "start": "Lightest weight for 12 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "shoulder press",
+        "overhead press"
+      ],
+      "alternatives": [
+        "seated-dumbbell-shoulder-press",
+        "standing-dumbbell-shoulder-press",
+        "pike-push-up"
+      ]
     },
     {
       "id": "seated-dumbbell-shoulder-press",
@@ -1311,7 +1777,33 @@
       ],
       "easier": "machine-shoulder-press",
       "harder": "standing-overhead-press",
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "dumbbells",
+        "adjustable-bench"
+      ],
+      "start": "2 × 10–15 lb dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "shoulder press",
+        "overhead press"
+      ],
+      "alternatives": [
+        "standing-dumbbell-shoulder-press",
+        "machine-shoulder-press",
+        "standing-overhead-press",
+        "pike-push-up"
+      ]
     },
     {
       "id": "standing-overhead-press",
@@ -1342,7 +1834,34 @@
       ],
       "easier": "seated-dumbbell-shoulder-press",
       "harder": null,
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "barbell",
+        "squat-rack"
+      ],
+      "start": "Empty 45 lb bar",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          6,
+          8
+        ],
+        "restSeconds": 150
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "ohp",
+        "military press",
+        "overhead press"
+      ],
+      "alternatives": [
+        "standing-dumbbell-shoulder-press",
+        "seated-dumbbell-shoulder-press",
+        "machine-shoulder-press",
+        "pike-push-up"
+      ]
     },
     {
       "id": "dumbbell-lateral-raise",
@@ -1368,9 +1887,34 @@
         "Swinging with your body",
         "Shrugging up"
       ],
-      "easier": null,
+      "easier": "cable-lateral-raise",
       "harder": null,
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "dumbbells"
+      ],
+      "start": "2 × 5–10 lb dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          12,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "side raise",
+        "lateral"
+      ],
+      "alternatives": [
+        "cable-lateral-raise",
+        "band-lateral-raise",
+        "prone-y-raise",
+        "pike-push-up"
+      ]
     },
     {
       "id": "lat-pulldown",
@@ -1400,7 +1944,32 @@
       ],
       "easier": null,
       "harder": "assisted-pull-up",
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "lat-pulldown"
+      ],
+      "start": "Lightest weight for 12 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "pulldown",
+        "lat pull"
+      ],
+      "alternatives": [
+        "assisted-pull-up",
+        "band-lat-pulldown",
+        "one-arm-dumbbell-row",
+        "doorway-row"
+      ]
     },
     {
       "id": "assisted-pull-up",
@@ -1430,7 +1999,33 @@
       ],
       "easier": "lat-pulldown",
       "harder": "pull-up",
-      "increment": 10
+      "increment": 10,
+      "needs": [
+        "assisted-pull-up"
+      ],
+      "start": "Assistance that leaves 2–3 reps in the tank at 8",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          6,
+          10
+        ],
+        "restSeconds": 120
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "pull-up machine",
+        "gravitron"
+      ],
+      "alternatives": [
+        "lat-pulldown",
+        "band-lat-pulldown",
+        "one-arm-dumbbell-row",
+        "chin-up",
+        "doorway-row"
+      ]
     },
     {
       "id": "pull-up",
@@ -1459,9 +2054,35 @@
         "Swinging and kipping",
         "Dropping fast"
       ],
-      "easier": "assisted-pull-up",
+      "easier": "chin-up",
       "harder": null,
-      "increment": 0
+      "increment": 0,
+      "needs": [
+        "pull-up-bar"
+      ],
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          3,
+          8
+        ],
+        "restSeconds": 120
+      },
+      "kind": "compound",
+      "level": 3,
+      "aliases": [
+        "pullup",
+        "chin"
+      ],
+      "alternatives": [
+        "chin-up",
+        "assisted-pull-up",
+        "lat-pulldown",
+        "band-lat-pulldown",
+        "one-arm-doorway-row"
+      ]
     },
     {
       "id": "seated-cable-row",
@@ -1491,7 +2112,33 @@
       ],
       "easier": null,
       "harder": "one-arm-dumbbell-row",
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "seated-row"
+      ],
+      "start": "Lightest weight for 12 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "row",
+        "cable row"
+      ],
+      "alternatives": [
+        "one-arm-dumbbell-row",
+        "chest-supported-dumbbell-row",
+        "band-row",
+        "inverted-row",
+        "doorway-row"
+      ]
     },
     {
       "id": "one-arm-dumbbell-row",
@@ -1521,7 +2168,34 @@
       ],
       "easier": "seated-cable-row",
       "harder": "barbell-row",
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "dumbbells"
+      ],
+      "start": "20–30 lb dumbbell",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 90,
+        "perSide": true
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "db row",
+        "row"
+      ],
+      "alternatives": [
+        "seated-cable-row",
+        "chest-supported-dumbbell-row",
+        "barbell-row",
+        "band-row",
+        "one-arm-doorway-row"
+      ]
     },
     {
       "id": "barbell-row",
@@ -1552,7 +2226,33 @@
       ],
       "easier": "one-arm-dumbbell-row",
       "harder": null,
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "barbell"
+      ],
+      "start": "Empty 45 lb bar",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          6,
+          10
+        ],
+        "restSeconds": 120
+      },
+      "kind": "compound",
+      "level": 3,
+      "aliases": [
+        "bent-over row",
+        "row"
+      ],
+      "alternatives": [
+        "one-arm-dumbbell-row",
+        "chest-supported-dumbbell-row",
+        "seated-cable-row",
+        "inverted-row",
+        "one-arm-doorway-row"
+      ]
     },
     {
       "id": "cable-curl",
@@ -1580,7 +2280,32 @@
       ],
       "easier": null,
       "harder": "dumbbell-curl",
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "cable-station"
+      ],
+      "start": "Lightest weight for 12 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "biceps curl",
+        "curl"
+      ],
+      "alternatives": [
+        "dumbbell-curl",
+        "hammer-curl",
+        "band-curl",
+        "doorframe-curl"
+      ]
     },
     {
       "id": "dumbbell-curl",
@@ -1608,7 +2333,32 @@
       ],
       "easier": "cable-curl",
       "harder": null,
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "dumbbells"
+      ],
+      "start": "2 × 10–15 lb dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          12
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "biceps curl",
+        "curl"
+      ],
+      "alternatives": [
+        "cable-curl",
+        "band-curl",
+        "chin-up",
+        "doorframe-curl"
+      ]
     },
     {
       "id": "cable-triceps-pushdown",
@@ -1634,7 +2384,32 @@
       ],
       "easier": null,
       "harder": "overhead-dumbbell-triceps-extension",
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "cable-station"
+      ],
+      "start": "Lightest weight for 12 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "pushdown",
+        "triceps"
+      ],
+      "alternatives": [
+        "overhead-dumbbell-triceps-extension",
+        "band-triceps-pushdown",
+        "bodyweight-triceps-extension",
+        "close-grip-push-up"
+      ]
     },
     {
       "id": "overhead-dumbbell-triceps-extension",
@@ -1660,7 +2435,32 @@
       ],
       "easier": "cable-triceps-pushdown",
       "harder": null,
-      "increment": 5
+      "increment": 5,
+      "needs": [
+        "dumbbells"
+      ],
+      "start": "One 15–20 lb dumbbell",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          12
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 2,
+      "aliases": [
+        "triceps extension",
+        "french press"
+      ],
+      "alternatives": [
+        "cable-triceps-pushdown",
+        "band-triceps-pushdown",
+        "bodyweight-triceps-extension",
+        "close-grip-push-up"
+      ]
     },
     {
       "id": "dead-bug",
@@ -1688,7 +2488,30 @@
       ],
       "easier": null,
       "harder": "plank",
-      "increment": 0
+      "increment": 0,
+      "needs": [],
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          6,
+          10
+        ],
+        "restSeconds": 45,
+        "perSide": true
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "abs",
+        "core"
+      ],
+      "alternatives": [
+        "reverse-crunch",
+        "bird-dog",
+        "plank"
+      ]
     },
     {
       "id": "plank",
@@ -1717,7 +2540,30 @@
       ],
       "easier": "dead-bug",
       "harder": "hanging-knee-raise",
-      "increment": 0
+      "increment": 0,
+      "needs": [],
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "time",
+        "reps": [
+          20,
+          40
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "front plank",
+        "abs",
+        "core"
+      ],
+      "alternatives": [
+        "dead-bug",
+        "reverse-crunch",
+        "side-plank"
+      ]
     },
     {
       "id": "hanging-knee-raise",
@@ -1746,9 +2592,2930 @@
       ],
       "easier": "plank",
       "harder": null,
-      "increment": 0
+      "increment": 0,
+      "needs": [
+        "pull-up-bar"
+      ],
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 2,
+      "aliases": [
+        "leg raise",
+        "abs"
+      ],
+      "alternatives": [
+        "reverse-crunch",
+        "dead-bug",
+        "plank"
+      ]
+    },
+    {
+      "id": "bodyweight-squat",
+      "name": "Bodyweight squat",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors",
+        "abs"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Feet shoulder-width, toes slightly out.",
+        "Arms forward, chest up.",
+        "Sit down until thighs are level.",
+        "Stand up tall."
+      ],
+      "cues": [
+        "Knees follow toes",
+        "Whole foot down"
+      ],
+      "mistakes": [
+        "Heels lifting",
+        "Knees caving in"
+      ],
+      "easier": "bodyweight-box-squat",
+      "harder": "split-squat",
+      "increment": 0,
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          12,
+          20
+        ],
+        "restSeconds": 60
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "air squat"
+      ],
+      "alternatives": [
+        "goblet-squat",
+        "leg-press",
+        "bodyweight-box-squat"
+      ]
+    },
+    {
+      "id": "reverse-lunge",
+      "name": "Reverse lunge",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors",
+        "hamstrings"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Stand tall, feet hip-width.",
+        "Step one foot back.",
+        "Drop back knee toward the floor.",
+        "Push through front foot to stand."
+      ],
+      "cues": [
+        "Front heel down",
+        "Torso tall"
+      ],
+      "mistakes": [
+        "Short step, front knee shoots forward",
+        "Feet in one line"
+      ],
+      "easier": "split-squat",
+      "harder": "dumbbell-walking-lunge",
+      "increment": 0,
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 60,
+        "perSide": true
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "lunge",
+        "back lunge"
+      ],
+      "alternatives": [
+        "split-squat",
+        "dumbbell-walking-lunge",
+        "step-up"
+      ]
+    },
+    {
+      "id": "step-up",
+      "name": "Step-up",
+      "primary": [
+        "quads",
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings",
+        "adductors"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Face a knee-high bench, box or stair.",
+        "Whole foot on top.",
+        "Drive through that foot to stand.",
+        "Step down slowly, same leg."
+      ],
+      "cues": [
+        "Push with the top leg",
+        "Tall chest"
+      ],
+      "mistakes": [
+        "Pushing off the bottom foot",
+        "Step too high"
+      ],
+      "easier": "split-squat",
+      "harder": "bulgarian-split-squat",
+      "increment": 0,
+      "start": "Bodyweight; lower step = easier",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 60,
+        "perSide": true
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "box step-up"
+      ],
+      "alternatives": [
+        "reverse-lunge",
+        "leg-press",
+        "split-squat"
+      ]
+    },
+    {
+      "id": "lateral-lunge",
+      "name": "Lateral lunge",
+      "primary": [
+        "quads",
+        "adductors"
+      ],
+      "secondary": [
+        "glutes",
+        "hamstrings"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Stand with feet together.",
+        "Take a wide step to the side.",
+        "Sit back over that leg.",
+        "Push back to the start."
+      ],
+      "cues": [
+        "Hips back",
+        "Both feet flat"
+      ],
+      "mistakes": [
+        "Knee caving in",
+        "Heel lifting"
+      ],
+      "easier": "bodyweight-box-squat",
+      "harder": null,
+      "increment": 0,
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          10
+        ],
+        "restSeconds": 60,
+        "perSide": true
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "side lunge"
+      ],
+      "alternatives": [
+        "hip-adduction-machine",
+        "goblet-squat",
+        "split-squat"
+      ]
+    },
+    {
+      "id": "leg-extension",
+      "name": "Leg extension",
+      "primary": [
+        "quads"
+      ],
+      "secondary": [],
+      "equipment": "machine",
+      "needs": [
+        "leg-extension"
+      ],
+      "steps": [
+        "Back on the pad, knees at seat edge.",
+        "Pad on your lower shins.",
+        "Straighten legs, pause at the top.",
+        "Lower slowly."
+      ],
+      "cues": [
+        "Squeeze at the top",
+        "Hold the handles"
+      ],
+      "mistakes": [
+        "Kicking the weight up",
+        "Hips lifting off the seat"
+      ],
+      "easier": null,
+      "harder": null,
+      "increment": 10,
+      "start": "Lightest weight for 15 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "quad extension"
+      ],
+      "alternatives": [
+        "leg-press",
+        "goblet-squat",
+        "split-squat"
+      ]
+    },
+    {
+      "id": "hip-adduction-machine",
+      "name": "Hip adduction machine",
+      "primary": [
+        "adductors"
+      ],
+      "secondary": [],
+      "equipment": "machine",
+      "needs": [
+        "hip-machine"
+      ],
+      "steps": [
+        "Sit, pads on your inner knees.",
+        "Start at a comfortable stretch.",
+        "Squeeze your legs together.",
+        "Open slowly."
+      ],
+      "cues": [
+        "Slow and controlled",
+        "Sit tall"
+      ],
+      "mistakes": [
+        "Starting too wide",
+        "Letting the stack slam"
+      ],
+      "easier": null,
+      "harder": "lateral-lunge",
+      "increment": 10,
+      "start": "Lightest weight for 15 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          12,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "inner thigh machine",
+        "adductor"
+      ],
+      "alternatives": [
+        "lateral-lunge"
+      ]
+    },
+    {
+      "id": "standing-calf-raise",
+      "name": "Standing calf raise",
+      "primary": [
+        "calves"
+      ],
+      "secondary": [],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Balls of feet on a step edge.",
+        "Hold a rail for balance.",
+        "Rise as high as you can.",
+        "Lower heels below the step."
+      ],
+      "cues": [
+        "Pause at the top",
+        "Full stretch at the bottom"
+      ],
+      "mistakes": [
+        "Bouncing",
+        "Bending your knees"
+      ],
+      "easier": null,
+      "harder": "single-leg-calf-raise",
+      "increment": 0,
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          12,
+          20
+        ],
+        "restSeconds": 45
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "calf raise",
+        "calves"
+      ],
+      "alternatives": [
+        "leg-press-calf-raise",
+        "single-leg-calf-raise"
+      ]
+    },
+    {
+      "id": "single-leg-calf-raise",
+      "name": "Single-leg calf raise",
+      "primary": [
+        "calves"
+      ],
+      "secondary": [],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "One foot on a step edge.",
+        "Hook the other foot behind.",
+        "Rise as high as you can.",
+        "Lower heel below the step."
+      ],
+      "cues": [
+        "Pause at the top",
+        "Full stretch at the bottom"
+      ],
+      "mistakes": [
+        "Bouncing",
+        "Pulling up with your hand"
+      ],
+      "easier": "standing-calf-raise",
+      "harder": null,
+      "increment": 0,
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          15
+        ],
+        "restSeconds": 45,
+        "perSide": true
+      },
+      "kind": "isolation",
+      "level": 2,
+      "aliases": [
+        "calf raise",
+        "calves"
+      ],
+      "alternatives": [
+        "leg-press-calf-raise",
+        "standing-calf-raise"
+      ]
+    },
+    {
+      "id": "leg-press-calf-raise",
+      "name": "Leg press calf raise",
+      "primary": [
+        "calves"
+      ],
+      "secondary": [],
+      "equipment": "machine",
+      "needs": [
+        "leg-press"
+      ],
+      "steps": [
+        "Sit in the leg press, safeties on.",
+        "Balls of feet on the bottom edge.",
+        "Push the plate with your toes.",
+        "Let heels drop back slowly."
+      ],
+      "cues": [
+        "Knees straight, not locked",
+        "Full stretch"
+      ],
+      "mistakes": [
+        "Bending knees to help",
+        "Feet slipping: go slow"
+      ],
+      "easier": "standing-calf-raise",
+      "harder": null,
+      "increment": 10,
+      "start": "About half your leg press weight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          12,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 2,
+      "aliases": [
+        "calf press",
+        "calves"
+      ],
+      "alternatives": [
+        "standing-calf-raise",
+        "single-leg-calf-raise"
+      ]
+    },
+    {
+      "id": "single-leg-glute-bridge",
+      "name": "Single-leg glute bridge",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings",
+        "abs"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Lie on your back, knees bent.",
+        "Lift one foot, knee to chest.",
+        "Drive through the other heel.",
+        "Lift hips, pause, lower."
+      ],
+      "cues": [
+        "Hips level",
+        "Squeeze at the top"
+      ],
+      "mistakes": [
+        "Hips tipping to one side",
+        "Pushing through your toes"
+      ],
+      "easier": "glute-bridge",
+      "harder": "dumbbell-hip-thrust",
+      "increment": 0,
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          15
+        ],
+        "restSeconds": 60,
+        "perSide": true
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "hip bridge"
+      ],
+      "alternatives": [
+        "dumbbell-hip-thrust",
+        "glute-bridge"
+      ]
+    },
+    {
+      "id": "dumbbell-hip-thrust",
+      "name": "Dumbbell hip thrust",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings",
+        "quads"
+      ],
+      "equipment": "dumbbell",
+      "needs": [
+        "dumbbells",
+        "bench"
+      ],
+      "steps": [
+        "Upper back on a bench edge.",
+        "Dumbbell on your hips, feet flat.",
+        "Drive hips up until body is flat.",
+        "Lower slowly."
+      ],
+      "cues": [
+        "Chin tucked",
+        "Shins vertical at the top"
+      ],
+      "mistakes": [
+        "Arching the lower back",
+        "Feet too far out"
+      ],
+      "easier": "glute-bridge",
+      "harder": null,
+      "increment": 5,
+      "start": "One 20–30 lb dumbbell, towel under it",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "hip thrust"
+      ],
+      "alternatives": [
+        "glute-bridge",
+        "single-leg-glute-bridge"
+      ]
+    },
+    {
+      "id": "single-leg-romanian-deadlift",
+      "name": "Single-leg Romanian deadlift",
+      "primary": [
+        "hamstrings",
+        "glutes"
+      ],
+      "secondary": [
+        "adductors",
+        "lower-back"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Stand on one leg, soft knee.",
+        "Hinge forward, other leg reaches back.",
+        "Lower until your hamstring stretches.",
+        "Stand tall, squeeze your glute."
+      ],
+      "cues": [
+        "Hips square to the floor",
+        "Back flat"
+      ],
+      "mistakes": [
+        "Hips opening sideways",
+        "Rounding the back"
+      ],
+      "easier": "glute-bridge",
+      "harder": "dumbbell-romanian-deadlift",
+      "increment": 0,
+      "start": "Bodyweight; touch a wall for balance",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 60,
+        "perSide": true
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "single-leg rdl",
+        "sl rdl"
+      ],
+      "alternatives": [
+        "dumbbell-romanian-deadlift",
+        "back-extension",
+        "glute-bridge"
+      ]
+    },
+    {
+      "id": "towel-leg-curl",
+      "name": "Sliding leg curl (towel)",
+      "primary": [
+        "hamstrings"
+      ],
+      "secondary": [
+        "glutes",
+        "calves"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Lie on back, heels on a towel.",
+        "On a smooth floor, lift hips up.",
+        "Pull heels in toward your butt.",
+        "Slide out slowly, hips up."
+      ],
+      "cues": [
+        "Hips stay high",
+        "Slow on the way out"
+      ],
+      "mistakes": [
+        "Hips dropping",
+        "Rushing the slide out"
+      ],
+      "easier": "glute-bridge",
+      "harder": null,
+      "increment": 0,
+      "start": "Bodyweight; only the slide out at first",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          6,
+          12
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 2,
+      "aliases": [
+        "slider leg curl",
+        "hamstring curl"
+      ],
+      "alternatives": [
+        "lying-leg-curl",
+        "single-leg-romanian-deadlift"
+      ]
+    },
+    {
+      "id": "kettlebell-swing",
+      "name": "Kettlebell swing",
+      "primary": [
+        "glutes",
+        "hamstrings"
+      ],
+      "secondary": [
+        "lower-back",
+        "forearms",
+        "abs"
+      ],
+      "equipment": "kettlebell",
+      "needs": [
+        "kettlebells"
+      ],
+      "steps": [
+        "Bell a step ahead, hinge to grab it.",
+        "Hike it back between your legs.",
+        "Snap hips forward, bell to chest height.",
+        "Let it fall back, hinge again."
+      ],
+      "cues": [
+        "Hips, not arms",
+        "Stand tall at the top"
+      ],
+      "mistakes": [
+        "Squatting instead of hinging",
+        "Lifting with the arms"
+      ],
+      "easier": "dumbbell-romanian-deadlift",
+      "harder": null,
+      "increment": 5,
+      "start": "One 25–35 lb kettlebell",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "kb swing",
+        "hip hinge"
+      ],
+      "alternatives": [
+        "dumbbell-romanian-deadlift",
+        "single-leg-romanian-deadlift",
+        "glute-bridge"
+      ]
+    },
+    {
+      "id": "hip-abduction-machine",
+      "name": "Hip abduction machine",
+      "primary": [
+        "glutes"
+      ],
+      "secondary": [],
+      "equipment": "machine",
+      "needs": [
+        "hip-machine"
+      ],
+      "steps": [
+        "Sit, pads on your outer knees.",
+        "Sit tall, hold the handles.",
+        "Push your knees out wide.",
+        "Return slowly."
+      ],
+      "cues": [
+        "Push with your hips",
+        "Control the return"
+      ],
+      "mistakes": [
+        "Rocking the torso",
+        "Letting the stack slam"
+      ],
+      "easier": null,
+      "harder": null,
+      "increment": 10,
+      "start": "Lightest weight for 15 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          12,
+          20
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "outer thigh machine",
+        "abductor"
+      ],
+      "alternatives": [
+        "glute-bridge",
+        "single-leg-glute-bridge"
+      ]
+    },
+    {
+      "id": "back-extension",
+      "name": "Back extension",
+      "primary": [
+        "lower-back",
+        "glutes"
+      ],
+      "secondary": [
+        "hamstrings"
+      ],
+      "equipment": "bench",
+      "needs": [
+        "back-extension"
+      ],
+      "steps": [
+        "Hips on the pad, heels locked.",
+        "Cross arms on your chest.",
+        "Bend at the hips, back flat.",
+        "Rise until your body is straight."
+      ],
+      "cues": [
+        "Squeeze glutes to rise",
+        "Stop at straight"
+      ],
+      "mistakes": [
+        "Over-arching at the top",
+        "Dropping fast at the bottom"
+      ],
+      "easier": "superman",
+      "harder": null,
+      "increment": 5,
+      "start": "Bodyweight; hold a plate later",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "hyperextension",
+        "45 degree back extension"
+      ],
+      "alternatives": [
+        "dumbbell-romanian-deadlift",
+        "superman",
+        "bird-dog"
+      ]
+    },
+    {
+      "id": "superman",
+      "name": "Superman",
+      "primary": [
+        "lower-back",
+        "glutes"
+      ],
+      "secondary": [
+        "upper-back",
+        "hamstrings"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Lie face down, arms overhead.",
+        "Squeeze your glutes.",
+        "Lift arms, chest and legs a little.",
+        "Hold 2 seconds, lower."
+      ],
+      "cues": [
+        "Small lift, long body",
+        "Look at the floor"
+      ],
+      "mistakes": [
+        "Cranking the neck up",
+        "Lifting too high"
+      ],
+      "easier": "bird-dog",
+      "harder": "back-extension",
+      "increment": 0,
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "back raise",
+        "lower back"
+      ],
+      "alternatives": [
+        "back-extension",
+        "bird-dog"
+      ]
+    },
+    {
+      "id": "wall-push-up",
+      "name": "Wall push-up",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "front-delts",
+        "triceps"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Hands on a wall at shoulder height.",
+        "Step back, body straight.",
+        "Lower chest toward the wall.",
+        "Push back."
+      ],
+      "cues": [
+        "Body in one line",
+        "Elbows at 45 degrees"
+      ],
+      "mistakes": [
+        "Standing too close",
+        "Head poking forward"
+      ],
+      "easier": null,
+      "harder": "incline-push-up",
+      "increment": 0,
+      "start": "Bodyweight; feet farther back = harder",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          20
+        ],
+        "restSeconds": 60
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "push-up",
+        "pushup"
+      ],
+      "alternatives": [
+        "machine-chest-press",
+        "incline-push-up"
+      ]
+    },
+    {
+      "id": "push-up",
+      "name": "Push-up",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "front-delts",
+        "triceps",
+        "abs"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Hands under shoulders, a bit wider.",
+        "Legs back, body straight.",
+        "Lower chest to a fist off the floor.",
+        "Push the floor away."
+      ],
+      "cues": [
+        "Squeeze glutes",
+        "Elbows at 45 degrees"
+      ],
+      "mistakes": [
+        "Hips sagging",
+        "Half reps"
+      ],
+      "easier": "incline-push-up",
+      "harder": "decline-push-up",
+      "increment": 0,
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          6,
+          15
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "press-up",
+        "pushup"
+      ],
+      "alternatives": [
+        "dumbbell-floor-press",
+        "machine-chest-press",
+        "incline-push-up"
+      ]
+    },
+    {
+      "id": "decline-push-up",
+      "name": "Decline push-up",
+      "primary": [
+        "chest",
+        "front-delts"
+      ],
+      "secondary": [
+        "triceps",
+        "abs"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Feet on a bench or sturdy chair.",
+        "Hands on the floor under shoulders.",
+        "Lower chest to the floor.",
+        "Push back up."
+      ],
+      "cues": [
+        "Body stays straight",
+        "Look at the floor"
+      ],
+      "mistakes": [
+        "Hips piking up",
+        "Head dropping first"
+      ],
+      "easier": "push-up",
+      "harder": null,
+      "increment": 0,
+      "start": "Bodyweight; higher feet = harder",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          6,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 3,
+      "aliases": [
+        "feet-elevated push-up",
+        "pushup"
+      ],
+      "alternatives": [
+        "incline-dumbbell-press",
+        "push-up"
+      ]
+    },
+    {
+      "id": "dumbbell-floor-press",
+      "name": "Dumbbell floor press",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "triceps",
+        "front-delts"
+      ],
+      "equipment": "dumbbell",
+      "needs": [
+        "dumbbells"
+      ],
+      "steps": [
+        "Lie on the floor, knees bent.",
+        "Dumbbells over chest, arms straight.",
+        "Lower until upper arms touch floor.",
+        "Press back up."
+      ],
+      "cues": [
+        "Pause, elbows on the floor",
+        "Elbows at 45 degrees"
+      ],
+      "mistakes": [
+        "Slamming elbows down",
+        "Wrists bent back"
+      ],
+      "easier": "incline-push-up",
+      "harder": "dumbbell-bench-press",
+      "increment": 5,
+      "start": "2 × 15–20 lb dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "floor press",
+        "chest press"
+      ],
+      "alternatives": [
+        "dumbbell-bench-press",
+        "machine-chest-press",
+        "push-up",
+        "incline-push-up"
+      ]
+    },
+    {
+      "id": "cable-chest-fly",
+      "name": "Cable chest fly",
+      "primary": [
+        "chest"
+      ],
+      "secondary": [
+        "front-delts"
+      ],
+      "equipment": "cable",
+      "needs": [
+        "cable-station"
+      ],
+      "steps": [
+        "Handles at shoulder height, step forward.",
+        "Arms wide, elbows slightly bent.",
+        "Hug the handles together in front.",
+        "Open slowly until your chest stretches."
+      ],
+      "cues": [
+        "Big hug",
+        "Elbows stay soft"
+      ],
+      "mistakes": [
+        "Pressing instead of hugging",
+        "Going too heavy"
+      ],
+      "easier": null,
+      "harder": null,
+      "increment": 5,
+      "start": "Lightest weight for 15 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 2,
+      "aliases": [
+        "cable crossover",
+        "chest fly",
+        "pec fly"
+      ],
+      "alternatives": [
+        "dumbbell-bench-press",
+        "machine-chest-press",
+        "push-up"
+      ]
+    },
+    {
+      "id": "standing-dumbbell-shoulder-press",
+      "name": "Standing dumbbell shoulder press",
+      "primary": [
+        "front-delts"
+      ],
+      "secondary": [
+        "side-delts",
+        "triceps",
+        "abs"
+      ],
+      "equipment": "dumbbell",
+      "needs": [
+        "dumbbells"
+      ],
+      "steps": [
+        "Stand, dumbbells at your shoulders.",
+        "Brace belly, squeeze glutes.",
+        "Press up until arms are straight.",
+        "Lower to your shoulders."
+      ],
+      "cues": [
+        "Ribs down",
+        "Biceps by your ears"
+      ],
+      "mistakes": [
+        "Leaning back",
+        "Pressing forward, not up"
+      ],
+      "easier": "seated-dumbbell-shoulder-press",
+      "harder": "standing-overhead-press",
+      "increment": 5,
+      "start": "2 × 10–15 lb dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "shoulder press",
+        "overhead press"
+      ],
+      "alternatives": [
+        "seated-dumbbell-shoulder-press",
+        "machine-shoulder-press",
+        "standing-overhead-press",
+        "pike-push-up"
+      ]
+    },
+    {
+      "id": "pike-push-up",
+      "name": "Pike push-up",
+      "primary": [
+        "front-delts"
+      ],
+      "secondary": [
+        "side-delts",
+        "triceps",
+        "chest"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Push-up position, walk your feet in.",
+        "Hips high, body an upside-down V.",
+        "Lower your head toward the floor.",
+        "Push back up."
+      ],
+      "cues": [
+        "Head goes in front of hands",
+        "Hips stay high"
+      ],
+      "mistakes": [
+        "Elbows flared wide",
+        "Turning it into a push-up"
+      ],
+      "easier": "push-up",
+      "harder": "elevated-pike-push-up",
+      "increment": 0,
+      "start": "Bodyweight; hands on a bench = easier",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          5,
+          10
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "shoulder press",
+        "handstand push-up prep"
+      ],
+      "alternatives": [
+        "standing-dumbbell-shoulder-press",
+        "machine-shoulder-press",
+        "push-up"
+      ]
+    },
+    {
+      "id": "elevated-pike-push-up",
+      "name": "Feet-up pike push-up",
+      "primary": [
+        "front-delts"
+      ],
+      "secondary": [
+        "side-delts",
+        "triceps",
+        "chest"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Feet on a bench or sturdy chair.",
+        "Walk hands in, hips over shoulders.",
+        "Lower your head toward the floor.",
+        "Push back up."
+      ],
+      "cues": [
+        "Hips over hands",
+        "Slow down"
+      ],
+      "mistakes": [
+        "Hands too far from the bench",
+        "Elbows flared wide"
+      ],
+      "easier": "pike-push-up",
+      "harder": null,
+      "increment": 0,
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          5,
+          10
+        ],
+        "restSeconds": 120
+      },
+      "kind": "compound",
+      "level": 3,
+      "aliases": [
+        "elevated pike",
+        "handstand push-up prep"
+      ],
+      "alternatives": [
+        "standing-overhead-press",
+        "pike-push-up"
+      ]
+    },
+    {
+      "id": "cable-lateral-raise",
+      "name": "Cable lateral raise",
+      "primary": [
+        "side-delts"
+      ],
+      "secondary": [
+        "traps"
+      ],
+      "equipment": "cable",
+      "needs": [
+        "cable-station"
+      ],
+      "steps": [
+        "Low pulley, handle in the far hand.",
+        "Stand side-on, arm across your body.",
+        "Raise arm out to shoulder height.",
+        "Lower slowly."
+      ],
+      "cues": [
+        "Lead with your elbow",
+        "Light and slow"
+      ],
+      "mistakes": [
+        "Leaning away to heave",
+        "Shrugging up"
+      ],
+      "easier": null,
+      "harder": "dumbbell-lateral-raise",
+      "increment": 5,
+      "start": "Lightest weight for 15 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 60,
+        "perSide": true
+      },
+      "kind": "isolation",
+      "level": 2,
+      "aliases": [
+        "side raise",
+        "lateral"
+      ],
+      "alternatives": [
+        "dumbbell-lateral-raise",
+        "band-lateral-raise",
+        "prone-y-raise"
+      ]
+    },
+    {
+      "id": "band-lateral-raise",
+      "name": "Band lateral raise",
+      "primary": [
+        "side-delts"
+      ],
+      "secondary": [
+        "traps"
+      ],
+      "equipment": "other",
+      "needs": [
+        "bands"
+      ],
+      "steps": [
+        "Stand on the middle of the band.",
+        "Hold an end in each hand.",
+        "Raise arms out to shoulder height.",
+        "Lower slowly."
+      ],
+      "cues": [
+        "Lead with your elbows",
+        "Slow on the way down"
+      ],
+      "mistakes": [
+        "Swinging with your body",
+        "Shrugging up"
+      ],
+      "easier": null,
+      "harder": "dumbbell-lateral-raise",
+      "increment": 0,
+      "start": "Lightest band",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          12,
+          20
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "side raise",
+        "lateral"
+      ],
+      "alternatives": [
+        "dumbbell-lateral-raise",
+        "cable-lateral-raise",
+        "prone-y-raise"
+      ]
+    },
+    {
+      "id": "prone-y-raise",
+      "name": "Y raise (lying)",
+      "primary": [
+        "rear-delts",
+        "traps"
+      ],
+      "secondary": [
+        "side-delts",
+        "upper-back"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Lie face down, arms overhead in a Y.",
+        "Thumbs point to the ceiling.",
+        "Lift arms off the floor.",
+        "Hold 2 seconds, lower."
+      ],
+      "cues": [
+        "Shoulder blades down and back",
+        "A small lift is fine"
+      ],
+      "mistakes": [
+        "Arching the lower back",
+        "Shrugging to your ears"
+      ],
+      "easier": null,
+      "harder": "band-pull-apart",
+      "increment": 0,
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "y raise",
+        "ytw"
+      ],
+      "alternatives": [
+        "band-pull-apart",
+        "reverse-dumbbell-fly",
+        "face-pull",
+        "doorway-row"
+      ]
+    },
+    {
+      "id": "reverse-dumbbell-fly",
+      "name": "Reverse dumbbell fly",
+      "primary": [
+        "rear-delts"
+      ],
+      "secondary": [
+        "upper-back",
+        "traps"
+      ],
+      "equipment": "dumbbell",
+      "needs": [
+        "dumbbells"
+      ],
+      "steps": [
+        "Hinge forward, back flat.",
+        "Light dumbbells hang below your chest.",
+        "Raise arms out wide.",
+        "Lower slowly."
+      ],
+      "cues": [
+        "Arms wide, not back",
+        "Pinkies lead"
+      ],
+      "mistakes": [
+        "Rowing instead of flying",
+        "Too heavy, swinging"
+      ],
+      "easier": "prone-y-raise",
+      "harder": null,
+      "increment": 5,
+      "start": "2 × 5–10 lb dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          12,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 2,
+      "aliases": [
+        "rear delt fly",
+        "bent-over fly"
+      ],
+      "alternatives": [
+        "face-pull",
+        "band-pull-apart",
+        "prone-y-raise"
+      ]
+    },
+    {
+      "id": "face-pull",
+      "name": "Face pull",
+      "primary": [
+        "rear-delts",
+        "upper-back"
+      ],
+      "secondary": [
+        "traps"
+      ],
+      "equipment": "cable",
+      "needs": [
+        [
+          "cable-station",
+          "bands"
+        ]
+      ],
+      "steps": [
+        "Rope or band at face height.",
+        "Step back, arms straight.",
+        "Pull rope to your forehead, elbows high.",
+        "Return slowly."
+      ],
+      "cues": [
+        "Pull the rope apart",
+        "Elbows high"
+      ],
+      "mistakes": [
+        "Leaning back to pull",
+        "Elbows dropping"
+      ],
+      "easier": "band-pull-apart",
+      "harder": null,
+      "increment": 5,
+      "start": "Lightest weight or band for 15 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          12,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "rear delts"
+      ],
+      "alternatives": [
+        "reverse-dumbbell-fly",
+        "band-pull-apart",
+        "prone-y-raise"
+      ]
+    },
+    {
+      "id": "band-pull-apart",
+      "name": "Band pull-apart",
+      "primary": [
+        "rear-delts"
+      ],
+      "secondary": [
+        "upper-back",
+        "traps"
+      ],
+      "equipment": "other",
+      "needs": [
+        "bands"
+      ],
+      "steps": [
+        "Hold a band at shoulder height, palms down.",
+        "Arms straight in front.",
+        "Pull the band apart to your chest.",
+        "Return slowly."
+      ],
+      "cues": [
+        "Squeeze shoulder blades",
+        "Arms stay straight"
+      ],
+      "mistakes": [
+        "Shrugging",
+        "Bending your elbows"
+      ],
+      "easier": "prone-y-raise",
+      "harder": "face-pull",
+      "increment": 0,
+      "start": "Lightest band",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          15,
+          20
+        ],
+        "restSeconds": 45
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "pull apart",
+        "rear delts"
+      ],
+      "alternatives": [
+        "face-pull",
+        "reverse-dumbbell-fly",
+        "prone-y-raise"
+      ]
+    },
+    {
+      "id": "chest-supported-dumbbell-row",
+      "name": "Chest-supported dumbbell row",
+      "primary": [
+        "upper-back",
+        "lats"
+      ],
+      "secondary": [
+        "rear-delts",
+        "biceps"
+      ],
+      "equipment": "dumbbell",
+      "needs": [
+        "dumbbells",
+        "adjustable-bench"
+      ],
+      "steps": [
+        "Set the bench to a low incline.",
+        "Lie chest down, dumbbells hanging.",
+        "Row elbows back past your ribs.",
+        "Lower until arms are straight."
+      ],
+      "cues": [
+        "Chest stays on the pad",
+        "Squeeze shoulder blades"
+      ],
+      "mistakes": [
+        "Lifting your chest off the pad",
+        "Shrugging up"
+      ],
+      "easier": "band-row",
+      "harder": "barbell-row",
+      "increment": 5,
+      "start": "2 × 15–20 lb dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "incline row",
+        "row"
+      ],
+      "alternatives": [
+        "seated-cable-row",
+        "one-arm-dumbbell-row",
+        "band-row",
+        "doorway-row"
+      ]
+    },
+    {
+      "id": "band-row",
+      "name": "Band row",
+      "primary": [
+        "upper-back",
+        "lats"
+      ],
+      "secondary": [
+        "rear-delts",
+        "biceps"
+      ],
+      "equipment": "other",
+      "needs": [
+        "bands"
+      ],
+      "steps": [
+        "Anchor the band at chest height.",
+        "Step back until it's tight.",
+        "Row hands to your ribs.",
+        "Return slowly."
+      ],
+      "cues": [
+        "Elbows close to your body",
+        "Squeeze shoulder blades"
+      ],
+      "mistakes": [
+        "Leaning back to pull",
+        "Shrugging"
+      ],
+      "easier": "doorway-row",
+      "harder": "seated-cable-row",
+      "increment": 0,
+      "start": "Medium band",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          12,
+          20
+        ],
+        "restSeconds": 60
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "row"
+      ],
+      "alternatives": [
+        "seated-cable-row",
+        "one-arm-dumbbell-row",
+        "doorway-row"
+      ]
+    },
+    {
+      "id": "inverted-row",
+      "name": "Inverted row",
+      "primary": [
+        "upper-back",
+        "lats"
+      ],
+      "secondary": [
+        "rear-delts",
+        "biceps",
+        "abs"
+      ],
+      "equipment": "bodyweight",
+      "needs": [
+        "barbell",
+        "squat-rack"
+      ],
+      "steps": [
+        "Set a rack bar at hip height.",
+        "Hang under it, body straight.",
+        "Pull your chest to the bar.",
+        "Lower until arms are straight."
+      ],
+      "cues": [
+        "Body stays a plank",
+        "Elbows toward your hips"
+      ],
+      "mistakes": [
+        "Hips sagging",
+        "Half reps"
+      ],
+      "easier": "one-arm-doorway-row",
+      "harder": "chin-up",
+      "increment": 0,
+      "start": "Bodyweight; higher bar = easier",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          6,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "body row",
+        "australian pull-up",
+        "row"
+      ],
+      "alternatives": [
+        "seated-cable-row",
+        "one-arm-dumbbell-row",
+        "one-arm-doorway-row"
+      ]
+    },
+    {
+      "id": "doorway-row",
+      "name": "Door frame row",
+      "primary": [
+        "upper-back",
+        "lats"
+      ],
+      "secondary": [
+        "biceps",
+        "rear-delts"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Stand in a solid door frame.",
+        "Grip both sides of the frame.",
+        "Lean back, arms straight.",
+        "Pull your chest to the frame."
+      ],
+      "cues": [
+        "Body straight like a plank",
+        "Squeeze shoulder blades"
+      ],
+      "mistakes": [
+        "Gripping the door, not the frame",
+        "Leaning too far at first"
+      ],
+      "easier": "prone-y-raise",
+      "harder": "one-arm-doorway-row",
+      "increment": 0,
+      "start": "Bodyweight; more lean = harder",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "door row",
+        "row"
+      ],
+      "alternatives": [
+        "band-row",
+        "seated-cable-row",
+        "one-arm-dumbbell-row",
+        "one-arm-doorway-row"
+      ]
+    },
+    {
+      "id": "one-arm-doorway-row",
+      "name": "One-arm door frame row",
+      "primary": [
+        "upper-back",
+        "lats"
+      ],
+      "secondary": [
+        "biceps",
+        "rear-delts",
+        "obliques"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Stand side-on in a solid door frame.",
+        "One hand grips the frame.",
+        "Lean back, arm straight.",
+        "Pull yourself in, no twisting."
+      ],
+      "cues": [
+        "Elbow to back pocket",
+        "Hips square"
+      ],
+      "mistakes": [
+        "Twisting open",
+        "Gripping the door, not the frame"
+      ],
+      "easier": "doorway-row",
+      "harder": "inverted-row",
+      "increment": 0,
+      "start": "Bodyweight; more lean = harder",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          12
+        ],
+        "restSeconds": 60,
+        "perSide": true
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "door row",
+        "row"
+      ],
+      "alternatives": [
+        "one-arm-dumbbell-row",
+        "band-row",
+        "doorway-row"
+      ]
+    },
+    {
+      "id": "straight-arm-pulldown",
+      "name": "Straight-arm pulldown",
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "triceps",
+        "abs"
+      ],
+      "equipment": "cable",
+      "needs": [
+        "cable-station"
+      ],
+      "steps": [
+        "Bar or rope on a high pulley.",
+        "Step back, hinge a little, arms straight.",
+        "Sweep the bar down to your thighs.",
+        "Return slowly to eye level."
+      ],
+      "cues": [
+        "Arms stay straight",
+        "Pull with your armpits"
+      ],
+      "mistakes": [
+        "Bending elbows to push",
+        "Rounding your back"
+      ],
+      "easier": "band-lat-pulldown",
+      "harder": "lat-pulldown",
+      "increment": 5,
+      "start": "Lightest weight for 15 clean reps",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 2,
+      "aliases": [
+        "lat pushdown",
+        "pullover"
+      ],
+      "alternatives": [
+        "lat-pulldown",
+        "band-lat-pulldown",
+        "doorway-row"
+      ]
+    },
+    {
+      "id": "band-lat-pulldown",
+      "name": "Band lat pulldown",
+      "primary": [
+        "lats"
+      ],
+      "secondary": [
+        "biceps",
+        "upper-back"
+      ],
+      "equipment": "other",
+      "needs": [
+        "bands"
+      ],
+      "steps": [
+        "Anchor the band high on a door.",
+        "Kneel facing it, arms up.",
+        "Pull elbows down to your ribs.",
+        "Return slowly."
+      ],
+      "cues": [
+        "Shoulders down first",
+        "Chest up"
+      ],
+      "mistakes": [
+        "Leaning far back",
+        "Shrugging"
+      ],
+      "easier": null,
+      "harder": "lat-pulldown",
+      "increment": 0,
+      "start": "Medium band",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          12,
+          20
+        ],
+        "restSeconds": 60
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "pulldown",
+        "lat pull"
+      ],
+      "alternatives": [
+        "lat-pulldown",
+        "assisted-pull-up",
+        "doorway-row"
+      ]
+    },
+    {
+      "id": "chin-up",
+      "name": "Chin-up",
+      "primary": [
+        "lats",
+        "biceps"
+      ],
+      "secondary": [
+        "upper-back",
+        "forearms",
+        "abs"
+      ],
+      "equipment": "bodyweight",
+      "needs": [
+        "pull-up-bar"
+      ],
+      "steps": [
+        "Hang, palms facing you, shoulder-width.",
+        "Pull your shoulders down first.",
+        "Pull your chin over the bar.",
+        "Lower all the way down."
+      ],
+      "cues": [
+        "Chest to the bar",
+        "Full range"
+      ],
+      "mistakes": [
+        "Kicking your legs",
+        "Half reps"
+      ],
+      "easier": "assisted-pull-up",
+      "harder": "pull-up",
+      "increment": 0,
+      "start": "Bodyweight. Can't do one? Jump up, lower for 3–5 seconds",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          3,
+          8
+        ],
+        "restSeconds": 120
+      },
+      "kind": "compound",
+      "level": 3,
+      "aliases": [
+        "chinup",
+        "pull-up"
+      ],
+      "alternatives": [
+        "assisted-pull-up",
+        "lat-pulldown",
+        "band-lat-pulldown",
+        "one-arm-doorway-row"
+      ]
+    },
+    {
+      "id": "dumbbell-shrug",
+      "name": "Dumbbell shrug",
+      "primary": [
+        "traps"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "equipment": "dumbbell",
+      "needs": [
+        "dumbbells"
+      ],
+      "steps": [
+        "Stand tall, dumbbells at your sides.",
+        "Lift shoulders straight up to your ears.",
+        "Pause one second.",
+        "Lower slowly."
+      ],
+      "cues": [
+        "Up, not rolled",
+        "Arms stay long"
+      ],
+      "mistakes": [
+        "Rolling your shoulders",
+        "Bending your elbows"
+      ],
+      "easier": null,
+      "harder": "farmer-carry",
+      "increment": 5,
+      "start": "2 × 20–30 lb dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "shrug",
+        "traps"
+      ],
+      "alternatives": [
+        "farmer-carry",
+        "prone-y-raise"
+      ]
+    },
+    {
+      "id": "farmer-carry",
+      "name": "Farmer carry",
+      "primary": [
+        "forearms",
+        "traps"
+      ],
+      "secondary": [
+        "abs",
+        "obliques",
+        "upper-back"
+      ],
+      "equipment": "dumbbell",
+      "needs": [
+        [
+          "dumbbells",
+          "kettlebells"
+        ]
+      ],
+      "steps": [
+        "Pick up heavy dumbbells, back flat.",
+        "Stand tall, shoulders back.",
+        "Walk with short, quick steps.",
+        "Set them down with a flat back."
+      ],
+      "cues": [
+        "Tall and proud",
+        "Crush the handles"
+      ],
+      "mistakes": [
+        "Leaning to one side",
+        "Rounding to pick up"
+      ],
+      "easier": "dumbbell-shrug",
+      "harder": null,
+      "increment": 5,
+      "start": "2 × 25–35 lb dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "time",
+        "reps": [
+          20,
+          40
+        ],
+        "restSeconds": 60
+      },
+      "kind": "compound",
+      "level": 1,
+      "aliases": [
+        "farmer walk",
+        "loaded carry",
+        "grip"
+      ],
+      "alternatives": [
+        "dumbbell-shrug",
+        "prone-y-raise"
+      ]
+    },
+    {
+      "id": "hammer-curl",
+      "name": "Hammer curl",
+      "primary": [
+        "biceps",
+        "forearms"
+      ],
+      "secondary": [],
+      "equipment": "dumbbell",
+      "needs": [
+        "dumbbells"
+      ],
+      "steps": [
+        "Stand, dumbbells at sides, palms in.",
+        "Elbows pinned to your sides.",
+        "Curl up, thumbs leading.",
+        "Lower slowly."
+      ],
+      "cues": [
+        "Thumbs up",
+        "No swinging"
+      ],
+      "mistakes": [
+        "Elbows drifting forward",
+        "Swinging your body"
+      ],
+      "easier": "band-curl",
+      "harder": null,
+      "increment": 5,
+      "start": "2 × 10–15 lb dumbbells",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          12
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "curl",
+        "biceps"
+      ],
+      "alternatives": [
+        "dumbbell-curl",
+        "cable-curl",
+        "band-curl",
+        "doorframe-curl"
+      ]
+    },
+    {
+      "id": "band-curl",
+      "name": "Band curl",
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "equipment": "other",
+      "needs": [
+        "bands"
+      ],
+      "steps": [
+        "Stand on the middle of the band.",
+        "Palms forward, elbows at your sides.",
+        "Curl hands to your shoulders.",
+        "Lower slowly."
+      ],
+      "cues": [
+        "Elbows pinned",
+        "Squeeze at the top"
+      ],
+      "mistakes": [
+        "Swinging your body",
+        "Elbows drifting forward"
+      ],
+      "easier": "doorframe-curl",
+      "harder": "dumbbell-curl",
+      "increment": 0,
+      "start": "Light band",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          12,
+          20
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "curl",
+        "biceps"
+      ],
+      "alternatives": [
+        "dumbbell-curl",
+        "cable-curl",
+        "doorframe-curl"
+      ]
+    },
+    {
+      "id": "doorframe-curl",
+      "name": "Door frame curl",
+      "primary": [
+        "biceps"
+      ],
+      "secondary": [
+        "forearms"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Stand side-on to a solid door frame.",
+        "Grip it, thumb up, arm straight.",
+        "Lean back, body straight.",
+        "Curl yourself in; elbow stays still."
+      ],
+      "cues": [
+        "Elbow stays at shoulder height",
+        "Slow on the way back"
+      ],
+      "mistakes": [
+        "Rowing instead of curling",
+        "Gripping the door, not the frame"
+      ],
+      "easier": null,
+      "harder": "band-curl",
+      "increment": 0,
+      "start": "Bodyweight; more lean = harder",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 60,
+        "perSide": true
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "door curl",
+        "curl",
+        "biceps"
+      ],
+      "alternatives": [
+        "band-curl",
+        "dumbbell-curl",
+        "chin-up",
+        "doorway-row"
+      ]
+    },
+    {
+      "id": "bodyweight-triceps-extension",
+      "name": "Bodyweight triceps extension",
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [
+        "abs"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Hands on a counter or bench edge.",
+        "Walk feet back, body straight.",
+        "Bend elbows, forehead to your hands.",
+        "Straighten arms to push back."
+      ],
+      "cues": [
+        "Elbows point forward",
+        "Body stays straight"
+      ],
+      "mistakes": [
+        "Elbows flaring out",
+        "Hips sagging"
+      ],
+      "easier": null,
+      "harder": "close-grip-push-up",
+      "increment": 0,
+      "start": "Bodyweight; lower surface = harder",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          8,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 2,
+      "aliases": [
+        "bodyweight skull crusher",
+        "triceps"
+      ],
+      "alternatives": [
+        "cable-triceps-pushdown",
+        "band-triceps-pushdown",
+        "close-grip-push-up"
+      ]
+    },
+    {
+      "id": "close-grip-push-up",
+      "name": "Close-grip push-up",
+      "primary": [
+        "triceps",
+        "chest"
+      ],
+      "secondary": [
+        "front-delts",
+        "abs"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Hands under shoulders, close together.",
+        "Legs back, body straight.",
+        "Lower, elbows brushing your ribs.",
+        "Push back up."
+      ],
+      "cues": [
+        "Elbows back, not out",
+        "Squeeze glutes"
+      ],
+      "mistakes": [
+        "Elbows flaring",
+        "Hips sagging"
+      ],
+      "easier": "bodyweight-triceps-extension",
+      "harder": null,
+      "increment": 0,
+      "start": "Bodyweight; hands on a bench = easier",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          6,
+          12
+        ],
+        "restSeconds": 90
+      },
+      "kind": "compound",
+      "level": 2,
+      "aliases": [
+        "diamond push-up",
+        "triceps push-up",
+        "pushup"
+      ],
+      "alternatives": [
+        "cable-triceps-pushdown",
+        "overhead-dumbbell-triceps-extension",
+        "bodyweight-triceps-extension"
+      ]
+    },
+    {
+      "id": "band-triceps-pushdown",
+      "name": "Band triceps pushdown",
+      "primary": [
+        "triceps"
+      ],
+      "secondary": [],
+      "equipment": "other",
+      "needs": [
+        "bands"
+      ],
+      "steps": [
+        "Anchor the band high on a door.",
+        "Elbows pinned at your sides.",
+        "Push hands down until arms are straight.",
+        "Return slowly."
+      ],
+      "cues": [
+        "Elbows don't move",
+        "Squeeze at the bottom"
+      ],
+      "mistakes": [
+        "Elbows drifting forward",
+        "Leaning over the band"
+      ],
+      "easier": null,
+      "harder": "cable-triceps-pushdown",
+      "increment": 0,
+      "start": "Light band",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          12,
+          20
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "pushdown",
+        "triceps"
+      ],
+      "alternatives": [
+        "cable-triceps-pushdown",
+        "bodyweight-triceps-extension",
+        "close-grip-push-up"
+      ]
+    },
+    {
+      "id": "side-plank",
+      "name": "Side plank",
+      "primary": [
+        "obliques"
+      ],
+      "secondary": [
+        "abs",
+        "glutes"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Lie on your side, elbow under shoulder.",
+        "Stack feet, or bend knees to start.",
+        "Lift hips into a straight line.",
+        "Hold, then switch sides."
+      ],
+      "cues": [
+        "Hips high",
+        "Keep breathing"
+      ],
+      "mistakes": [
+        "Hips sagging",
+        "Rolling forward"
+      ],
+      "easier": null,
+      "harder": "pallof-press",
+      "increment": 0,
+      "start": "Bodyweight; knees down = easier",
+      "defaults": {
+        "sets": 3,
+        "type": "time",
+        "reps": [
+          15,
+          30
+        ],
+        "restSeconds": 45,
+        "perSide": true
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "obliques",
+        "core"
+      ],
+      "alternatives": [
+        "pallof-press",
+        "plank"
+      ]
+    },
+    {
+      "id": "pallof-press",
+      "name": "Pallof press",
+      "primary": [
+        "obliques",
+        "abs"
+      ],
+      "secondary": [],
+      "equipment": "cable",
+      "needs": [
+        [
+          "cable-station",
+          "bands"
+        ]
+      ],
+      "steps": [
+        "Handle or band at chest height, stand side-on.",
+        "Hands at chest, step out until tight.",
+        "Press out, hold 1 second, don't turn.",
+        "Bring hands back to chest."
+      ],
+      "cues": [
+        "Don't let it turn you",
+        "Ribs down"
+      ],
+      "mistakes": [
+        "Standing too close",
+        "Twisting with the pull"
+      ],
+      "easier": "side-plank",
+      "harder": null,
+      "increment": 5,
+      "start": "Lightest weight or band",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          12
+        ],
+        "restSeconds": 60,
+        "perSide": true
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "anti-rotation press",
+        "core"
+      ],
+      "alternatives": [
+        "side-plank",
+        "dead-bug"
+      ]
+    },
+    {
+      "id": "reverse-crunch",
+      "name": "Reverse crunch",
+      "primary": [
+        "abs"
+      ],
+      "secondary": [
+        "obliques"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Lie on your back, knees bent up.",
+        "Hands flat by your hips.",
+        "Curl hips off the floor toward chest.",
+        "Lower slowly."
+      ],
+      "cues": [
+        "Curl, don't swing",
+        "Slow down"
+      ],
+      "mistakes": [
+        "Swinging your legs",
+        "Straining your neck"
+      ],
+      "easier": "dead-bug",
+      "harder": "hanging-knee-raise",
+      "increment": 0,
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          10,
+          15
+        ],
+        "restSeconds": 60
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "abs",
+        "crunch"
+      ],
+      "alternatives": [
+        "hanging-knee-raise",
+        "dead-bug",
+        "plank"
+      ]
+    },
+    {
+      "id": "bird-dog",
+      "name": "Bird dog",
+      "primary": [
+        "lower-back",
+        "abs"
+      ],
+      "secondary": [
+        "glutes",
+        "obliques"
+      ],
+      "equipment": "bodyweight",
+      "needs": [],
+      "steps": [
+        "Hands and knees, back flat.",
+        "Reach one arm and opposite leg out.",
+        "Hold 2 seconds, hips level.",
+        "Return and switch sides."
+      ],
+      "cues": [
+        "Don't tip your hips",
+        "Long, not high"
+      ],
+      "mistakes": [
+        "Arching your back",
+        "Rushing"
+      ],
+      "easier": null,
+      "harder": "superman",
+      "increment": 0,
+      "start": "Bodyweight",
+      "defaults": {
+        "sets": 3,
+        "type": "reps",
+        "reps": [
+          6,
+          10
+        ],
+        "restSeconds": 45,
+        "perSide": true
+      },
+      "kind": "isolation",
+      "level": 1,
+      "aliases": [
+        "core",
+        "lower back"
+      ],
+      "alternatives": [
+        "dead-bug",
+        "back-extension",
+        "superman"
+      ]
     }
   ],
+  "equipmentItems": [
+    {
+      "id": "dumbbells",
+      "name": "Dumbbells",
+      "group": "free-weights",
+      "icon": "dumbbell"
+    },
+    {
+      "id": "kettlebells",
+      "name": "Kettlebells",
+      "group": "free-weights",
+      "icon": "kettlebell"
+    },
+    {
+      "id": "barbell",
+      "name": "Barbell and plates",
+      "group": "free-weights",
+      "icon": "barbell"
+    },
+    {
+      "id": "squat-rack",
+      "name": "Squat rack or power rack",
+      "group": "racks-benches",
+      "hint": "With safety pins or arms.",
+      "icon": "barbell"
+    },
+    {
+      "id": "bench",
+      "name": "Flat bench",
+      "group": "racks-benches",
+      "icon": "bench"
+    },
+    {
+      "id": "adjustable-bench",
+      "name": "Adjustable bench",
+      "group": "racks-benches",
+      "hint": "Tilts up for incline work.",
+      "implies": [
+        "bench"
+      ],
+      "icon": "bench"
+    },
+    {
+      "id": "pull-up-bar",
+      "name": "Pull-up bar",
+      "group": "racks-benches",
+      "icon": "bodyweight"
+    },
+    {
+      "id": "back-extension",
+      "name": "Back extension bench",
+      "group": "racks-benches",
+      "hint": "The 45 degree hip pad.",
+      "icon": "bench"
+    },
+    {
+      "id": "cable-station",
+      "name": "Cable station",
+      "group": "cables",
+      "hint": "Pulley that slides up and down.",
+      "icon": "cable"
+    },
+    {
+      "id": "lat-pulldown",
+      "name": "Lat pulldown",
+      "group": "cables",
+      "icon": "cable"
+    },
+    {
+      "id": "seated-row",
+      "name": "Seated cable row",
+      "group": "cables",
+      "icon": "cable"
+    },
+    {
+      "id": "leg-press",
+      "name": "Leg press",
+      "group": "machines",
+      "icon": "machine"
+    },
+    {
+      "id": "leg-curl",
+      "name": "Leg curl machine",
+      "group": "machines",
+      "hint": "Lying or seated.",
+      "icon": "machine"
+    },
+    {
+      "id": "leg-extension",
+      "name": "Leg extension machine",
+      "group": "machines",
+      "icon": "machine"
+    },
+    {
+      "id": "chest-press",
+      "name": "Chest press machine",
+      "group": "machines",
+      "icon": "machine"
+    },
+    {
+      "id": "shoulder-press",
+      "name": "Shoulder press machine",
+      "group": "machines",
+      "icon": "machine"
+    },
+    {
+      "id": "assisted-pull-up",
+      "name": "Assisted pull-up machine",
+      "group": "machines",
+      "icon": "machine"
+    },
+    {
+      "id": "hip-machine",
+      "name": "Hip adductor / abductor machine",
+      "group": "machines",
+      "hint": "Inner and outer thigh.",
+      "icon": "machine"
+    },
+    {
+      "id": "bands",
+      "name": "Resistance bands",
+      "group": "small-kit",
+      "hint": "Loop or tube bands with a door anchor.",
+      "icon": "other"
+    }
+  ],
+  "muscleGroups": [
+    {
+      "id": "legs",
+      "name": "Legs",
+      "muscles": [
+        "quads",
+        "adductors",
+        "calves"
+      ],
+      "recoveryHours": 72,
+      "weeklySets": 12
+    },
+    {
+      "id": "back",
+      "name": "Back",
+      "muscles": [
+        "lats",
+        "upper-back",
+        "traps",
+        "lower-back"
+      ],
+      "recoveryHours": 48,
+      "weeklySets": 12
+    },
+    {
+      "id": "chest",
+      "name": "Chest",
+      "muscles": [
+        "chest"
+      ],
+      "recoveryHours": 48,
+      "weeklySets": 10
+    },
+    {
+      "id": "hips",
+      "name": "Glutes & hamstrings",
+      "muscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "recoveryHours": 72,
+      "weeklySets": 10
+    },
+    {
+      "id": "shoulders",
+      "name": "Shoulders",
+      "muscles": [
+        "front-delts",
+        "side-delts",
+        "rear-delts"
+      ],
+      "recoveryHours": 48,
+      "weeklySets": 8
+    },
+    {
+      "id": "arms",
+      "name": "Arms",
+      "muscles": [
+        "biceps",
+        "triceps",
+        "forearms"
+      ],
+      "recoveryHours": 48,
+      "weeklySets": 8
+    },
+    {
+      "id": "core",
+      "name": "Core",
+      "muscles": [
+        "abs",
+        "obliques"
+      ],
+      "recoveryHours": 24,
+      "weeklySets": 6
+    }
+  ],
+  "freestyle": {
+    "exercisesPerGroup": [
+      2,
+      4
+    ],
+    "warmup": [
+      {
+        "text": "Easy cardio: brisk walk, bike or marching on the spot.",
+        "seconds": 300
+      },
+      {
+        "text": "Arm circles, leg swings, 10 bodyweight squats.",
+        "seconds": 120
+      },
+      {
+        "text": "Ramp-up: one light set of your first exercise, 8 easy reps.",
+        "seconds": 120
+      }
+    ],
+    "cooldown": [
+      {
+        "text": "Easy walk.",
+        "seconds": 120
+      },
+      {
+        "text": "Gentle stretches for the muscles you trained. No bouncing.",
+        "seconds": 180
+      }
+    ],
+    "notes": [
+      "Stop each set with 1 to 3 reps left.",
+      "Sore or tired everywhere? Walk, stretch, come back tomorrow."
+    ]
+  },
   "progression": {
     "rule": "Double progression. Keep the weight until every set hits the top of the rep range with good form. Then add the exercise's increment (lb) and build back up from the bottom of the range.",
     "deload": "Miss the bottom of the range two sessions in a row: drop that weight 10% (round to the nearest 5 lb) and build back up. Beaten up all week: do one week with half the sets, lighter.",
@@ -1814,6 +5581,14 @@
     {
       "title": "Consistency wins",
       "text": "Three average sessions a week for 12 weeks beat a few heroic ones."
+    },
+    {
+      "title": "No cardio machine?",
+      "text": "Warm up with 5 minutes of brisk walking, marching on the spot or easy jumping jacks."
+    },
+    {
+      "title": "Training away from the gym",
+      "text": "Fewer tools is fine. Same effort rule: stop 1–3 reps short. Bodyweight too easy? Use the harder swap or slow each rep down."
     }
   ]
 }

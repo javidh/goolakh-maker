@@ -4,12 +4,12 @@
 import { APP_VERSION, PLAN_URL } from "../config.js";
 import { loadPlan, workoutById, exerciseById } from "./plan.js";
 import { loadClips, clipFor, NO_CLIPS } from "./clips.js";
-import { openBackend, loadState, saveState, activeSession, withSettings, requestPersist } from "./store.js";
+import { openBackend, loadState, saveState, activeSession, withSettings, requestPersist, currentPlace } from "./store.js";
 import { h, clear } from "./ui/dom.js";
 import { icon } from "./ui/icons.js";
 import { topbar, tabbar, resumeBar, feedbackButton, dialog, toast, closeAllLayers, afterPops, hasLayer, setBodyMapSource } from "./ui/components.js";
 import { keepAwake, isStandalone } from "./ui/device.js";
-import { fmtClock } from "./format.js";
+import { fmtClock, liveClock } from "./format.js";
 import { plannedSets } from "./log.js";
 import "./feedback.js";
 
@@ -21,6 +21,8 @@ import * as history from "./screens/history.js";
 import * as progress from "./screens/progress.js";
 import * as planScreen from "./screens/plan.js";
 import * as settings from "./screens/settings.js";
+import * as places from "./screens/places.js";
+import * as free from "./screens/free.js";
 
 const root = document.getElementById("app");
 const app = { plan: null, planError: null, clips: NO_CLIPS, state: null, backend: null, ui: {}, saveFailedShown: false, updateReady: false, queued: 0 };
@@ -30,12 +32,13 @@ let ticker = null;
 
 // ---------- routing ----------
 function parse(hash) {
-  const parts = (hash || "").replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
-  return { name: parts[0] || "today", params: parts.slice(1) };
+  const [path, qs = ""] = (hash || "").replace(/^#\/?/, "").split("?");
+  const parts = path.split("/").filter(Boolean).map(decodeURIComponent);
+  return { name: parts[0] || "today", params: parts.slice(1), query: Object.fromEntries(new URLSearchParams(qs)) };
 }
 const ROUTES = {
   welcome: () => welcome, today: () => today, settings: () => settings, workout: () => workout, done: () => done,
-  history: () => history, progress: () => progress, plan: () => planScreen,
+  history: () => history, progress: () => progress, plan: () => planScreen, places: () => places, free: () => free,
 };
 
 export async function go(hash, { replace = false } = {}) {
@@ -80,7 +83,9 @@ function contextFor(route) {
       await commit((s) => withSettings(s, { persist: r }));
       return r;
     },
-    workoutName: (id) => { const w = app.plan && workoutById(app.plan, id); return w ? w.name : `Workout ${id}`; },
+    workoutName: (id) => { if (id === null || id === undefined) return "Free style"; const w = app.plan && workoutById(app.plan, id); return w ? w.name : `Workout ${id}`; },
+    sessionName: (s) => (s.kind === "free" ? "Free style" : ctx.workoutName(s.workoutId)),
+    get place() { return currentPlace(app.state); },
     clipFor: (id) => clipFor(app.clips, id),
     exerciseName: (id) => { const e = app.plan && exerciseById(app.plan, id); return e ? e.name : id; },
     topbar: (opts) => topbar({ feedback: ctx.feedbackBtn(), ...opts }),
@@ -100,16 +105,20 @@ function feedbackState() {
   if (s && r.name === "workout") {
     const step = s.live.step;
     st.workoutId = s.workoutId;
+    st.kind = s.kind || "plan"; // session kind (ui/feedback.md attached state)
+    st.place = s.placeName || null;
     st.step = step;
     st.restRunning = !!(s.live.restEndsAt && s.live.restEndsAt > Date.now());
-    about = app.plan ? workoutById(app.plan, s.workoutId).name : s.workoutId;
-    if (typeof step === "number") {
+    const w = app.plan && s.workoutId ? workoutById(app.plan, s.workoutId) : null;
+    about = s.kind === "free" ? "Free style" : w ? w.name : s.workoutId;
+    if (typeof step === "number" && s.entries[step]) {
       const e = s.entries[step];
       st.exerciseId = e.exerciseId;
       st.setIndex = e.sets.length;
       about += ` · ${exerciseById(app.plan, e.exerciseId).name} · set ${e.sets.length + 1} of ${plannedSets(app.plan, s, step)}`;
-    } else about += ` · ${step === "warmup" ? "warm-up" : "cool-down"}`;
+    } else about += ` · ${step === "warmup" ? "warm-up" : step === "choose" ? "choosing next move" : "cool-down"}`;
   } else if (r.params.length) about += ` · ${r.params.join(" · ")}`;
+  st.session = s ? (s.kind || "plan") : null; // session kind, on every route (ui/feedback.md attached state)
   return { state: st, about: about.charAt(0).toUpperCase() + about.slice(1) };
 }
 function openFeedback() { window.gmFeedback.open(feedbackState()); }
@@ -150,7 +159,7 @@ function render() {
     }));
     bottom += 56;
     if (active && route.name !== "today") {
-      root.append(resumeBar(`${ctx.workoutName(active.workoutId)} in progress`, resumeClock(active), () => go("#/workout")));
+      root.append(resumeBar(ctx.sessionName(active), resumeClock(active), () => go("#/workout")));
       bottom += 56 + 8;
     }
   }
@@ -164,18 +173,14 @@ function render() {
   startTicker(view);
 }
 
-function resumeClock(s) {
-  const now = Date.now();
-  if (s.live && s.live.restEndsAt && s.live.restEndsAt > now) return `Rest ${fmtClock((s.live.restEndsAt - now) / 1000)}`;
-  return fmtClock((now - Date.parse(s.startedAt)) / 1000);
-}
+const resumeClock = (s) => liveClock(s);
 
 function startTicker(view) {
   clearInterval(ticker);
   ticker = setInterval(() => {
     const s = app.state && activeSession(app.state);
     const rc = root.querySelector("[data-resume-clock]");
-    if (rc && s) rc.textContent = resumeClock(s);
+    if (rc && s) { rc.textContent = resumeClock(s); rc.closest("button").setAttribute("aria-label", `${contextFor(parse(location.hash)).sessionName(s)} in progress, ${rc.textContent}. Open`); }
     if (view.tick) view.tick(Date.now());
   }, 250);
 }

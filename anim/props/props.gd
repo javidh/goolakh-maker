@@ -214,7 +214,7 @@ static func flat_bench(x0: float, x1: float, top_y := 0.43) -> Node3D:
 ## Exercise mat on the floor (thin, the body lies on y = thickness).
 static func mat(x0: float, x1: float, width := 0.65, thick := 0.012) -> Node3D:
 	var n := Node3D.new()
-	box(n, Vector3(x1 - x0, thick, width), Vector3((x0 + x1) * 0.5, thick * 0.5, 0), Look.mat(Look.PAD, 0.95))
+	box(n, Vector3(x1 - x0, thick, width), Vector3((x0 + x1) * 0.5, thick * 0.5, 0), Look.mat(Look.MAT, 0.95))
 	return n
 
 

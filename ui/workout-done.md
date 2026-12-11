@@ -25,6 +25,7 @@ Shown right after Finish. It is not linked from History (the session detail show
 └─────────────────────────────┘
 ```
 
+- Free style (D-010, D-013): headline "Free style done"; ring = sets logged / planned sets of the moves kept (defaults + "One more set"; free-style.md §Finish).
 - Headline copy rotates (pick by session count mod 4): "That's how goolakhs are made.", "Another brick in the wall.", "Strong work. Eat, sleep, repeat.", "Goolakh +1." With ≥ 1 PR the line is always "New PR. Goolakh behaviour."
 - Volume tile with 0 volume (only bodyweight/time) shows `eq-bodyweight` + exercise count instead. ~~Footnote "Volume counts weighted sets only."~~ removed (D-008); the tile's aria-label says it.
 - ~~"NEW PRs" section with sentences ("heaviest", "most reps at 40 kg")~~: PRs are the `--pr` bars and trophy chips; the PR type is in the row's aria-label.

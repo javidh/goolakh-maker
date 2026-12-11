@@ -8,11 +8,13 @@ The in-progress session is saved after **every** change (set logged, edited, ski
 
 `Warm-up → Exercise 1 … Exercise N → Cooldown → Finish` (→ Done summary). The step strip shows where you are.
 
+Exercises are the workout **resolved for the current place** (places.md, D-010). Free-style sessions (D-013) have no warm-up/cool-down; they alternate a Choose step and one exercise step per move, and end only by "Finish session": [free-style.md](free-style.md).
+
 ## Frame
 
 ```
 ┌─────────────────────────────┐ safe-area top
-│ [‹]  Workout B  12:34 [fb][⋯]│ top bar: ‹ = leave (to Today); title = workout name + elapsed (--text-2, tabular)
+│ [‹] (● Workout B 12:34)[fb][⋯]│ top bar: ‹ = leave (to Today); title = session chip (components.md, D-013); 2px --accent bottom edge
 │ ○ ● ● ◉ ○ ○ ○               │ step strip, 44 high
 ├─────────────────────────────┤
 │                             │
@@ -24,8 +26,8 @@ The in-progress session is saved after **every** change (set logged, edited, ski
 ```
 
 - **Step strip**: one dot per step (warm-up, each exercise, cooldown), 10 diameter, 12 apart, left-aligned under the bar, inside a 44-high tappable strip. Dot states: done `--success`, skipped `--text-3` hollow, current `--accent` 14 diameter, todo `--surface-3`. Tapping the strip opens the **Exercise list sheet**.
-- **Top bar ⋯** → Workout action sheet: "Finish workout" (`check`), "Workout note" (`note`), "Exercise list" (`plan`), "Discard workout" (`trash`, danger).
-- **‹ (leave)** → `#/today`, workout stays in progress (resume bar elsewhere, Resume button on Today). No dialog.
+- **Top bar ⋯** → Workout action sheet: "Finish workout" (`check`), "Workout note" (`note`), "Exercise list" (`plan`), "Place: Home" (`place`, → place sheet; mid-workout rule in places.md), "Discard workout" (`trash`, danger).
+- **‹ (leave)** → `#/today`, workout stays in progress (Today live card + "Back to workout B", resume bar elsewhere; README "Modes"). No dialog.
 - Scroll content bottom padding = dock height + 16, so the last content line is always visible above the dock.
 - Screen awake: request a Wake Lock on entering workout mode when the setting is on (default on); re-request on `visibilitychange`; release on leaving workout mode.
 
@@ -71,13 +73,18 @@ Content:
 
 - No caption "EXERCISE 2 OF 4" (the step strip shows it) and no sentences: the reason text from logic-for-ui.md becomes the delta chip + last-time rep bars, and is kept only as the target card's `aria-label`.
 - Header slot rules: clip → thumbnail (tap = How-to sheet). No clip → no thumbnail; the body map moves to the left edge and the name column widens by 80. The body map is always shown (muscles come from the plan, not the clip) and is also a tap target for the How-to sheet (44 min, it is 69×72).
-- `⋯` opens the **Exercise action sheet**: "How to do it" (`info`), "Swap for easier: <name>" (`arrow-down`), "Swap for harder: <name>" (`arrow-up`), "Skip this exercise" (`skip`), "Add a set" (`plus`), "Remove last set" (`minus`, only if ≥ 1 logged), "Exercise note" (`note`). Swap rows only appear when the plan gives `easier`/`harder` (non-null).
+- `⋯` opens the **Exercise action sheet**: "How to do it" (`info`), "Swap for easier: <name>" (`arrow-down`), "Swap for harder: <name>" (`arrow-up`), "Pick another for <planned name>" (`swap`, plan sessions; opens the exercise picker, places.md §Override), "Skip this exercise" (`skip`), "Add a set" (`plus`), "Remove last set" (`minus`, only if ≥ 1 logged), "Exercise note" (`note`). Swap rows only appear when the plan gives `easier`/`harder` (non-null) **and that exercise fits the current place** (D-010); the How-to sheet footer follows the same rule.
 - The current set row is auto-scrolled into view (`block: nearest`) after each log and on entering the step; header visuals never change this (rect rules in [exercise-clip.md](exercise-clip.md)). At 375×667 the content area is ≈ 299: header 72 + 12 + target 72 + 12 leaves 131 for set rows, so the "now" row (52) is visible without scrolling for set 1–2 and by auto-scroll after.
+- Place swap or override (D-010): the meta row's first pair is a `swap` icon 20 `--accent` (no extra height; aria "Instead of Bench press: no barbell at Home"). A pick that doesn't fit the place adds a `--warn` `alert` 20 pair (aria "Not at Home").
 - First time (no history): target card shows a `1st` chip and the plan's `start` text (`--fs-body`, coach content) instead of number + chip + bars.
 - Time type: meta "2 × 20–40 s"; target card big number is the seconds target ("40 s"), bars are seconds; set rows "(1)  35 s".
 - Bodyweight: target big number is the reps goal ("10 reps"), no weight; rows show weight only if added ("BW + 5 lb").
 - Dumbbell: dock weight label "lb each" (kg mode "kg each"); volume uses the number as logged.
 - ~~Text header with caption, How-to pill, suggestion sentence and "Last time" sentence~~: replaced by D-008 (user: too much text).
+
+### 2a. No-fit step (D-010)
+
+A planned exercise with no fitting alternative at this place (rare: the coach ends alternatives with a bodyweight option). Content: the normal header for the **planned** exercise with name `--text-3`, then a `--warn-soft` r-md band 56: `alert` 20 + the missing equipment as eq icons 24 `--warn` (aria "Needs barbell and bench, not at Home"). No target card, no set rows. Dock: Primary 64 "Pick another" (→ picker "Pick for <name>", single) and above it Ghost 44 "Skip" (same as Skip exercise). Height 12+44+8+64+12 = 140 + safe area. Step dot is todo until resolved.
 
 ### Dock: logging state
 
@@ -149,12 +156,12 @@ From the sheet footer or ⋯ menu. Dialog-free, one confirm sheet:
 ```
  Swap Goblet squat for Leg press?            --fs-title
  Just for today, logged sets stay as they are.   --text-2
- [ ] Use Leg press every time from now       toggle row
+ [ ] Use Leg press every time at Home        toggle row (per place, D-010)
  [ Swap ]                                    Primary
  [ Cancel ]                                  Ghost
 ```
 - Swap replaces the exercise from the **current** set on; already logged sets stay under the old exercise (the session keeps both in History). Suggested weight recomputes for the new exercise. Swapping again from the new card offers its own easier/harder.
-- "Use every time" stores a swap preference (plannedId → chosenId), shown in Plan under the planned exercise as "You use: Leg press" with a Ghost "Undo swap". No Settings entry.
+- ~~"Use every time" stores a swap preference (plannedId → chosenId), shown in Plan as "You use: Leg press" + "Undo swap".~~ Superseded by D-010: it stores the **current place's** override (plannedId → chosenId), shown in Plan as "your pick" with Ghost "Back to auto" (places.md). No Settings entry.
 - Toast: "Swapped to Leg press".
 
 ## 5. Skip exercise
@@ -168,7 +175,7 @@ From ⋯. No dialog if 0 sets logged: marks skipped, advances, toast "Skipped Pl
 
 ## 7. Exercise list sheet
 
-From the step strip or ⋯. Rows (56): status icon (tick / skip / current dot / empty), name, "2 of 3 sets". Tapping a row jumps there (any order allowed; the strip reflects it). No reordering in v1.
+From the step strip or ⋯. Rows (56): status icon (tick / skip / current dot / empty), name, then line 2: "2 of 3 sets" for current/partial rows, the set summary (components.md, D-014) for done rows, in plan workouts and free style alike. Plan workouts get **no** done list on screen (D-014: fixed order already shown by the strip and "coming up" tiles; the exercise step needs its ≥ 300 content). Free style: rows of moves done, last row "[plus] Next move" (→ Choose step); ~~first row "Add exercise" (multi picker)~~ (D-013). Tapping a row jumps there (any order allowed; the strip reflects it). No reordering in v1.
 
 ## 8. Cooldown step
 

@@ -79,25 +79,34 @@ test("suggestion after a perfect session: target number, +5 lb delta chip, last-
   await expect(dock(page).getByTestId("reps-value")).toHaveText(/12/);
 });
 
-test("leave keeps the workout: resume bar on other tabs, Resume on Today; discard deletes it", async ({ page }) => {
+test("modes (D-013): leave keeps the workout: Today live card + Back to, resume bar elsewhere, session chip; discard deletes it", async ({ page }) => {
   await seed(page);
   await page.getByRole("button", { name: "Start Workout A" }).click();
   await dock(page).getByRole("button", { name: "Skip warm-up" }).click();
   await dock(page).getByRole("button", { name: "Log set 1 of 3" }).click();
   await page.getByRole("button", { name: "Leave workout" }).click();
   await expect(page).toHaveURL(/#\/today$/);
-  await expect(page.getByRole("button", { name: "Resume Workout A" })).toBeVisible();
-  await expect(page.getByRole("img", { name: "1 of 5 sets" })).toBeVisible();
+  const live = page.getByTestId("live-card");
+  await expect(live).toContainText("IN PROGRESS");
+  await expect(live).toContainText("Workout A");
+  await expect(live.getByRole("img", { name: "1 of 5 sets" })).toBeVisible();
+  await expect(live).toContainText("set 2 of 3");
+  await expect(page.getByRole("button", { name: "Back to Workout A" })).toBeVisible();
+  await expect(page.getByTestId("next-up")).toHaveCount(0); // idle-only things are hidden while live
+  await expect(page.getByRole("button", { name: /^Start free style/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /in progress, .*Open$/ })).toHaveCount(0); // no resume bar on Today
   await page.getByRole("link", { name: "History" }).click();
-  await expect(page.getByRole("button", { name: /Workout A in progress/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Workout A in progress, .*Open$/ })).toBeVisible();
   await page.getByRole("button", { name: /Workout A in progress/ }).click();
   await expect(page).toHaveURL(/#\/workout$/);
+  await expect(page.getByRole("img", { name: /^Workout A in progress, \d+:\d\d$/ })).toBeVisible(); // session chip
   await page.getByRole("button", { name: "Workout menu" }).click();
   await page.getByRole("button", { name: "Discard workout" }).click();
   await expect(page.getByText("The 1 set you logged will be deleted.")).toBeVisible();
   await page.getByRole("button", { name: "Discard", exact: true }).click();
   await expect(page).toHaveURL(/#\/today$/);
   await expect(page.getByRole("button", { name: "Start Workout A" })).toBeVisible();
+  await expect(page.getByTestId("live-card")).toHaveCount(0);
 });
 
 test("skip with undo, edit a logged set", async ({ page }) => {

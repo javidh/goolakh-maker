@@ -22,6 +22,9 @@ const hasSets = (s) => s.entries.some((e) => e.sets.length > 0);
 export const completed = (sessions) =>
   (sessions || []).filter((s) => s.endedAt && hasSets(s)).sort((a, b) => a.startedAt.localeCompare(b.startedAt));
 
+/** Completed plan sessions: the only ones that count toward week, phase and rotation (D-010: free style doesn't). */
+export const completedPlan = (sessions) => completed(sessions).filter((s) => s.kind !== "free");
+
 export function phaseFor(plan, week) {
   return plan.phases.find((p) => week >= p.fromWeek && week <= p.toWeek) || plan.phases[plan.phases.length - 1];
 }
@@ -32,10 +35,10 @@ export function rotationFor(plan, week) {
   return ph && Array.isArray(ph.rotation) && ph.rotation.length ? ph.rotation : plan.program.rotation;
 }
 
-/** { completed, week, phase, progress (0..1), finished } from the number of completed sessions. */
+/** { completed, week, phase, progress (0..1), finished } from the number of completed plan sessions. */
 export function position(plan, sessions) {
   const { daysPerWeek, weeks } = plan.program;
-  const n = completed(sessions).length;
+  const n = completedPlan(sessions).length;
   const week = Math.min(Math.floor(n / daysPerWeek) + 1, weeks);
   const total = weeks * daysPerWeek;
   return { completed: n, week, phase: phaseFor(plan, week), progress: Math.min(n / total, 1), finished: n >= total };

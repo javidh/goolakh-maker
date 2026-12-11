@@ -1,15 +1,18 @@
 // Workout in progress (ui/workout.md). One tap per set: the dock's steppers come prefilled.
 import { h, clear } from "../ui/dom.js";
 import { icon, eqIcon } from "../ui/icons.js";
-import { sheet, actionSheet, dialog, toast, stepper, numericSheet, noteSheet, toggleRow, clipThumb, bodyMap, metaRow, ring, repBarsEl, deltaChip, exTile } from "../ui/components.js";
+import { afterPops, sheet, actionSheet, dialog, toast, stepper, numericSheet, noteSheet, toggleRow, clipThumb, bodyMap, metaRow, ring, repBarsEl, deltaChip, exTile, sessionChip } from "../ui/components.js";
 import { unlockAudio, beep, vibrate } from "../ui/device.js";
-import { activeSession, putSession, deleteSession, withSettings } from "../store.js";
+import { activeSession, putSession, deleteSession, currentPlace, setOverride } from "../store.js";
+import { available, fits, missing } from "../places.js";
+import { placeSheet, itemIcon, missingWords } from "./places.js";
+import { pickSheet, chooseContent } from "./free.js";
 import * as L from "../log.js";
 import { suggest, prefill, lastPerformances } from "../progression.js";
 import { setIsPR, repBars, ringValue } from "../stats.js";
 import { exerciseMuscles, workoutMuscles } from "../muscles.js";
 import { exerciseById, workoutById } from "../plan.js";
-import { fmtWeight, fmtRange, fmtSetsReps, fmtClock, fmtNum, toDisplay, fromDisplay, unitLabel, weightStep, roundTyped, fmtDay } from "../format.js";
+import { fmtWeight, fmtRange, fmtSetsReps, fmtClock, fmtNum, toDisplay, fromDisplay, unitLabel, weightStep, roundTyped, fmtDay, setSummary } from "../format.js";
 import { howToSheet } from "./plan.js";
 
 const GO_MS = 1500;
@@ -18,26 +21,39 @@ export function render(ctx) {
   const s = activeSession(ctx.state);
   if (!s) return { redirect: "#/today" };
   const plan = ctx.plan;
-  const w = workoutById(plan, s.workoutId);
+  const free = s.kind === "free";
+  const w = free ? { name: "Free style", warmup: [], cooldown: [] } : workoutById(plan, s.workoutId);
   const step = s.live.step;
   const ui = ctx.ui;
   const save = (next) => ctx.commit((st) => putSession(st, next));
 
-  const clock = h("span.clock.num", fmtClock((Date.now() - Date.parse(s.startedAt)) / 1000));
+  // top bar: the session chip is the title (D-013, ui/README.md "Modes") + a 2px --accent bottom edge
+  const elapsed = (t) => fmtClock((t - Date.parse(s.startedAt)) / 1000);
+  const chip = sessionChip(ctx.sessionName(s), elapsed(Date.now()));
+  const leave = () => {
+    // an accidental Free style tap (no move chosen, nothing logged) leaves no trace (free-style.md)
+    if (L.isEmptyFree(activeSession(ctx.state))) ctx.commit((st) => deleteSession(st, s.id));
+    ctx.go("#/today");
+  };
   const bar = ctx.topbar({
-    left: { icon: "back", label: "Leave workout", onclick: () => ctx.go("#/today") },
-    title: h("span.wtitle", w.name, clock),
+    left: { icon: "back", label: "Leave workout", onclick: leave },
+    title: chip.el,
     right: [h("button.ib", { "aria-label": "Workout menu", onclick: () => workoutMenu(ctx, s) }, icon("more"))],
   });
+  bar.classList.add("live");
 
   const strip = h("button.strip.fixed-col", { "aria-label": "Exercise list", onclick: () => exerciseList(ctx, s) },
-    h("i." + (s.live.warmup.some(Boolean) ? "done" : typeof step === "number" || step === "cooldown" ? "skipped" : "todo") + (step === "warmup" ? ".cur" : "")),
+    free ? null : h("i." + (s.live.warmup.some(Boolean) ? "done" : typeof step === "number" || step === "cooldown" ? "skipped" : "todo") + (step === "warmup" ? ".cur" : "")),
     s.entries.map((e, i) => h("i" + (i === step ? ".cur" : e.status === "done" ? ".done" : e.status === "skipped" ? ".skipped" : ""))),
-    h("i" + (step === "cooldown" ? ".cur" : s.live.cooldown.some(Boolean) ? ".done" : "")));
+    free ? h("i.nextmove" + (step === "choose" ? ".cur" : "")) : h("i" + (step === "cooldown" ? ".cur" : s.live.cooldown.some(Boolean) ? ".done" : "")));
 
   let content, dock, tick;
-  if (step === "warmup" || step === "cooldown") {
+  if (free && (step === "choose" || step === "cooldown" || step === "warmup" || !s.entries[step])) {
+    ({ content, dock, tick } = chooseStep(ctx, s, save));
+  } else if (step === "warmup" || step === "cooldown") {
     ({ content, dock } = checklistStep(ctx, s, w, step, save));
+  } else if (s.entries[step].how === "nofit" && !s.entries[step].sets.length) {
+    ({ content, dock } = noFitStep(ctx, s, step, save));
   } else {
     ({ content, dock, tick } = exerciseStep(ctx, s, w, step, save));
   }
@@ -58,7 +74,7 @@ export function render(ctx) {
       }
     },
     tick(now) {
-      clock.textContent = fmtClock((now - Date.parse(s.startedAt)) / 1000);
+      chip.set(elapsed(now));
       if (tick) tick(now);
     },
   };
@@ -113,14 +129,76 @@ export function setText(set, units) {
 }
 
 /** Meta pairs for a slot: equipment, sets x range, rest (ui/components.md "Meta row"). */
-export function slotMeta(ex, slot, planned = slot.sets) {
+export function slotMeta(ex, slot, planned = slot.sets, lead = []) {
   const unit = slot.type === "time" ? "seconds" : "reps";
   return metaRow([
+    ...lead,
     { node: eqIcon(ex.equipment) },
     { icon: "sets", text: fmtSetsReps({ ...slot, sets: planned }), label: `${planned} sets of ${slot.reps[0]} to ${slot.reps[1]} ${unit}${slot.perSide ? " per side" : ""}` },
     { icon: "clock", text: fmtClock(slot.restSeconds), label: `rest ${restWords(slot.restSeconds)}` },
   ]);
 }
+/** Meta pairs for a place swap / override (swap icon) and a pick that doesn't fit the place (alert), D-010. */
+function placePairs(ctx, s, e) {
+  const plan = ctx.plan;
+  const place = currentPlace(ctx.state);
+  const avail = available(plan, place);
+  const out = [];
+  if ((e.how === "place" || e.how === "override") && e.exerciseId !== e.plannedId) {
+    const planned = exerciseById(plan, e.plannedId);
+    const why = e.how === "override" ? "your pick" : `no ${missingWords(plan, missing(planned, avail))}`;
+    out.push({ node: h("span.swap-i", { role: "img", "aria-label": `Instead of ${planned.name}: ${why} at ${place.name}` }, icon("swap")) });
+  }
+  if (!fits(exerciseById(plan, e.exerciseId), avail)) out.push({ node: h("span.warn-i", { role: "img", "aria-label": `Not at ${place.name}` }, icon("alert")) });
+  return out;
+}
+
+// ---------- no-fit step (workout.md §2a) ----------
+function noFitStep(ctx, s, i, save) {
+  const plan = ctx.plan;
+  const e = s.entries[i];
+  const ex = exerciseById(plan, e.exerciseId);
+  const place = currentPlace(ctx.state);
+  const miss = missing(ex, available(plan, place));
+  const content = h("div.stack",
+    h("div.ex-hdr", h("button.bm-btn", { "aria-label": `How to do ${ex.name}, muscles`, onclick: () => howToSheet(ctx, ex.id) }, bodyMap(exerciseMuscles(plan, ex.id), "sm")),
+      h("div.ex-text", h("h1.h2.t3", ex.name))),
+    h("div.nofit-band", { role: "img", "aria-label": `Needs ${missingWords(plan, miss)}, not at ${place.name}` },
+      h("span.warn-i", icon("alert")), miss.map((m) => itemIcon(plan, m, { warn: true, size: 24 }))));
+  const dock = h("div",
+    h("button.btn.ghost", { onclick: () => skip(ctx, i) }, "Skip"),
+    h("button.btn.pri.big", { onclick: () => pickAnother(ctx, i) }, "Pick another"));
+  return { content, dock };
+}
+
+function pickAnother(ctx, i) {
+  const e = activeSession(ctx.state).entries[i];
+  pickSheet(ctx, e.plannedId, (id, always) => {
+    ctx.commit((st) => {
+      let n = putSession(st, L.pickExercise(ctx.plan, activeSession(st), i, id));
+      if (always) n = setOverride(n, currentPlace(n).id, e.plannedId, id);
+      return n;
+    });
+    toast(`Swapped to ${ctx.exerciseName(id)}`);
+  }, { alwaysToggle: true });
+}
+
+// ---------- free style Choose step (free-style.md, D-013) ----------
+function chooseStep(ctx, s, save) {
+  const { content, suggested, start } = chooseContent(ctx, s, save);
+  const now = Date.now();
+  const end = s.live.restEndsAt;
+  if (end && end > now - GO_MS) {
+    const { dock, tick } = restDock(ctx, s, null, end, save, suggested ? `Next: ${ctx.exerciseName(suggested)}` : "");
+    return { content, dock, tick };
+  }
+  const dock = h("div.choose-dock",
+    h("button.btn.sec", { style: { minHeight: "52px" }, onclick: () => finishFlow(ctx, activeSession(ctx.state)) }, icon("check"), "Finish session"),
+    suggested ? h("button.btn.pri.big", { "aria-label": `Start ${ctx.exerciseName(suggested)}`, onclick: () => start(suggested) }, icon("play"),
+      h("span", { style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" } }, `Start ${ctx.exerciseName(suggested)}`)) : null);
+  return { content, dock };
+}
+
 const restWords = (sec) => { const m = Math.floor(sec / 60), r = sec % 60; return m ? `${m} minute${m > 1 ? "s" : ""}${r ? ` ${r}` : ""}` : `${r} seconds`; };
 
 function exerciseStep(ctx, s, w, i, save) {
@@ -133,6 +211,8 @@ function exerciseStep(ctx, s, w, i, save) {
   const sug = suggest(plan, slot, ctx.state.sessions, { exerciseId: e.exerciseId, excludeId: s.id });
   const setIdx = e.sets.length;
   const allDone = setIdx >= planned;
+  // free style: a done move opened from the done list / Exercise list = review (D-014): logged rows only, review dock
+  const review = s.kind === "free" && e.status === "done";
   const ui = ctx.ui;
   const key = `${s.id}:${i}:${setIdx}:${e.exerciseId}`;
   if (!ui.draft || ui.draft.key !== key) {
@@ -151,7 +231,7 @@ function exerciseStep(ctx, s, w, i, save) {
     rows.push(h("button.setrow" + (ui.flash === `${i}:${k}` ? ".flash" : ""), { "data-testid": `set-row-${k}`, "aria-label": `Set ${k + 1}: ${setText(set, units)}${pr ? ", PR" : ""}. Tap to edit`, onclick: () => editSet(ctx, s, i, k) },
       h("span.setn", String(k + 1)), h("span.v", setText(set, units)), pr ? h("span.chip.pr", icon("trophy"), "PR") : null, h("span.tick", icon("check"))));
   });
-  for (let k = setIdx; k < planned; k++) {
+  for (let k = setIdx; k < (review ? setIdx : planned); k++) {
     const cur = k === setIdx;
     const wTxt = !d.showWeight ? "" : `${fmtWeight(d.weight || 0, units)} × `;
     rows.push(h("div.setrow" + (cur ? ".current" : ".planned"), { "data-testid": `set-row-${k}` },
@@ -174,13 +254,13 @@ function exerciseStep(ctx, s, w, i, save) {
   const header = h("div.ex-hdr",
     clip ? clipThumb({ clip, name: ex.name, onclick: openHowTo }) : null,
     h("button.bm-btn", { "aria-label": `How to do ${ex.name}, muscles`, onclick: openHowTo }, bodyMap(exerciseMuscles(plan, ex.id), "sm")),
-    h("div.ex-text", h("h1.h2", ex.name), slotMeta(ex, slot, planned)));
+    h("div.ex-text", h("h1.h2", ex.name), slotMeta(ex, slot, planned, placePairs(ctx, s, e))));
 
   const content = h("div.stack",
     header,
     target,
     h("div", rows),
-    allDone ? h("button.ib", { "aria-label": "Add set", style: { color: "var(--accent)" }, onclick: () => save(L.addPlannedSet(s, i)) }, icon("plus")) : null,
+    allDone && !review ? h("button.ib", { "aria-label": "Add set", style: { color: "var(--accent)" }, onclick: () => save(L.addPlannedSet(s, i)) }, icon("plus")) : null,
     note ? h("p.note-line", icon("note"), `“${note}”`) : null,
     e.note ? h("p.note-line", icon("note"), `Today: “${e.note}”`) : null,
     h("div.iconrow",
@@ -194,6 +274,10 @@ function exerciseStep(ctx, s, w, i, save) {
   let dock, tick;
   if (phase === "rest" || phase === "go") {
     ({ dock, tick } = restDock(ctx, s, i, end, save));
+  } else if (review) {
+    dock = h("div",
+      h("button.btn.ghost", { onclick: () => { ui.choose = null; save(L.oneMoreSet(plan, activeSession(ctx.state), i)); } }, icon("plus"), "One more set"),
+      h("button.btn.pri.big", { onclick: () => save(L.goTo(activeSession(ctx.state), "choose")) }, icon("free-style"), "Next move"));
   } else {
     const overtime = phase === "over" ? h("div.overtime.num", `Rested ${fmtClock((now - end) / 1000)} more`) : null;
     dock = h("div", overtime, ...logDock(ctx, s, i, slot, ex, d, save, planned, setIdx));
@@ -260,12 +344,13 @@ function logIt(ctx, s, i, d, save) {
   save(r.session);
 }
 
-function restDock(ctx, s, i, end, save) {
+function restDock(ctx, s, i, end, save, nextText = null) {
   const plan = ctx.plan;
   const total = (s.live.restTotal || 60) * 1000;
   const cur = typeof s.live.step === "number" ? s.live.step : i;
-  const e = s.entries[cur];
+  const e = typeof cur === "number" ? s.entries[cur] : null;
   const nextLabel = (() => {
+    if (nextText !== null) return nextText;
     if (cur !== i || !e) return e ? `Next: ${ctx.exerciseName(e.exerciseId)}` : "";
     const slot = L.slotOf(plan, s, cur);
     const d = ctx.ui.draft;
@@ -341,11 +426,18 @@ function exerciseMenu(ctx, s, i) {
   const plan = ctx.plan;
   const e = s.entries[i];
   const ex = exerciseById(plan, e.exerciseId);
+  const avail = available(plan, currentPlace(ctx.state));
+  const ok = (id) => id && fits(exerciseById(plan, id), avail);
+  const free = s.kind === "free";
   actionSheet(ex.name, [
     { icon: "info", label: "How to do it", onclick: () => howToSheet(ctx, ex.id, { inWorkout: { s, i } }) },
-    ex.easier && { icon: "arrow-down", label: `Swap for easier: ${ctx.exerciseName(ex.easier)}`, onclick: () => swapSheet(ctx, i, ex.easier) },
-    ex.harder && { icon: "arrow-up", label: `Swap for harder: ${ctx.exerciseName(ex.harder)}`, onclick: () => swapSheet(ctx, i, ex.harder) },
-    { icon: "skip", label: e.sets.length ? "Done with this exercise" : "Skip this exercise", onclick: () => skip(ctx, i) },
+    ok(ex.easier) && { icon: "arrow-down", label: `Swap for easier: ${ctx.exerciseName(ex.easier)}`, onclick: () => swapSheet(ctx, i, ex.easier) },
+    ok(ex.harder) && { icon: "arrow-up", label: `Swap for harder: ${ctx.exerciseName(ex.harder)}`, onclick: () => swapSheet(ctx, i, ex.harder) },
+    !free && { icon: "swap", label: `Pick another for ${ctx.exerciseName(e.plannedId)}`, onclick: () => pickAnother(ctx, i) },
+    free ? (e.sets.length
+      ? { icon: "check", label: "Done with this move", onclick: () => ctx.commit((st) => putSession(st, L.doneWithMove(activeSession(st), i))) }
+      : { icon: "trash", label: "Remove this move", onclick: () => ctx.commit((st) => putSession(st, L.removeEntry(activeSession(st), i))) })
+      : { icon: "skip", label: e.sets.length ? "Done with this exercise" : "Skip this exercise", onclick: () => skip(ctx, i) },
     { icon: "plus", label: "Add a set", onclick: () => ctx.commit((st) => putSession(st, L.addPlannedSet(activeSession(st), i))) },
     e.sets.length && { icon: "minus", label: "Remove last set", onclick: () => ctx.commit((st) => putSession(st, L.removeLastSet(activeSession(st), i))) },
     { icon: "note", label: "Exercise note", onclick: () => exerciseNote(ctx, s, i) },
@@ -363,18 +455,19 @@ export function swapSheet(ctx, i, toId) {
   const s = activeSession(ctx.state);
   const from = ctx.exerciseName(s.entries[i].exerciseId);
   const to = ctx.exerciseName(toId);
+  const place = currentPlace(ctx.state);
   let always = false;
   const sh = sheet({
     title: `Swap ${from} for ${to}?`,
     body: [h("p.t2", "Just for today, logged sets stay as they are."),
-      h("div.group", { style: { marginTop: "var(--sp-3)" } }, toggleRow({ title: `Use ${to} every time from now`, checked: false, onchange: (v) => { always = v; } }))],
+      h("div.group", { style: { marginTop: "var(--sp-3)" } }, s.kind === "free" ? null : toggleRow({ title: `Use ${to} every time at ${place.name}`, checked: false, onchange: (v) => { always = v; } }))],
     footer: [
       h("button.btn.pri", { onclick: () => {
         sh.close();
         const plannedId = activeSession(ctx.state).entries[i].plannedId;
         ctx.commit((st) => {
           let n = putSession(st, L.swapExercise(ctx.plan, activeSession(st), i, toId));
-          if (always) n = withSettings(n, { swaps: { ...(n.settings.swaps || {}), [plannedId]: toId } });
+          if (always) n = setOverride(n, place.id, plannedId, toId);
           return n;
         });
         toast(`Swapped to ${to}`);
@@ -391,26 +484,35 @@ function exerciseList(ctx, s) {
     h("span", { style: { width: "24px", display: "grid", placeItems: "center", color: status === "done" ? "var(--success)" : status === "cur" ? "var(--accent)" : "var(--text-3)" } },
       status === "done" ? icon("check") : status === "skipped" ? icon("skip") : status === "cur" ? h("i", { style: { width: "10px", height: "10px", borderRadius: "50%", background: "var(--accent)", display: "block" } }) : null),
     h("span", { style: { flex: 1 } }, label), h("span.small.t2", sub));
-  const list = [row("Warm-up", "", s.live.step === "warmup" ? "cur" : s.live.warmup.some(Boolean) ? "done" : "", "warmup")];
-  s.entries.forEach((e, i) => list.push(row(ctx.exerciseName(e.exerciseId), `${e.sets.length} of ${L.plannedSets(plan, s, i)} sets`, s.live.step === i ? "cur" : e.status, i)));
-  list.push(row("Cool-down", "", s.live.step === "cooldown" ? "cur" : "", "cooldown"));
+  const free = s.kind === "free";
+  const list = free ? []
+    : [row("Warm-up", "", s.live.step === "warmup" ? "cur" : s.live.warmup.some(Boolean) ? "done" : "", "warmup")];
+  // line 2: the set summary for done rows (components.md, D-014), "2 of 3 sets" for current/partial ones
+  const sub = (e, i) => (e.status === "done" && e.sets.length && s.live.step !== i ? setSummary(e, ctx.units) : `${e.sets.length} of ${L.plannedSets(plan, s, i)} sets`);
+  s.entries.forEach((e, i) => list.push(row(ctx.exerciseName(e.exerciseId), sub(e, i), s.live.step === i ? "cur" : e.status, i)));
+  if (free) list.push(h("button.action-row", { onclick: () => { sh.close(); ctx.commit((st) => putSession(st, L.goTo(activeSession(st), "choose"))); } }, icon("plus"), "Next move"));
+  else list.push(row("Cool-down", "", s.live.step === "cooldown" ? "cur" : "", "cooldown"));
   sh = sheet({ title: "Exercises", body: list });
 }
 
+const noun = (s) => (s.kind === "free" ? "session" : "workout");
+
 function workoutMenu(ctx, s) {
-  actionSheet(ctx.workoutName(s.workoutId), [
-    { icon: "check", label: "Finish workout", onclick: () => finishFlow(ctx, activeSession(ctx.state)) },
+  actionSheet(ctx.sessionName(s), [
+    { icon: "check", label: `Finish ${noun(s)}`, onclick: () => finishFlow(ctx, activeSession(ctx.state)) },
     { icon: "note", label: "Workout note", onclick: () => noteSheet({ title: "Workout note", placeholder: "How did today go?", value: s.note, save: (t) => ctx.commit((st) => putSession(st, L.setNote(activeSession(st), null, t))) }) },
     { icon: "plan", label: "Exercise list", onclick: () => exerciseList(ctx, activeSession(ctx.state)) },
-    { icon: "trash", label: "Discard workout", danger: true, onclick: () => discard(ctx) },
+    { icon: "place", label: `Place: ${currentPlace(ctx.state).name}`, onclick: () => placeSheet(ctx) },
+    { icon: "trash", label: `Discard ${noun(s)}`, danger: true, onclick: () => discard(ctx) },
   ]);
 }
 
 function discard(ctx) {
   const s = activeSession(ctx.state);
   const n = L.setCount(s);
-  dialog({ title: "Discard this workout?", body: `The ${n} set${n === 1 ? "" : "s"} you logged will be deleted.`, buttons: [
-    { label: "Discard", kind: "danger", onclick: () => { ctx.commit((st) => deleteSession(st, s.id)); ctx.go("#/today"); toast("Workout discarded"); } },
+  const w = noun(s);
+  dialog({ title: `Discard this ${w}?`, body: `The ${n} set${n === 1 ? "" : "s"} you logged will be deleted.`, buttons: [
+    { label: "Discard", kind: "danger", onclick: () => { ctx.commit((st) => deleteSession(st, s.id)); ctx.go("#/today"); toast(`${w === "session" ? "Session" : "Workout"} discarded`); } },
     { label: "Cancel", kind: "sec" },
   ] });
 }
@@ -424,7 +526,7 @@ export function finishFlow(ctx, s) {
   };
   if (chk.kind === "empty") {
     dialog({ title: "Nothing logged yet", body: "Finish without saving?", buttons: [
-      { label: "Discard", kind: "danger", onclick: () => { ctx.commit((st) => deleteSession(st, s.id)); ctx.go("#/today"); toast("Workout discarded"); } },
+      { label: "Discard", kind: "danger", onclick: () => { ctx.commit((st) => deleteSession(st, s.id)); ctx.go("#/today"); toast(`${noun(s) === "session" ? "Session" : "Workout"} discarded`); } },
       { label: "Keep going", kind: "sec" },
     ] });
   } else if (chk.kind === "unfinished") {

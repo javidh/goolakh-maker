@@ -153,7 +153,8 @@ static func _measure() -> void:
 # ------------------------------------------------------------------ torso FK
 ## Torso landmarks from the angle keys. Pitches are radians from vertical, + = leaning forward.
 ## keys: pelvis (Vector3, centre between the hip joints), pelvis_pitch, lumbar_pitch, thorax_pitch, head_pitch,
-##       scap_fwd / scap_up (m: shoulder blades forward = protracted, up = shrugged)
+##       scap_fwd / scap_up (m: shoulder blades forward = protracted, up = shrugged),
+##       [root] (Basis applied to the whole trunk about the pelvis before the pitches; default identity)
 static func torso(p: Dictionary) -> Dictionary:
 	_measure()
 	var gl: Dictionary = _R.gl
@@ -162,14 +163,15 @@ static func torso(p: Dictionary) -> Dictionary:
 	var lp: float = p.get("lumbar_pitch", pp)
 	var tp: float = p.get("thorax_pitch", lp)
 	var hp: float = p.get("head_pitch", tp)
+	var R: Basis = p.get("root", Basis.IDENTITY)  # whole-body orientation about the pelvis (e.g. lying on one side)
 	var t := {}
 	t.pel = p.pelvis
-	t.bpel = Basis(Vector3.BACK, -pp)
-	t.blum = Basis(Vector3.BACK, -lp)
-	t.bth = Basis(Vector3.BACK, -tp)
-	t.bhead = Basis(Vector3.BACK, -hp)
-	t.bmid = Basis(Vector3.BACK, -(lp + tp) * 0.5)
-	t.bneck = Basis(Vector3.BACK, -(tp + hp) * 0.5)
+	t.bpel = R * Basis(Vector3.BACK, -pp)
+	t.blum = R * Basis(Vector3.BACK, -lp)
+	t.bth = R * Basis(Vector3.BACK, -tp)
+	t.bhead = R * Basis(Vector3.BACK, -hp)
+	t.bmid = R * Basis(Vector3.BACK, -(lp + tp) * 0.5)
+	t.bneck = R * Basis(Vector3.BACK, -(tp + hp) * 0.5)
 	t.rot = {pelvis = t.bpel, spine_01 = t.blum, spine_02 = t.bmid, spine_03 = t.bth, neck_01 = t.bneck,
 		head = t.bhead, clavicle_l = t.bth, clavicle_r = t.bth}
 	var pos := {}

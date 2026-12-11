@@ -1,33 +1,79 @@
-// Session model + workout flow (ui/workout.md, ui/logic-for-ui.md "Session and set"). Pure: every function
-// returns a new session and never mutates its input. Times are epoch ms in, ISO strings in the stored record.
+// Session model + workout flow (ui/workout.md, ui/logic-for-ui.md "Session and set", D-010 places + free style).
+// Pure: every function returns a new session and never mutates its input. Times are epoch ms in, ISO strings in the
+// stored record.
 //
-// Session: { id, workoutId, week, startedAt, endedAt|null, updatedAt, note,
-//   entries: [{ slot, plannedId, exerciseId, status: "todo"|"done"|"skipped", extra (added sets), note,
-//               sets: [{ weight (kg)|null, reps|null, seconds|null, loggedAt }] }],   (in done order; a swap with
+// Session: { id, kind: "plan"|"free", workoutId (null for free), week, placeId, placeName (snapshot), startedAt,
+//   endedAt|null, updatedAt, note, suggested + groups (free: group ids),
+//   entries: [{ slot, plannedId, exerciseId, how: "planned"|"place"|"override"|"swap"|"free"|"nofit",
+//               rx (prescription used when it isn't the workout slot: substitutes and free style) | null,
+//               status: "todo"|"done"|"skipped", extra (added sets), note,
+//               sets: [{ weight (lb)|null, reps|null, seconds|null, loggedAt }] }],   (in done order; a swap with
 //               logged sets splits the slot into two entries)
-//   live: { step: "warmup"|"cooldown"|entryIndex, warmup: [bool], cooldown: [bool], restEndsAt (ms)|null,
-//           restTotal (s), lastLogAt (ms) } }   (only while in progress; removed by finish)
+//   live: { step: "warmup"|"cooldown"|"choose" (free style, D-013)|entryIndex, warmup: [bool], cooldown: [bool],
+//           restEndsAt (ms)|null, restTotal (s), lastLogAt (ms),
+//           open: { groupId: bool } (free: Choose-step accordions), doneOpen (free: done list expanded, D-014) } }   (only while in progress; removed by finish)
 
 import { exerciseById, workoutById } from "./plan.js";
 import { completed } from "./schedule.js";
+import { resolveWorkout, resolveSlot, prescription, defaultsRx } from "./places.js";
 
 export const makeId = (now = Date.now()) => now.toString(36) + "-" + Math.random().toString(36).slice(2, 8);
 const iso = (ms) => new Date(ms).toISOString();
 const MAX_REST = 600;
 const DOUBLE_TAP_MS = 600;
 
-export function newSession(plan, workoutId, { now = Date.now(), week = 1, id = makeId(now), swaps = {} } = {}) {
+const ANYWHERE = { id: null, name: null, ticked: null, seen: null, overrides: {} };
+const newEntry = (slot, plannedId, exerciseId, how, rx) => ({ slot, plannedId, exerciseId, how, rx: rx || null, status: "todo", extra: 0, sets: [], note: "" });
+
+/** A plan session, resolved for the place (override → planned → first fitting alternative → no fit). */
+export function newSession(plan, workoutId, { now = Date.now(), week = 1, id = makeId(now), place = ANYWHERE } = {}) {
   const w = workoutById(plan, workoutId);
   if (!w) throw new Error(`unknown workout ${workoutId}`);
   return {
-    id, workoutId, week, startedAt: iso(now), endedAt: null, updatedAt: iso(now), note: "",
-    entries: w.exercises.map((x, slot) => {
-      const pref = swaps[x.exerciseId];
-      const exerciseId = pref && exerciseById(plan, pref) ? pref : x.exerciseId;
-      return { slot, plannedId: x.exerciseId, exerciseId, status: "todo", extra: 0, sets: [], note: "" };
-    }),
+    id, kind: "plan", workoutId, week, placeId: place.id, placeName: place.name, startedAt: iso(now), endedAt: null, updatedAt: iso(now), note: "",
+    entries: resolveWorkout(plan, place, w).map((r, slot) => newEntry(slot, r.plannedId, r.exerciseId, r.how, r.rx)),
     live: { step: "warmup", warmup: w.warmup.map(() => false), cooldown: w.cooldown.map(() => false), restEndsAt: null, restTotal: 0, lastLogAt: 0 },
   };
+}
+
+/** A free-style session (D-013): no moves yet, on the Choose step; moves are appended as they are chosen. */
+export function newFreeSession(plan, { now = Date.now(), id = makeId(now), place = ANYWHERE } = {}) {
+  return {
+    id, kind: "free", workoutId: null, week: null, placeId: place.id, placeName: place.name,
+    startedAt: iso(now), endedAt: null, updatedAt: iso(now), note: "", entries: [],
+    live: { step: "choose", warmup: [], cooldown: [], restEndsAt: null, restTotal: 0, lastLogAt: 0, open: {}, doneOpen: false },
+  };
+}
+
+/** Free style: an accidental session (no move chosen, nothing logged) is deleted silently on leave. */
+export const isEmptyFree = (s) => s.kind === "free" && !s.entries.length;
+
+/** Free style: start a move (its library defaults); a running rest keeps running. */
+export function chooseMove(plan, s, exerciseId) {
+  const slot = s.entries.reduce((m, e) => Math.max(m, e.slot + 1), 0);
+  const e = newEntry(slot, exerciseId, exerciseId, "free", defaultsRx(exerciseById(plan, exerciseId)));
+  return touch(s, { entries: [...s.entries, e], live: { ...s.live, step: s.entries.length } });
+}
+
+/**
+ * Free style "one more set" (D-014, any done-list row): entry i becomes current with exactly one set left to log
+ * (one more than logged, also for a move ended early); logging it returns to Choose. A running rest keeps running.
+ */
+export function oneMoreSet(plan, s, i) {
+  const e = s.entries[i];
+  if (!e || !e.sets.length) return s;
+  const more = e.sets.length + 1 - plannedSets(plan, s, i);
+  const out = withEntry(s, i, (x) => ({ ...x, extra: (x.extra || 0) + more, status: "todo" }));
+  return withLive(out, { step: i });
+}
+
+/** Free style: the done list's Show all / Show less (session state, D-014). */
+export const setDoneOpen = (s, open) => withLive(s, { doneOpen: !!open });
+
+/** Free style "Done with this move": ends it with its sets, no rest, back to Choose. */
+export function doneWithMove(s, i) {
+  const out = withEntry(s, i, (e) => ({ ...e, status: e.sets.length ? "done" : "skipped" }));
+  return withLive(out, { step: "choose", restEndsAt: null });
 }
 
 const touch = (s, extra = {}) => ({ ...s, ...extra, updatedAt: new Date().toISOString() });
@@ -38,10 +84,22 @@ function withEntry(s, i, fn) {
   return touch(s, { entries: s.entries.map((e, j) => (j === i ? fn(e) : e)) });
 }
 
-/** The plan's slot for an entry ({ exerciseId, sets, type, reps, restSeconds, start, perSide }). */
+/** The prescription for an entry ({ exerciseId, sets, type, reps, restSeconds, start, perSide }): its rx, else the slot. */
 export function slotOf(plan, s, i) {
-  const w = workoutById(plan, s.workoutId);
-  return (w && s.entries[i] && w.exercises[s.entries[i].slot]) || null;
+  const e = s.entries[i];
+  if (e && e.rx) return e.rx;
+  const w = s.workoutId ? workoutById(plan, s.workoutId) : null;
+  return (w && e && w.exercises[e.slot]) || null;
+}
+
+const workoutSlot = (plan, s, e) => { const w = s.workoutId ? workoutById(plan, s.workoutId) : null; return (w && w.exercises[e.slot]) || null; };
+
+/** The prescription for doing exerciseId in entry e's place: free → its defaults; plan → substitute rule (null = slot). */
+function rxFor(plan, s, e, exerciseId) {
+  const ex = exerciseById(plan, exerciseId);
+  if (s.kind === "free") return defaultsRx(ex);
+  const slot = workoutSlot(plan, s, e);
+  return slot && slot.exerciseId !== exerciseId ? prescription(slot, ex) : null;
 }
 
 /** Sets planned for an entry: the slot's sets minus those logged in earlier entries of the same slot, + added. */
@@ -69,17 +127,21 @@ export function toggleCheck(s, list, i) {
 /** Jump to a step ("warmup", "cooldown" or an entry index). */
 export const goTo = (s, step) => withLive(s, { step });
 
-/** The step after entry i: the next todo entry after it, else the first todo entry, else the cooldown. */
+const lastStep = (s) => (s.kind === "free" ? "choose" : "cooldown");
+
+/** The step after entry i: the next todo entry after it, else the first todo entry, else the cooldown; free: Choose. */
 function nextStep(s, i) {
+  if (s.kind === "free") return "choose";
   const order = [...s.entries.keys()];
   const after = order.slice(i + 1).concat(order.slice(0, i + 1));
   const n = after.find((j) => s.entries[j].status === "todo");
-  return n === undefined ? "cooldown" : n;
+  return n === undefined ? lastStep(s) : n;
 }
 
 /**
- * Log a set on the current entry. Returns { session, next: "rest" | "advance" | "cooldown" | "ignored" }.
- * A second tap within 600 ms is ignored. Rest uses the slot's restSeconds, except after the very last set.
+ * Log a set on the current entry. Returns { session, next: "rest" | "advance" | "cooldown" | "choose" | "ignored" }.
+ * A second tap within 600 ms is ignored. Rest uses the slot's restSeconds, except after the very last set of a plan
+ * workout (free style keeps it: the rest panel shows before the Add exercise / Finish state).
  */
 export function logSet(plan, s, set, now = Date.now()) {
   const i = s.live.step;
@@ -93,6 +155,7 @@ export function logSet(plan, s, set, now = Date.now()) {
   out = withEntry(out, i, (e) => ({ ...e, status: "done" }));
   const step = nextStep(out, i);
   if (step === "cooldown") return { session: withLive(out, { step, restEndsAt: null, lastLogAt: now }), next: "cooldown" };
+  if (step === "choose") return { session: withLive(out, { ...rest, step }), next: "choose" };
   return { session: withLive(out, { ...rest, step }), next: "advance" };
 }
 
@@ -127,17 +190,51 @@ export function appendSet(plan, s, i, set, now = Date.now()) {
 export const deleteSet = (s, i, index) => withEntry(s, i, (e) => ({ ...e, sets: e.sets.filter((_, j) => j !== index) }));
 
 /**
- * Swap the exercise of entry i. No sets yet: the entry's exercise changes. With sets: the entry is marked done
- * with its sets and a new entry for the same slot follows it (the swap applies from the current set on).
+ * Replace the exercise of entry i. No sets yet: the entry's exercise changes. With sets: the entry is marked done
+ * with its sets and a new entry for the same slot follows it (the change applies from the current set on).
  */
-export function swapExercise(plan, s, i, exerciseId) {
+function replaceExercise(plan, s, i, exerciseId, how) {
   if (!exerciseById(plan, exerciseId)) throw new Error(`unknown exercise ${exerciseId}`);
   const e = s.entries[i];
-  if (!e.sets.length) return withEntry(s, i, (x) => ({ ...x, exerciseId }));
+  const h = s.kind === "free" ? "free" : exerciseId === e.plannedId && how === "override" ? "planned" : how;
+  const rx = rxFor(plan, s, e, exerciseId);
+  if (!e.sets.length) return withEntry(s, i, (x) => ({ ...x, exerciseId, how: h, rx, status: "todo" }));
   const entries = s.entries.slice();
-  entries.splice(i, 1, { ...e, status: "done" }, { slot: e.slot, plannedId: e.plannedId, exerciseId, status: "todo", extra: 0, sets: [], note: "" });
+  entries.splice(i, 1, { ...e, status: "done" }, { ...newEntry(e.slot, e.plannedId, exerciseId, h, rx) });
   const step = s.live && typeof s.live.step === "number" && s.live.step > i ? s.live.step + 1 : i + 1;
   return touch(s, { entries, live: s.live && { ...s.live, step } });
+}
+
+/** Easier/harder swap (ui/workout.md §4). */
+export const swapExercise = (plan, s, i, exerciseId) => replaceExercise(plan, s, i, exerciseId, "swap");
+
+/** "Pick another" (places.md §Override): the user's choice for this planned slot. */
+export const pickExercise = (plan, s, i, exerciseId) => replaceExercise(plan, s, i, exerciseId, "override");
+
+/** Place changed mid-workout: entries with 0 sets and still todo re-resolve; the session takes the new place. */
+export function applyPlace(plan, s, place) {
+  const entries = s.entries.map((e) => {
+    if (s.kind === "free" || e.sets.length || e.status !== "todo") return e;
+    const r = resolveSlot(plan, place, e.plannedId);
+    return { ...e, exerciseId: r.exerciseId, how: r.how, rx: rxFor(plan, s, e, r.exerciseId) };
+  });
+  return touch(s, { entries, placeId: place.id, placeName: place.name });
+}
+
+/** Remove an entry (free style "Remove this move", 0 sets): plan sessions stay on the same exercise; free → Choose. */
+export function removeEntry(s, i) {
+  const entries = s.entries.filter((_, j) => j !== i);
+  let step = s.live.step;
+  if (s.kind === "free") step = "choose";
+  else if (typeof step === "number") {
+    if (step > i) step -= 1;
+    else if (step === i) {
+      const n = entries.findIndex((e, j) => j >= i && e.status === "todo");
+      const any = entries.findIndex((e) => e.status === "todo");
+      step = n >= 0 ? n : any >= 0 ? any : lastStep(s);
+    }
+  }
+  return touch(s, { entries, live: { ...s.live, step } });
 }
 
 /** Skip (0 sets) or "done with this exercise" (with sets), then go to the next step. */
@@ -155,6 +252,7 @@ export function setNote(s, i, text) {
 /** Before finishing: { kind: "empty" } (no sets), { kind: "unfinished", count }, or { kind: "ok" }. */
 export function finishCheck(s) {
   if (!setCount(s)) return { kind: "empty" };
+  if (s.kind === "free") return { kind: "ok" }; // free style: unlogged exercises are dropped, never "not done"
   const count = s.entries.filter((e) => e.status === "todo" && !e.sets.length).length;
   return count ? { kind: "unfinished", count } : { kind: "ok" };
 }
@@ -163,7 +261,8 @@ export function finish(s, now = Date.now()) {
   const { live, ...rest } = s;
   return {
     ...rest, endedAt: iso(now), updatedAt: iso(now),
-    entries: s.entries.map((e) => (e.status === "todo" ? { ...e, status: e.sets.length ? "done" : "skipped" } : e)),
+    entries: s.entries.filter((e) => s.kind !== "free" || e.sets.length)
+      .map((e) => (e.status === "todo" ? { ...e, status: e.sets.length ? "done" : "skipped" } : e)),
   };
 }
 

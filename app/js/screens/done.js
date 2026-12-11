@@ -5,7 +5,7 @@ import { noteSheet, ring, bodyMap, repBarsEl, exTile } from "../ui/components.js
 import { putSession } from "../store.js";
 import { setNote } from "../log.js";
 import { sessionVolume, hasUnweighted, sessionPRs, bestSet, repBars, ringValue } from "../stats.js";
-import { completed } from "../schedule.js";
+import { completed, completedPlan } from "../schedule.js";
 import { fmtThousands, fmtDuration, fmtWeight, toDisplay, unitLabel, fmtNum } from "../format.js";
 import { exerciseById, workoutById } from "../plan.js";
 import { workoutMuscles } from "../muscles.js";
@@ -32,8 +32,7 @@ export function exerciseSummary(sets, units) {
 
 /** The slot's rep range for an entry (for rep bars); falls back to the logged values. */
 export function rangeFor(plan, s, e) {
-  const w = plan && workoutById(plan, s.workoutId);
-  const slot = w && w.exercises[e.slot];
+  const slot = e.rx || (plan && s.workoutId && workoutById(plan, s.workoutId) ? workoutById(plan, s.workoutId).exercises[e.slot] : null);
   if (slot) return { range: slot.reps, type: slot.type };
   const time = e.sets.some((x) => x.reps === null);
   const vals = e.sets.map((x) => (time ? x.seconds : x.reps) || 0);
@@ -51,7 +50,8 @@ export function render(ctx, [id]) {
   const vol = sessionVolume(s);
   const sets = s.entries.reduce((n, e) => n + e.sets.length, 0);
   const planned = Math.max(sets, plannedTotal(plan, { ...s, entries: s.entries.map((e) => ({ ...e, status: e.sets.length ? "done" : "skipped" })) }));
-  const finishedProgram = count === plan.program.weeks * plan.program.daysPerWeek;
+  const planCount = completedPlan(ctx.state.sessions).findIndex((x) => x.id === s.id) + 1;
+  const finishedProgram = s.kind !== "free" && planCount === plan.program.weeks * plan.program.daysPerWeek;
   const doneIds = [...new Set(s.entries.filter((e) => e.sets.length).map((e) => e.exerciseId))];
   const mins = Math.round((Date.parse(s.endedAt) - Date.parse(s.startedAt)) / 60000);
 
@@ -78,7 +78,7 @@ export function render(ctx, [id]) {
 
   const content = h("div.screen.stack", { style: { paddingBottom: "calc(var(--tap-log) + 48px + env(safe-area-inset-bottom))" } },
     icon("check", "big-check"),
-    h("h1.h1", `${ctx.workoutName(s.workoutId)} done`),
+    h("h1.h1", `${ctx.sessionName(s)} done`),
     h("p.title.t2", { style: { fontWeight: "var(--fw-regular)" } }, prs.length ? "New PR. Goolakh behaviour." : LINES[(count - 1 + LINES.length) % LINES.length]),
     tiles,
     h("div", { style: { display: "flex", alignItems: "center", gap: "var(--sp-4)" } }, bodyMap(workoutMuscles(plan, doneIds), "md"),

@@ -68,4 +68,4 @@ Shown when no settings record exists. No tab bar, no top bar except the feedback
 
 ## Exit of first workout
 
-When the first workout ends (Done summary → "Back to Today") the user lands on Today. If they leave the workout early, the resume bar takes over. No coach marks anywhere.
+When the first workout ends (Done summary → "Back to Today") the user lands on Today. If they leave the workout early, Today shows its live layout and the resume bar shows on other tabs (README "Modes"). No coach marks anywhere.

@@ -1,6 +1,9 @@
 // Feedback overlay (ui/feedback.md, D-003; mirrors P-001 scripts/playtest-feedback.js, D-068/D-077/D-080/D-088 there).
 // Self-contained: own CSS prefix "gmfb", own IndexedDB "gmfb"/"queue", no imports from app screens. The app calls
 // window.gmFeedback.open({ state, about }) and listens for "gmfb:queue" events ({ detail: { count } }) for the badge.
+// - D-013: opening starts recording at once (getUserMedia is called inside the tap, before any await); states and
+//   rules per ui/feedback.md (pure rules in feedback-rules.js). Recording works without the Mac: the audio is queued
+//   with transcribe:true. Auto-stop at 5:00 and when the page goes to the background.
 // - Note + kind ("do" Do this | "ask" What do you think?) + optional voice. Voice records with MediaRecorder; while
 //   recording, the whole recording so far is POSTed to /feedback/transcribe every 1.5 s and the text box follows it
 //   (until the user edits it). Send never waits: the overlay closes, a toast says Sending… / Sent ✓ / Saved, will send
@@ -13,6 +16,7 @@
 // - Base URL: same origin, or the Mac's tailnet URL when served from github.io (config.js).
 import { feedbackBase, APP_VERSION } from "../config.js";
 import { createQueue } from "./feedback-queue.js";
+import * as R from "./feedback-rules.js";
 
 const BASE = feedbackBase(location);
 const TICK_MS = 1500;
@@ -36,8 +40,19 @@ max-width:var(--col-max);margin:0 auto;font:var(--fs-body)/var(--lh-body) var(--
 #gmfb button:disabled{opacity:.4}
 #gmfb .rec{display:flex;align-items:center;gap:var(--sp-2);color:var(--text-2);font-size:var(--fs-small);min-height:22px}
 #gmfb .dot{width:12px;height:12px;border-radius:50%;background:var(--surface-3);flex:none}
-#gmfb .dot.on{background:var(--danger);animation:gmfbp 1s infinite}
+#gmfb .dot.on{background:var(--danger);animation:gmfbp var(--live-pulse,1600ms) ease-in-out infinite}
 @keyframes gmfbp{50%{opacity:.35}}
+@media (prefers-reduced-motion: reduce){#gmfb .dot.on{animation:none}}
+#gmfb .rec .st{flex:1}
+#gmfb .rec.on .st{color:var(--danger);font-weight:var(--fw-semi)}
+#gmfb .rec.off .st{color:var(--warn)}
+#gmfb .rec .gh{min-height:44px;padding:0 var(--sp-2);color:var(--accent);font-weight:var(--fw-semi)}
+#gmfb .rec svg{width:20px;height:20px;flex:none}
+#gmfb .rec.off svg{color:var(--warn)}
+#gmfb .bar.one{grid-template-columns:1fr}
+#gmfb .bar button{min-height:var(--tap-log,64px);display:flex;align-items:center;justify-content:center;gap:8px}
+#gmfb textarea.live{border:2px solid var(--danger)}
+#gmfb .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #gmfb .lvl{height:8px;border-radius:4px;background:var(--surface-2);overflow:hidden}
 #gmfb .lvl i{display:block;height:100%;width:0;background:var(--success)}
 #gmfb textarea{flex:1;min-height:120px;width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--sp-3);font:inherit;font-size:19px;line-height:1.4;resize:none}
@@ -64,6 +79,10 @@ min-height:40px;padding:8px 16px;background:var(--surface-3);color:var(--text);b
 
 const SVG = {
   close: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  keyboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>',
+  alert: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18h.01"/></svg>',
   back: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
 };
 
@@ -184,97 +203,156 @@ async function realMic(stream) {
 // ---------- overlay ----------
 let S = null; // the open overlay's state
 
+const canRecord = () => pickType() !== null && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+const getMic = () => navigator.mediaDevices.getUserMedia({ audio: MIC_OPTS });
+
 function open({ state = {}, about = "" } = {}) {
   if (S) return;
+  // iOS needs the mic request inside the tap: call getUserMedia now, before building anything or awaiting.
+  const mic = canRecord() ? getMic() : null;
   if (!document.getElementById("gmfbcss")) document.head.append(el("style", { id: "gmfbcss" }, CSS));
-  const s = (S = { state, about, chunks: [], type: pickType(), edited: false, live: "", gen: 0, reachable: null });
-  const ta = el("textarea", { placeholder: "What should change? Type, or tap Record and talk.", "aria-label": "Your note", oninput: () => { s.edited = true; sync(); } });
+  const s = (S = { state, about, chunks: [], type: pickType(), edited: false, live: "", gen: 0, reachable: null, mode: mic ? "waiting" : "nomic", recMs: 0, auto: false });
+  const ta = el("textarea", { placeholder: "What should change? Talk, or type here.", "aria-label": "Your note", oninput: () => { s.edited = true; sync(); } });
   const kind = el("select", { "aria-label": "Note kind", onchange: () => { kind.className = kind.value === "ask" ? "ask" : ""; } },
     el("option", { value: "do" }, "Do this"), el("option", { value: "ask" }, "What do you think?"));
   const dot = el("span", { class: "dot" });
-  const status = el("span", {}, "");
+  const ico = el("span", { hidden: true });
+  const status = el("span", { class: "st" }, "");
+  const typeBtn = el("button", { class: "gh", onclick: () => typeInstead() }, el("span", { html: SVG.keyboard }), "Type instead");
   const lvl = el("div", { class: "lvl", hidden: true }, el("i"));
   const warn = el("div", { class: "warn" });
-  const recBtn = el("button", { class: "sec", onclick: () => (s.recording ? stopRec() : startRec()) }, "Record");
+  const hint = el("div", { class: "hint", hidden: true }, "Allow it in iOS Settings › Apps › Safari › Microphone.");
+  const recBtn = el("button", { class: "sec", onclick: () => leftButton() }, "Record");
   const send = el("button", { class: "pri", onclick: () => doSend(), disabled: true }, "Send");
+  const bar = el("div", { class: "bar" }, recBtn, send);
+  const sr = el("div", { class: "sr", "aria-live": "assertive" });
   const root = el("div", { id: "gmfb", role: "dialog", "aria-modal": "true", "aria-label": "Feedback" },
     el("div", { class: "hd" }, el("div", { class: "t" }, "Feedback"),
       el("button", { class: "sec", onclick: () => notesPanel() }, "My notes"),
       el("button", { class: "x", "aria-label": "Close", html: SVG.close, onclick: () => tryClose() })),
-    el("div", { class: "rec" }, dot, status), lvl, warn, ta,
+    el("div", { class: "rec" }, dot, ico, el("span", { class: "st", role: "status" }, status), typeBtn), hint, lvl, warn, ta,
     el("div", { class: "about" }, about ? `About: ${about}` : ""),
-    kind,
-    el("div", { class: "bar" }, recBtn, send));
+    kind, bar, sr);
   Object.assign(s, { root, ta, kind, dot, status, lvl, warn, recBtn, send });
   document.body.append(root);
   history.pushState({ gmfb: 1 }, "");
   window.addEventListener("popstate", onPop);
-  setTimeout(() => ta.focus(), 50);
-  // Is the Mac reachable (Whisper lives there)? Typing works either way.
-  if (s.type === null || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { recBtn.disabled = true; recBtn.textContent = "Record (no mic here)"; }
-  else http("GET", "/feedback/list", null, 3000).then((r) => { s.reachable = r.ok; }).catch(() => { s.reachable = false; }).then(() => {
-    if (S === s && !s.reachable && !s.recording) { recBtn.disabled = true; recBtn.textContent = "Record (needs the Mac)"; }
+  const onVis = () => { if (document.visibilityState === "hidden" && s.mode === "recording") stopRec(); };
+  document.addEventListener("visibilitychange", onVis);
+  s.cleanup = () => { document.removeEventListener("visibilitychange", onVis); clearInterval(s.ticker); };
+  s.ticker = setInterval(() => {
+    if (S !== s) return clearInterval(s.ticker);
+    if (s.mode === "recording" && R.shouldAutoStop(audioMs())) { s.auto = true; stopRec(); }
+    paint();
+  }, 250);
+  // Is the Mac reachable (Whisper lives there)? Recording works either way; without it the words come later.
+  http("GET", "/feedback/list", null, 3000).then((r) => { s.reachable = r.ok; }).catch(() => { s.reachable = false; }).then(() => {
+    if (S === s && !s.reachable) ta.placeholder = "Words appear after sending. You can also type.";
+    paint();
   });
-  sync();
+  if (mic) { sr.textContent = "Recording. Double-tap Stop or Send."; startRec(mic); }
+  else setTimeout(() => ta.focus(), 50);
+  paint();
 
-  function sync() { send.disabled = !(ta.value.trim() || s.chunks.length || s.recording); }
+  function audioMs() { return s.mode === "recording" ? Date.now() - s.started : s.blob ? s.recMs : 0; }
+  function sync() { send.disabled = !R.canSend({ text: ta.value, audioMs: audioMs() }); }
+  function paint() {
+    const m = s.mode;
+    status.textContent = R.statusText({ mode: m, ms: m === "recording" ? audioMs() : s.recMs, reachable: s.reachable !== false, auto: s.auto });
+    root.querySelector(".rec").className = "rec" + (m === "recording" ? " on" : m === "denied" ? " off" : "");
+    dot.hidden = !(m === "recording" || m === "waiting");
+    dot.classList.toggle("on", m === "recording");
+    ico.hidden = !(m === "typing" || m === "nomic" || m === "denied");
+    ico.innerHTML = m === "denied" ? SVG.alert : SVG.keyboard;
+    typeBtn.hidden = !(m === "recording" || m === "waiting");
+    hint.hidden = m !== "denied";
+    lvl.hidden = m !== "recording";
+    ta.classList.toggle("live", m === "recording");
+    const left = m === "recording" || m === "waiting" ? ["stop", "Stop"] : m === "recorded" ? ["mic", "Record again"] : ["mic", "Record"];
+    if (recBtn.dataset.l !== left[1]) { recBtn.replaceChildren(el("span", { html: SVG[left[0]] }), left[1]); recBtn.dataset.l = left[1]; }
+    recBtn.disabled = m === "waiting";
+    recBtn.hidden = m === "nomic";
+    bar.classList.toggle("one", m === "nomic");
+    sync();
+  }
 
-  async function startRec() {
+  function leftButton() {
+    if (s.mode === "recording") return stopRec();
+    if (s.mode === "waiting" || s.mode === "nomic") return;
+    // Record / Record again / retry after a denial: the click is the gesture; ask for the mic before any await.
+    startRec(getMic());
+  }
+
+  async function startRec(micPromise) {
     s.gen++;
     const gen = s.gen;
-    s.chunks = []; s.edited = !!ta.value.trim() && s.edited;
-    status.textContent = "Starting mic…";
+    s.chunks = []; s.blob = null; s.recMs = 0; s.auto = false; s.liveFor = 0;
+    s.mode = "waiting"; paint();
+    let stream;
     try {
-      const stream = await realMic(await navigator.mediaDevices.getUserMedia({ audio: MIC_OPTS }));
-      if (S !== s || gen !== s.gen) { stream.getTracks().forEach((t) => t.stop()); return; }
-      s.stream = stream;
-      let mr;
-      try { mr = s.type ? new MediaRecorder(stream, { mimeType: s.type }) : new MediaRecorder(stream); } catch (e) { mr = new MediaRecorder(stream); }
-      s.mr = mr;
-      mr.ondataavailable = (e) => { if (e.data && e.data.size && gen === s.gen) s.chunks.push(e.data); };
-      mr.start(500);
-      s.type = mr.mimeType || s.type || "audio/webm";
-      s.recording = true; s.started = Date.now();
-      dot.classList.add("on");
-      recBtn.textContent = "Stop";
-      lvl.hidden = false;
-      const label = (stream.getAudioTracks()[0] || {}).label || "";
-      meter(s, stream, label);
-      liveLoop(s, gen);
-      sync();
+      stream = await realMic(await micPromise);
     } catch (err) {
-      status.textContent = "Typing mode";
-      warn.textContent = `Mic unavailable (${(err && err.name) || "error"}). Type your note.`;
+      if (S !== s || gen !== s.gen) return;
+      s.mode = R.micError(err);
+      paint();
+      ta.focus();
+      return;
     }
+    if (S !== s || gen !== s.gen) { stream.getTracks().forEach((t) => t.stop()); return; }
+    s.stream = stream;
+    let mr;
+    try { mr = s.type ? new MediaRecorder(stream, { mimeType: s.type }) : new MediaRecorder(stream); } catch (e) {
+      try { mr = new MediaRecorder(stream); } catch (e2) { stream.getTracks().forEach((t) => t.stop()); s.mode = "nomic"; paint(); ta.focus(); return; }
+    }
+    s.mr = mr;
+    mr.ondataavailable = (e) => { if (e.data && e.data.size && gen === s.gen) s.chunks.push(e.data); };
+    mr.start(500);
+    s.type = mr.mimeType || s.type || "audio/webm";
+    s.recording = true; s.started = Date.now();
+    s.mode = "recording";
+    const label = (stream.getAudioTracks()[0] || {}).label || "";
+    meter(s, stream, label);
+    liveLoop(s, gen);
+    paint();
   }
 
   function stopRec() {
     if (!s.mr) return Promise.resolve(null);
     if (s.stopped) return s.stopped;
+    s.recMs = Date.now() - s.started;
+    s.mode = "recorded";
+    s.recording = false;
+    paint();
     s.stopped = new Promise((res) => {
       const t = setTimeout(res, 3000);
       s.mr.onstop = () => { clearTimeout(t); res(); };
       try { s.mr.stop(); } catch (e) { clearTimeout(t); res(); }
     }).then(() => {
       if (s.stream) s.stream.getTracks().forEach((t) => t.stop());
-      s.recording = false;
-      dot.classList.remove("on");
-      lvl.hidden = true;
-      recBtn.textContent = "Record";
-      status.textContent = s.chunks.length ? "Recorded" : "";
       return s.chunks.length ? new Blob(s.chunks, { type: s.type }) : null;
     });
-    return s.stopped.then((b) => { s.blob = b; s.stopped = null; s.mr = null; sync(); if (b) catchUp(s); return b; });
+    return s.stopped.then((b) => { s.blob = b; s.stopped = null; s.mr = null; paint(); if (b) catchUp(s); return b; });
+  }
+
+  function typeInstead() {
+    s.gen++;
+    if (s.mr) { try { s.mr.stop(); } catch (e) { /* ignore */ } s.mr = null; }
+    if (s.stream) s.stream.getTracks().forEach((t) => t.stop());
+    s.recording = false; s.chunks = []; s.blob = null; s.recMs = 0; s.stopped = null;
+    s.mode = "typing";
+    paint();
+    ta.focus();
   }
 
   async function doSend() {
-    const wasRecording = s.recording;
-    const caughtUp = s.liveFor === s.chunks.length && !wasRecording;
+    const wasRecording = s.mode === "recording";
     const note = ta.value.trim();
     const k = kind.value;
     const edited = s.edited;
+    const blobP = wasRecording ? stopRec() : Promise.resolve(s.blob);
+    const caughtUp = !wasRecording && s.liveFor === s.chunks.length && !!s.chunks.length;
     closeNow();
-    const blob = wasRecording ? await stopRec() : s.blob;
+    const blob = await blobP;
     toast(blob && !note ? "Transcribing…" : "Sending…", 20000);
     const body = { note, kind: k, version: APP_VERSION, screen: state.route || location.hash, state };
     if (blob) {
@@ -288,11 +366,11 @@ function open({ state = {}, about = "" } = {}) {
   }
 
   function tryClose() {
-    if (!ta.value.trim() && !s.chunks.length) return closeNow();
+    if (R.closeAction({ text: ta.value, audioMs: audioMs() }) === "close") return closeNow();
     const d = el("div", { class: "dlg" }, el("div", { role: "dialog", "aria-label": "Discard this note?" },
       el("div", { class: "t" }, "Discard this note?"),
       el("button", { class: "danger", onclick: () => closeNow() }, "Discard"),
-      el("button", { class: "sec", onclick: () => d.remove() }, "Keep writing")));
+      el("button", { class: "sec", onclick: () => d.remove() }, s.mode === "recording" ? "Keep recording" : "Keep writing")));
     root.append(d);
   }
 
@@ -306,6 +384,7 @@ function closeNow(fromPop = false) {
   if (!s) return;
   S = null;
   s.gen++;
+  if (s.cleanup) s.cleanup();
   if (s.recording && s.mr) { try { s.mr.stop(); } catch (e) { /* ignore */ } }
   if (s.stream) s.stream.getTracks().forEach((t) => t.stop());
   if (s.raf) cancelAnimationFrame(s.raf);
@@ -332,8 +411,6 @@ function meter(s, stream, label) {
       for (const v of buf) peak = Math.max(peak, Math.abs(v - 128));
       bar.style.width = `${Math.min(100, (peak / 128) * 160)}%`;
       if (peak > 2) silentSince = Date.now();
-      const secs = Math.floor((Date.now() - s.started) / 1000);
-      s.status.textContent = `Recording… ${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}${label ? "  ·  " + label : ""}`;
       s.warn.textContent = Date.now() - silentSince > SILENT_MS ? "No sound from this mic. Check the input, or type." : "";
       s.raf = requestAnimationFrame(loop);
     };

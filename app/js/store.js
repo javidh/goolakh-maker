@@ -2,22 +2,30 @@
 // The whole state is one JSON document under one key. Schema version + migrations live here; pure apart from the
 // backends, which take the browser objects as arguments so node tests can pass fakes.
 //
-// State (schema 2; weights in lb, D-008): { schema, createdAt, sessions: [Session (log.js)], activeSessionId (unfinished session | null),
+// State (schema 3; weights in lb, D-008; places D-010): { schema, createdAt, sessions: [Session (log.js)],
+//   activeSessionId (unfinished session | null), places: [Place (places.js)] (>= 1), currentPlaceId,
 //   settings: null (first run -> #/welcome) | { units, theme, sound, vibrate, wake, createdAt, installHintShown,
-//             persist, lastBackupAt, backupNagAt, swaps: { plannedId: chosenId } } }
+//             persist, lastBackupAt, backupNagAt } }
 
 import { KG_PER_LB } from "./format.js";
 
-export const SCHEMA = 2; // 2 (D-008): set weights in lb
+export const SCHEMA = 3; // 2 (D-008): set weights in lb; 3 (D-010): places, session kind
 const KEY = "goolakh-state";
 
+/** "Full gym": every item (ticked/seen null), the place a fresh install and the migration start with (D-010). */
+export function fullGym(now = new Date(), overrides = {}) {
+  const t = now.toISOString();
+  return { id: "full-gym", name: "Full gym", ticked: null, seen: null, overrides: { ...overrides }, createdAt: t, updatedAt: t, lastUsedAt: t };
+}
+
 export function emptyState(now = new Date()) {
-  return { schema: SCHEMA, createdAt: now.toISOString(), sessions: [], activeSessionId: null, settings: null };
+  const gym = fullGym(now);
+  return { schema: SCHEMA, createdAt: now.toISOString(), sessions: [], activeSessionId: null, settings: null, places: [gym], currentPlaceId: gym.id };
 }
 
 export const DEFAULT_SETTINGS = {
   units: "lb", theme: "dark", sound: true, vibrate: true, wake: true, createdAt: null,
-  installHintShown: false, persist: null, lastBackupAt: null, backupNagAt: null, swaps: {},
+  installHintShown: false, persist: null, lastBackupAt: null, backupNagAt: null,
 };
 
 /** Merge a settings patch over the current settings (or the defaults on first save). */
@@ -36,6 +44,16 @@ const migrations = {
     sessions: d.sessions.map((s) => ({ ...s, entries: (s.entries || []).map((e) => ({ ...e,
       sets: (e.sets || []).map((x) => ({ ...x, weight: typeof x.weight === "number" ? x.weight / KG_PER_LB : x.weight })) })) })),
   }),
+  // 2 -> 3 (D-010): "Full gym" (every item, current) holds the old global swaps as its overrides; sessions get a kind.
+  2: (d) => {
+    const { swaps, ...settings } = d.settings || {};
+    const gym = fullGym(new Date(), swaps && typeof swaps === "object" ? swaps : {});
+    return {
+      ...d, schema: 3, settings: d.settings ? settings : null, places: [gym], currentPlaceId: gym.id,
+      sessions: d.sessions.map((s) => ({ ...s, kind: s.kind || "plan",
+        entries: (s.entries || []).map((e) => ({ ...e, how: e.how || (e.exerciseId === e.plannedId ? "planned" : "swap") })) })),
+    };
+  },
 };
 
 export class NewerDataError extends Error {}
@@ -57,6 +75,11 @@ export function validateState(s) {
   if (!s || typeof s !== "object") return ["not an object"];
   if (s.schema !== SCHEMA) bad.push(`schema ${s.schema}`);
   if (s.settings !== null && (typeof s.settings !== "object" || Array.isArray(s.settings))) bad.push("settings");
+  if (!Array.isArray(s.places) || !s.places.length) bad.push("no places");
+  else {
+    if (s.places.some((p) => !p || typeof p.id !== "string" || typeof p.name !== "string" || !p.overrides || typeof p.overrides !== "object")) bad.push("place fields");
+    if (!s.places.some((p) => p && p.id === s.currentPlaceId)) bad.push("current place missing");
+  }
   if (!Array.isArray(s.sessions)) return [...bad, "sessions not a list"];
   const ids = new Set();
   s.sessions.forEach((x, i) => {
@@ -64,7 +87,7 @@ export function validateState(s) {
     if (!x || typeof x.id !== "string" || !x.id) return bad.push(`${at} id`);
     if (ids.has(x.id)) bad.push(`${at} duplicate id`);
     ids.add(x.id);
-    if (typeof x.workoutId !== "string") bad.push(`${at} workoutId`);
+    if (x.kind === "free" ? x.workoutId !== null : typeof x.workoutId !== "string") bad.push(`${at} workoutId`);
     if (typeof x.startedAt !== "string" || isNaN(Date.parse(x.startedAt))) bad.push(`${at} startedAt`);
     if (!Array.isArray(x.entries)) return bad.push(`${at} entries`);
     x.entries.forEach((e, j) => {
@@ -170,4 +193,40 @@ export function putSession(state, session) {
 
 export function deleteSession(state, id) {
   return { ...state, sessions: state.sessions.filter((x) => x.id !== id), activeSessionId: state.activeSessionId === id ? null : state.activeSessionId };
+}
+
+// ---- places (D-010; place logic in places.js)
+
+export const currentPlace = (s) => s.places.find((p) => p.id === s.currentPlaceId) || s.places[0];
+export const placeById = (s, id) => s.places.find((p) => p.id === id) || null;
+
+/** Insert or replace a place (does not change the current place). */
+export function putPlace(state, place) {
+  const i = state.places.findIndex((p) => p.id === place.id);
+  return { ...state, places: i < 0 ? [...state.places, place] : state.places.map((p, j) => (j === i ? place : p)) };
+}
+
+export function setCurrentPlace(state, id, now = Date.now()) {
+  if (!placeById(state, id)) return state;
+  const t = new Date(now).toISOString();
+  return { ...state, currentPlaceId: id, places: state.places.map((p) => (p.id === id ? { ...p, lastUsedAt: t } : p)) };
+}
+
+/** Delete a place; never the last one. Deleting the current one makes the most recently used remaining one current. */
+export function removePlace(state, id) {
+  if (state.places.length < 2 || !placeById(state, id)) return state;
+  const places = state.places.filter((p) => p.id !== id);
+  const cur = state.currentPlaceId !== id ? state.currentPlaceId
+    : places.slice().sort((a, b) => String(b.lastUsedAt || "").localeCompare(String(a.lastUsedAt || "")))[0].id;
+  return { ...state, places, currentPlaceId: cur };
+}
+
+/** Set (chosenId) or clear (null, "Back to auto") a place's override for a planned exercise. */
+export function setOverride(state, placeId, plannedId, chosenId) {
+  return { ...state, places: state.places.map((p) => {
+    if (p.id !== placeId) return p;
+    const overrides = { ...p.overrides };
+    if (chosenId) overrides[plannedId] = chosenId; else delete overrides[plannedId];
+    return { ...p, overrides };
+  }) };
 }

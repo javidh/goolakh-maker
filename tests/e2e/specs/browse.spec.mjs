@@ -9,6 +9,8 @@ test("Today: ring, streak, dots, next-up card with body map and exercise tiles, 
   await seed(page, { sessions: [session("a", day(1))] });
   await expect(tabs(page).getByRole("link")).toHaveText(["Today", "History", "Progress", "Plan"]);
   await expect(page.getByRole("img", { name: "Week 1 of 2 · Learn" })).toBeVisible();
+  await expect(page.getByText("Learn", { exact: true })).toHaveCount(0); // no phase chip on Today (D-013)
+  await expect(page.getByTestId("next-up").getByText("NEXT UP")).toBeVisible();
   await expect(page.getByRole("img", { name: /week streak|streak starts/ })).toBeVisible();
   const card = page.getByTestId("next-up");
   await expect(card.getByRole("img", { name: /^Works quads, glutes and abs/ })).toBeVisible();

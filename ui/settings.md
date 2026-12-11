@@ -12,6 +12,9 @@ Pushed from the Today gear. Top bar: back, title "Settings", feedback. Inset-gro
  │ Vibrate when rest ends          [on] │ toggle, default on; see below
  │ Keep screen awake               [on] │ toggle, default on (Wake Lock during workouts)
 
+ PLACES
+ │ [place] Places              2     › │ → #/places (places.md); value = count; --warn chip "1 new" if any place has unseen equipment
+
  YOUR DATA
  │ [shield] Storage    Protected        │ status row, see below
  │ Last backup         18 days ago      │ --warn when > 14 days or never (with ≥ 3 sessions)
@@ -49,7 +52,7 @@ From `navigator.storage.persisted()` at screen open:
 
 ## Email backup
 
-1. Build `goolakh-backup-YYYY-MM-DD.json` (all sessions, settings, swap preferences; app version and export time in the file).
+1. Build `goolakh-backup-YYYY-MM-DD.json` (all sessions, settings, places with their overrides and the current place (D-010); app version and export time in the file).
 2. If `navigator.canShare({files:[file]})` → `navigator.share({files:[file], title: "Goolakh Maker backup", text: "Goolakh Maker backup from 7 Dec 2026. Open the app, Settings, Restore from file."})`. The iOS share sheet offers Mail, Files, AirDrop.
 3. Else (desktop, older browsers) → download the file, then open `mailto:?subject=Goolakh%20Maker%20backup%207%20Dec%202026&body=...` whose body says "Attach the file goolakh-backup-2026-12-07.json from your Downloads." and a toast "Backup saved to Downloads".
 4. On a successful share (promise resolves) or download, store "Last backup" = now. A user-cancelled share (AbortError) changes nothing, no toast.
@@ -71,4 +74,4 @@ From `navigator.storage.persisted()` at screen open:
 
 ## Reset everything
 
-Dialog: "Reset everything?" / "Deletes all workouts, notes and settings on this phone. Email a backup first if you might want them." / Secondary "Email backup first" (runs backup, keeps dialog open after) / Danger "Delete everything" / "Cancel". After delete → `#/welcome`. Feedback queue is not deleted (it belongs to the feedback module).
+Dialog: "Reset everything?" / "Deletes all workouts, notes and settings on this phone. Email a backup first if you might want them." / Secondary "Email backup first" (runs backup, keeps dialog open after) / Danger "Delete everything" / "Cancel". Deletes places too; the next start recreates "Full gym". After delete → `#/welcome`. Feedback queue is not deleted (it belongs to the feedback module).

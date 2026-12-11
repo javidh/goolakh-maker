@@ -11,14 +11,17 @@ import { ROOT } from "./helpers.mjs";
 const SRC = readFileSync(join(ROOT, "app/sw.js"), "utf8");
 const CLIP = new Uint8Array(Array.from({ length: 1000 }, (_, i) => i % 251));
 
-function makeEnv({ online = true } = {}) {
-  const store = new Map(); // cacheName -> Map(key -> body)
+// server: the clip files the network has now ({ version, validators }); a re-render bumps version, same names.
+// store: pass an earlier env's store to simulate the worker restarting (the cache outlives the worker).
+function makeEnv({ online = true, store = new Map(), server = { version: 1, validators: true } } = {}) {
   const listeners = {};
   const fetched = [];
+  const inits = []; // [url, init] for every fetch
+  const waits = []; // background work the worker asked to keep it alive for (e.waitUntil)
   const res = (body, ok = true) => ({ ok, status: ok ? 200 : 404, body, clone() { return res(body, ok); } });
   const env = {
     online,
-    store, fetched,
+    store, fetched, inits, server,
     self: {
       location: { href: "https://javidh.github.io/goolakh-maker/sw.js", origin: "https://javidh.github.io" },
       addEventListener: (t, fn) => { listeners[t] = fn; },
@@ -36,10 +39,17 @@ function makeEnv({ online = true } = {}) {
     },
     fetch: async (url, init = {}) => {
       fetched.push(String(url));
+      inits.push([String(url), init]);
       if (!env.online) throw new TypeError("offline");
       if (/\/anim\/.+\.(mp4|jpg)$/.test(String(url))) {
-        if (init.headers && (init.headers.Range || init.headers.range)) throw new Error("SW must fetch clips whole");
-        return new Response(CLIP, { status: 200, headers: { "Content-Type": String(url).endsWith(".mp4") ? "video/mp4" : "image/jpeg" } });
+        const h = new Headers(init.headers || {});
+        if (h.get("range")) throw new Error("SW must fetch clips whole");
+        const v = env.server.version;
+        const etag = `"v${v}"`, lm = new Date(Date.UTC(2026, 11, v)).toUTCString();
+        const val = env.server.validators ? { ETag: etag, "Last-Modified": lm } : {};
+        if (env.server.validators && h.get("if-none-match") === etag) return new Response(null, { status: 304, headers: val });
+        const body = CLIP.map((b) => (b + v - 1) % 256); // first byte tells the version: v1 -> 0, v2 -> 1
+        return new Response(body, { status: 200, headers: { "Content-Type": String(url).endsWith(".mp4") ? "video/mp4" : "image/jpeg", ...val } });
       }
       return res("net:" + url);
     },
@@ -51,10 +61,12 @@ function makeEnv({ online = true } = {}) {
   env.ctx = ctx;
   env.fire = async (type, ev) => {
     let p;
-    const e = { ...ev, waitUntil: (x) => { p = x; }, respondWith: (x) => { p = x; } };
+    let responded = false;
+    const e = { ...ev, waitUntil: (x) => { waits.push(x); if (!responded) p = x; }, respondWith: (x) => { responded = true; p = x; } };
     listeners[type](e);
     return p === undefined ? undefined : await p;
   };
+  env.settle = async () => { while (waits.length) await waits.shift(); };
   env.get = (path, mode = "cors", headers = {}) => env.fire("fetch", { request: { method: "GET", url: "https://javidh.github.io/goolakh-maker/" + path, mode, headers: new Headers(headers) } });
   return env;
 }
@@ -63,6 +75,13 @@ test("sw VERSION matches APP_VERSION (bump both together)", () => {
   const m = SRC.match(/VERSION = "([^"]+)"/);
   assert.ok(m, "sw.js has VERSION");
   assert.equal(m[1], APP_VERSION);
+});
+
+test("every JS module in app/js is precached (the gym has no signal)", async () => {
+  const { readdirSync } = await import("node:fs");
+  const env = makeEnv();
+  const walk = (d) => readdirSync(join(ROOT, "app", d), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith(".js") ? [`${d}/${e.name}`] : []));
+  for (const f of walk("js")) assert.ok(env.ctx.CORE.includes(f), `${f} not in CORE`);
 });
 
 test("every CORE file exists in app/ (plan.json is generated)", () => {
@@ -149,4 +168,71 @@ test("anim/manifest.json stays network-first (a new render shows up)", async () 
   await env.get("anim/manifest.json");
   await env.get("anim/manifest.json");
   assert.equal(env.fetched.filter((u) => u.endsWith("anim/manifest.json")).length, 2);
+});
+
+// Re-rendered clips keep their file names (anim/out, 2026-12-09), so a cache-first copy would be kept forever.
+// Stale-while-revalidate: the cached copy answers at once (offline gym), then the worker revalidates it in the
+// background with the stored ETag (a 304 when unchanged) and replaces it when changed: the next view is new.
+const first = async (r) => new Uint8Array(await r.arrayBuffer())[0];
+
+test("updated clip: served stale once, revalidated in the background, the next view shows the new clip", async () => {
+  const a = makeEnv();
+  assert.equal(await first(await a.get("anim/goblet-squat.mp4")), 0, "v1 cached");
+  await a.settle();
+  const b = makeEnv({ store: a.store, server: { version: 2, validators: true } }); // later: new render, new worker
+  const stale = await b.get("anim/goblet-squat.mp4", "cors", { Range: "bytes=0-99" });
+  assert.equal(stale.status, 206);
+  assert.equal(await first(stale), 0, "answers from the cache without waiting for the network");
+  await b.settle();
+  const [, init] = b.inits.find(([u]) => u.endsWith("anim/goblet-squat.mp4"));
+  assert.equal(new Headers(init.headers).get("if-none-match"), '"v1"', "conditional request with the cached ETag");
+  assert.equal(await first(await b.get("anim/goblet-squat.mp4")), 1, "next view: the new clip");
+});
+
+test("unchanged clip: the revalidation is a 304 and the cached copy stays", async () => {
+  const a = makeEnv();
+  await a.get("anim/goblet-squat.jpg");
+  await a.settle();
+  const b = makeEnv({ store: a.store });
+  assert.equal(await first(await b.get("anim/goblet-squat.jpg")), 0);
+  await b.settle();
+  assert.equal(b.fetched.length, 1, "one conditional request");
+  const hit = await b.get("anim/goblet-squat.jpg");
+  assert.equal(hit.status, 200);
+  assert.equal(hit.headers.get("ETag"), '"v1"');
+  assert.equal(b.fetched.length, 1, "revalidated at most once per worker lifetime (iOS sends many range requests)");
+});
+
+test("cached clip without validators (cached before they were sent) is refetched whole once", async () => {
+  const a = makeEnv({ server: { version: 1, validators: false } });
+  await a.get("anim/goblet-squat.mp4");
+  await a.settle();
+  const b = makeEnv({ store: a.store, server: { version: 2, validators: true } });
+  assert.equal(await first(await b.get("anim/goblet-squat.mp4")), 0);
+  await b.settle();
+  assert.equal(await first(await b.get("anim/goblet-squat.mp4")), 1);
+});
+
+test("offline: the cached clip still plays and the failed revalidation keeps it", async () => {
+  const a = makeEnv();
+  await a.get("anim/goblet-squat.mp4");
+  await a.settle();
+  const b = makeEnv({ store: a.store, online: false });
+  const r = await b.get("anim/goblet-squat.mp4", "cors", { Range: "bytes=900-" });
+  assert.equal(r.status, 206);
+  await b.settle();
+  b.online = true; b.server.version = 2;
+  const again = makeEnv({ store: a.store, online: false });
+  assert.equal(await first(await again.get("anim/goblet-squat.mp4")), 0, "cache entry untouched by the failed check");
+});
+
+test("a failed revalidation (404/500) keeps the cached clip", async () => {
+  const a = makeEnv();
+  await a.get("anim/goblet-squat.mp4");
+  await a.settle();
+  const b = makeEnv({ store: a.store });
+  b.fetch = async () => new Response("gone", { status: 404 });
+  await b.get("anim/goblet-squat.mp4");
+  await b.settle();
+  assert.equal(await first(await makeEnv({ store: a.store, online: false }).get("anim/goblet-squat.mp4")), 0);
 });

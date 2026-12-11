@@ -72,3 +72,14 @@ test("dates: daysBetween is DST-safe; dayKey is local; doneOn", () => {
   assert.deepEqual(doneOn([s], "2026-01-05").map((x) => x.id), ["1"]);
   assert.deepEqual(doneOn([s], "2026-01-06"), []);
 });
+
+// D-010: free-style sessions never count toward program week, phase or rotation; they do count as completed sessions.
+test("free-style sessions don't advance the program (next workout, week, progress)", () => {
+  const p = phasesFixture();
+  const free = (i) => ({ ...done("f" + i, null, new Date(Date.UTC(2026, 1, 1 + i, 10)).toISOString(), [[{ weight: 10, reps: 8 }]]), kind: "free" });
+  const sessions = [...many(2), free(1), free(2), free(3)];
+  assert.equal(position(p, sessions).completed, 2);
+  assert.equal(position(p, sessions).week, 1);
+  assert.equal(nextWorkoutId(p, sessions), nextWorkoutId(p, many(2)));
+  assert.equal(completed(sessions).length, 5, "they are still completed sessions (streak, dots, PRs)");
+});

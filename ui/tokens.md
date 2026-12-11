@@ -48,6 +48,8 @@ Units: `px` in CSS = points on iPhone. "pt" in the specs means CSS px.
   --muscle-base:         #252930;  /* head, hands, knees, shins, feet, pelvis */
   --muscle-line:         #4A525D;  /* 0.8px outline that draws the silhouette */
   --clip-bg:             #20242B;  /* = --surface-2; the animator's background, so clips sit flush in the player */
+  --clip-figure-base:    #6B727C;  /* clips only (anim/look.gd): non-muscle parts of the lighter clip figure */
+  --clip-figure-neutral: #78808B;  /* clips only (anim/look.gd): muscles not worked; the body map keeps --muscle-neutral/--muscle-base */
   --chart-line:    var(--accent);
   --chart-grid:    #262B32;
 
@@ -107,6 +109,7 @@ Units: `px` in CSS = points on iPhone. "pt" in the specs means CSS px.
   --ease-out:  cubic-bezier(.2,.8,.2,1);
   --ease-in:   cubic-bezier(.4,0,1,1);
   --press-scale: .97;   /* transform on :active for buttons */
+  --live-pulse: 1600ms;  /* live dot (README "Modes", D-013): opacity 1 -> .35 -> 1, ease-in-out, infinite */
 }
 
 /* Light theme: only when the user picks Light in Settings (html[data-theme="light"]),
@@ -133,7 +136,7 @@ html[data-theme="light"] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --press-scale: 1; }
+  :root { --dur-fast: 0ms; --dur-base: 0ms; --dur-slow: 0ms; --press-scale: 1; --live-pulse: 0ms; } /* 0 = static dot */
 }
 
 /* Compact phones (375x667 and landscape): shrink set-logging controls only. */
@@ -155,14 +158,15 @@ html[data-theme="light"] {
 ## Icons
 
 Inline SVG, 24×24 viewBox, `stroke: currentColor; stroke-width: var(--icon-stroke); fill: none; stroke-linecap: round; stroke-linejoin: round`. No icon font, no emoji as icons. Needed set (names used in the specs):
-`today` (calendar with dot), `history` (clock with arrow), `progress` (rising line), `plan` (list with checks), `settings` (gear), `feedback` (speech bubble with dot), `close` (×), `back` (chevron left), `more` (three dots horizontal), `minus`, `plus`, `check`, `play`, `pause`, `skip` (forward to bar), `swap` (two arrows), `info` (i in circle), `note` (pencil on lines), `trash`, `edit` (pencil), `flame` (streak), `trophy` (PR), `mic`, `stop` (square), `sound-on`, `sound-off`, `share`, `upload`, `shield` (storage protected), `alert` (triangle), `clock` (duration, rest), `sets` (three stacked bars), `weight` (plate), `arrow-up`, `arrow-down`, `arrow-flat`, `chevron-down`.
+`today` (calendar with dot), `history` (clock with arrow), `progress` (rising line), `plan` (list with checks), `settings` (gear), `feedback` (speech bubble with dot), `close` (×), `back` (chevron left), `more` (three dots horizontal), `minus`, `plus`, `check`, `play`, `pause`, `skip` (forward to bar), `swap` (two arrows), `info` (i in circle), `note` (pencil on lines), `trash`, `edit` (pencil), `flame` (streak), `trophy` (PR), `mic`, `stop` (square), `sound-on`, `sound-off`, `share`, `upload`, `shield` (storage protected), `alert` (triangle), `clock` (duration, rest), `sets` (three stacked bars), `weight` (plate), `arrow-up`, `arrow-down`, `arrow-flat`, `chevron-down`, `place` (map pin, D-010), `search` (magnifier, D-010), `free-style` (compass: circle with a diamond needle, D-013), `keyboard` (rounded rect with 3 key dots and a space bar, D-013).
 
 Equipment icons (D-008, one per plan `equipment` value, same stroke style): `eq-barbell` (bar with two plates each side), `eq-dumbbell` (short bar, one block each end), `eq-machine` (weight stack: 4 stacked rects with a pin), `eq-cable` (pulley circle with a line down to a handle), `eq-bodyweight` (standing figure), `eq-kettlebell` (bell with handle loop), `eq-bench` (flat bench side view), `eq-other` (circle with three dots). Each has an accessible label equal to the equipment word ("Dumbbell").
 
 ## Muscle colours: why these values
 
-Checked with the Machado CVD matrices (protan, deutan, tritan) on `--clip-bg`: primary vs secondary ≥ 2.0:1 and secondary vs neutral ≥ 2.0:1 in normal vision and all three simulations, so the difference is carried by **brightness**, not hue. Primary also gets a light edge (`--muscle-primary-edge`) in the body map and a bloom in clips, a second cue that survives greyscale. Light theme reverses the brightness (more ink = more work): primary vs secondary ≥ 2.5:1 in all simulations.
-- The animator renders clips with exactly `--muscle-primary` (emissive glow), `--muscle-secondary` (flat, no glow), `--muscle-neutral` for other muscles, `--muscle-base` for non-muscle parts, on `--clip-bg`. Colours never change within a clip.
+**Body map** (in-app SVG): checked with the Machado CVD matrices (protan, deutan, tritan) on `--clip-bg`: primary vs secondary ≥ 2.0:1 and secondary vs `--muscle-neutral` ≥ 2.0:1 in normal vision and all three simulations, so the difference is carried by **brightness**, not hue. Primary also gets a light edge (`--muscle-primary-edge`) in the body map and a bloom in clips, a second cue that survives greyscale. Light theme reverses the brightness (more ink = more work): primary vs secondary ≥ 2.5:1 in all simulations.
+- ~~The animator renders clips with exactly `--muscle-primary` (emissive glow), `--muscle-secondary` (flat, no glow), `--muscle-neutral` for other muscles, `--muscle-base` for non-muscle parts, on `--clip-bg`.~~ Changed 2026-12-09 (animator lightened the clip figure): clips use exactly `--muscle-primary` (emissive glow), `--muscle-secondary` (flat, no glow), `--clip-figure-neutral` for other muscles, `--clip-figure-base` for non-muscle parts, on `--clip-bg`. Colours never change within a clip.
+- **Clip rule** (replaces the 2:1 brightness rule for clips only): primary is the brightest muscle colour, 1.71:1 above `--clip-figure-neutral`, plus the emissive glow and bloom as a second cue that survives greyscale. Secondary is **not** separated by brightness (it is 1.34:1 darker than `--clip-figure-neutral`); it is told apart by **hue**: warm ember brown against the cool grey figure. Muscle names stay readable without colour in the How-to sheet chips and the body map next to the clip, which keep the brightness rule above.
 - Rejected: red/green (main/helper) pairs (fail for ~8% of men); hue-only pairs at equal brightness; reusing `--accent` (saffron means "tap me / current set" everywhere else); `--pr` purple (reserved for records).
 
 ## Brand mark

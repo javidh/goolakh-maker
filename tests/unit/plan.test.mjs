@@ -14,8 +14,11 @@ const contractSays = (plan) => {
   try { execFileSync("node", [join(ROOT, "contract/validate.mjs"), f], { stdio: "pipe" }); return true; } catch { return false; }
 };
 
+const places = () => loadJSON("contract/fixtures/plan.places.json");
+
 test("fixtures are valid", () => {
   assert.deepEqual(validatePlan(fixture()), []);
+  assert.deepEqual(validatePlan(places()), [], "minor 1 (D-011)");
   assert.deepEqual(validatePlan(phasesFixture()), []);
 });
 
@@ -71,4 +74,43 @@ test("lookups", () => {
   assert.equal(exerciseById(p, "plank").name, "Plank");
   assert.equal(workoutById(p, "A").name, "Workout A");
   assert.equal(exerciseById(p, "nope"), null);
+});
+
+// D-011 minor 1: the app mirrors contract/validate.mjs for places and free style.
+const minorBreakers = {
+  "minor not an integer": (p) => { p.minor = 1.5; },
+  "minor 0 with equipmentItems": (p) => { p.minor = 0; },
+  "equipmentItems missing": (p) => { delete p.equipmentItems; },
+  "item icon not a category": (p) => { p.equipmentItems[0].icon = "rope"; },
+  "implies unknown item": (p) => { p.equipmentItems[0].implies = ["ghost"]; },
+  "muscle in two groups": (p) => { p.muscleGroups[1].muscles.push("quads"); },
+  "muscle in no group": (p) => { p.muscleGroups[2].muscles = ["abs"]; },
+  "group without recoveryHours": (p) => { delete p.muscleGroups[0].recoveryHours; },
+  "freestyle.exercisesPerGroup reversed": (p) => { p.freestyle.exercisesPerGroup = [3, 2]; },
+  "needs unknown item": (p) => { p.exercises[0].needs = ["ghost"]; },
+  "any-of with one id": (p) => { p.exercises[0].needs = [["dumbbells"]]; },
+  "alternatives not ending in bodyweight": (p) => { p.exercises[0].alternatives = ["leg-press"]; },
+  "alternative works none of its primary": (p) => { p.exercises[0].alternatives = ["push-up", "bodyweight-squat"]; },
+  "alternatives include itself": (p) => { p.exercises[0].alternatives = ["goblet-squat", "bodyweight-squat"]; },
+  "bad defaults": (p) => { p.exercises[0].defaults.reps = [12, 8]; },
+  "level 4": (p) => { p.exercises[0].level = 4; },
+  "kind unknown": (p) => { p.exercises[0].kind = "mixed"; },
+  "aliases not a list": (p) => { p.exercises[0].aliases = "squat"; },
+  "start missing": (p) => { delete p.exercises[0].start; },
+  "group without a bodyweight exercise": (p) => { p.exercises.find((e) => e.id === "plank").needs = ["bench"]; p.exercises.find((e) => e.id === "dead-bug").needs = ["bench"]; },
+};
+for (const [name, br] of Object.entries(minorBreakers)) {
+  test(`invalid minor 1: ${name} (agrees with contract/validate.mjs)`, () => {
+    const p = places();
+    br(p);
+    assert.ok(validatePlan(p).length > 0, "app validator must reject");
+    assert.equal(contractSays(p), false, "contract validator must reject too");
+  });
+}
+
+test("a minor-0 plan with minor-1 exercise fields is rejected by both", () => {
+  const p = fixture();
+  p.exercises[0].needs = [];
+  assert.ok(validatePlan(p).length > 0);
+  assert.equal(contractSays(p), false);
 });

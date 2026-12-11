@@ -8,6 +8,7 @@ import { sessionVolume, sessionPRs, activityGrid } from "../stats.js";
 import { workoutMuscles } from "../muscles.js";
 import * as L from "../log.js";
 import { exerciseById } from "../plan.js";
+import { sessionGroup, groupName } from "../freestyle.js";
 import { fmtDayNum, fmtDay, fmtDateLong, fmtMonth, fmtShort, fmtTime, fmtDuration, fmtThousands, toDisplay, fromDisplay, unitLabel, fmtWeight, weightStep, fmtNum } from "../format.js";
 import { startWorkout } from "./welcome.js";
 
@@ -32,7 +33,7 @@ function list(ctx) {
     groups[groups.length - 1].append(h("a.row.hrow", { href: `#/history/${encodeURIComponent(s.id)}`, "data-testid": "history-row" },
       h("span.d.num", fmtDayNum(s.startedAt)),
       ctx.plan ? bodyMap(sessionMuscles(ctx, s), "xs") : null,
-      h("div.main", h("div", ctx.workoutName(s.workoutId)), sessionMeta(s, units, prs, false)),
+      h("div.main", h("div", listName(ctx, s)), sessionMeta(s, units, prs, false)),
       h("span.chev", icon("chevron"))));
   }
   const more = done.length > ui.limit ? h("button.btn.ghost", { onclick: () => { ui.limit += 50; ctx.render(); } }, "Show more") : null;
@@ -42,6 +43,13 @@ function list(ctx) {
     : [emptyState("history", "No workouts yet", "Your sessions will show up here.",
       !active && ctx.plan ? h("button.btn.pri.inline", { onclick: () => startWorkout(ctx) }, `Start ${ctx.workoutName(nextWorkoutId(ctx.plan, ctx.state.sessions))}`) : null)];
   return { nodes: [bar, h("div.screen", h("h1.h1", { "data-large-title": "1" }, "History"), ...body)], tab: "history" };
+}
+
+/** "Workout A", "Free style", or "Free style · Legs" when its exercises share one group (free-style.md). */
+function listName(ctx, s) {
+  if (s.kind !== "free") return ctx.workoutName(s.workoutId);
+  const g = ctx.plan ? sessionGroup(ctx.plan, s) : null;
+  return g ? [h("span", "Free style"), h("span.t2", ` · ${groupName(ctx.plan, g)}`)] : "Free style";
 }
 
 /** Muscles of the exercises a session actually did. */
@@ -60,6 +68,7 @@ function sessionMeta(s, units, prs, withStart) {
     { icon: "sets", text: String(sets), label: `${sets} sets` },
     vol ? { icon: "weight", text: fmtThousands(toDisplay(vol, units)), label: `Volume ${fmtThousands(toDisplay(vol, units))} ${unitLabel(units)}` } : null,
     prs ? { icon: "trophy", text: String(prs), label: `${prs} PR${prs > 1 ? "s" : ""}` } : null,
+    withStart && s.placeName ? { icon: "place", text: s.placeName, label: `Place: ${s.placeName}` } : null,
   ]);
 }
 
@@ -96,7 +105,11 @@ function detail(ctx, id) {
 
   const blocks = s.entries.map((e, i) => {
     const name = ctx.exerciseName(e.exerciseId);
-    const head = e.exerciseId !== e.plannedId ? `${name} (swapped from ${ctx.exerciseName(e.plannedId)})` : name;
+    const at = s.placeName ? ` at ${s.placeName}` : "";
+    const head = e.how === "nofit" ? `${ctx.exerciseName(e.plannedId)} · no fit`
+      : e.exerciseId === e.plannedId || e.how === "free" ? name
+      : e.how === "place" || e.how === "override" ? `${name} (for ${ctx.exerciseName(e.plannedId)}${at})`
+      : `${name} (swapped from ${ctx.exerciseName(e.plannedId)})`;
     const type = slotType(ctx, s, e);
     const rows = e.sets.map((set, k) => h("div.srow", editing ? { role: "button", tabindex: "0", "aria-label": `Edit set ${k + 1}: ${type === "time" ? `${set.seconds} s` : set.weight ? `${fmtWeight(set.weight, units)} × ${set.reps}` : `${set.reps} reps`}`, onclick: () => editSet(ctx, s, i, k, type) } : {},
       h("span.n", String(k + 1)),
@@ -127,14 +140,14 @@ function detail(ctx, id) {
 
   const content = h("div.screen.stack",
     startInput ? h("div.group", startInput) : null,
-    h("h1.h1", ctx.workoutName(s.workoutId)),
+    h("h1.h1", ctx.sessionName(s)),
     sessionMeta(s, units, prs.length, true),
     ctx.plan ? bodyMap(sessionMuscles(ctx, s), "md") : null,
     s.note ? h(editing ? "button.note-line" : "p.note-line", editing ? { onclick: () => note(ctx, s, null) } : {}, icon("note"), `“${s.note}”`)
       : editing ? h("button.btn.ghost", { style: { justifyContent: "flex-start" }, onclick: () => note(ctx, s, null) }, icon("note"), "Add workout note") : null,
     ...blocks,
     editing ? h("button.btn.danger", { style: { marginTop: "var(--sp-8)" }, onclick: () => dialog({
-      title: "Delete this workout?", body: `${fmtDay(s.startedAt)} · ${ctx.workoutName(s.workoutId)} · ${sets} sets. This can't be undone.`,
+      title: "Delete this workout?", body: `${fmtDay(s.startedAt)} · ${ctx.sessionName(s)} · ${sets} sets. This can't be undone.`,
       buttons: [{ label: "Delete", kind: "danger", onclick: () => { ui.editing = null; ctx.commit((st) => deleteSession(st, s.id)); ctx.go("#/history"); toast("Workout deleted"); } }, { label: "Cancel", kind: "sec" }],
     }) }, "Delete workout") : null);
   return { nodes: [bar, content], tab: "history" };

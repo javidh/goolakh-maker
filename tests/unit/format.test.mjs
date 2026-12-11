@@ -55,3 +55,28 @@ test("dates", () => {
   assert.equal(F.fmtMonth(d), "DECEMBER 2026");
   assert.equal(F.fmtTime(d), "18:02");
 });
+
+// components.md "Set summary" (D-014): one line per entry for the done list and the Exercise list sheet.
+test("setSummary: same weight/reps, rep range, differing weights, bodyweight, time, kg", () => {
+  const S = (sets) => ({ sets: sets.map(([weight, reps, seconds = null]) => ({ weight, reps, seconds })) });
+  assert.equal(F.setSummary(S([[35, 10], [35, 10], [35, 10]]), "lb"), "3 × 10 @ 35 lb");
+  assert.equal(F.setSummary(S([[35, 10]]), "lb"), "1 × 10 @ 35 lb");
+  assert.equal(F.setSummary(S([[35, 10], [35, 8], [35, 9]]), "lb"), "3 × 8–10 @ 35 lb");
+  assert.equal(F.setSummary(S([[35, 10], [40, 8], [40, 6]]), "lb"), "3 sets · top 40 lb × 8");
+  assert.equal(F.setSummary(S([[null, 12], [null, 12], [null, 12]]), "lb"), "3 × 12");
+  assert.equal(F.setSummary(S([[0, 10], [null, 12], [0, 11]]), "lb"), "3 × 10–12", "0 = no added load");
+  assert.equal(F.setSummary(S([[null, 10], [10, 8]]), "lb"), "2 sets · top 10 lb × 8", "added load counts as a weight");
+  assert.equal(F.setSummary(S([[null, null, 40], [null, null, 40]]), "lb"), "2 × 40 s");
+  assert.equal(F.setSummary(S([[null, null, 30], [null, null, 40]]), "lb"), "2 × 30–40 s");
+  assert.equal(F.setSummary(S([[45, 10], [45, 10]]), "kg"), "2 × 10 @ 20.5 kg");
+  assert.equal(F.setSummary(S([]), "lb"), "");
+});
+
+test("setSummaryLabel spells it out for VoiceOver", () => {
+  const S = (sets) => ({ sets: sets.map(([weight, reps, seconds = null]) => ({ weight, reps, seconds })) });
+  assert.equal(F.setSummaryLabel(S([[35, 10], [35, 8], [35, 9]]), "lb"), "3 sets, 8 to 10 reps at 35 pounds");
+  assert.equal(F.setSummaryLabel(S([[35, 10]]), "lb"), "1 set, 10 reps at 35 pounds");
+  assert.equal(F.setSummaryLabel(S([[35, 10], [40, 8]]), "lb"), "2 sets, top set 40 pounds for 8 reps");
+  assert.equal(F.setSummaryLabel(S([[null, null, 30], [null, null, 40]]), "lb"), "2 sets, 30 to 40 seconds");
+  assert.equal(F.setSummaryLabel(S([[45, 10]]), "kg"), "1 set, 10 reps at 20.5 kilograms");
+});

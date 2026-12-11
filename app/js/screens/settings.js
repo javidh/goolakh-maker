@@ -8,6 +8,7 @@ import { makeBackup, parseBackup } from "../backup.js";
 import { sendBackup, readFileText } from "../backup-io.js";
 import { completed } from "../schedule.js";
 import { fmtDay, fmtDateLong } from "../format.js";
+import { unseen } from "../places.js";
 
 const DAY = 86400000;
 
@@ -56,6 +57,11 @@ export function render(ctx) {
       canVibrate() ? toggleRow({ title: "Vibrate when rest ends", checked: st.vibrate !== false, onchange: (v) => ctx.setSettings({ vibrate: v }) })
         : toggleRow({ title: "Vibrate when rest ends", sub: "Not supported on this phone", checked: false, disabled: true, onchange: () => {} }),
       toggleRow({ title: "Keep screen awake", checked: st.wake !== false, onchange: (v) => ctx.setSettings({ wake: v }) })),
+    h("div.caption.section-cap", "PLACES"),
+    h("div.group", h("button.row", { "aria-label": `Places, ${ctx.state.places.length}`, onclick: () => ctx.go("#/places") },
+      icon("place"), h("div.main", "Places"),
+      ctx.plan && ctx.state.places.some((p) => unseen(ctx.plan, p).length) ? h("span.chip.warn", `${ctx.state.places.reduce((n, p) => n + (unseen(ctx.plan, p).length ? 1 : 0), 0)} new`) : null,
+      h("span.val.num", String(ctx.state.places.length)), h("span.chev", icon("chevron")))),
     h("div.caption.section-cap", "YOUR DATA"),
     h("div.group",
       storageRow,

@@ -22,7 +22,12 @@ Shared building blocks. Screens refer to these by name. Sizes in CSS px (= pt).
 ## Resume bar
 
 - Shown in browse mode while a workout is in progress. Fixed directly above the tab bar, full column width minus gutters, height `--resume-h` (56), radius `--r-lg`, background `--accent`, text `--on-accent`, 8pt gap above tab bar.
-- Content: left `play` icon, "Workout A in progress" (`--fw-semi`), right side elapsed time `mm:ss` or, when a rest timer is running, "Rest 0:47" counting down. Whole bar tappable → `#/workout`.
+- Content: ~~left `play` icon, "Workout A in progress"~~ (D-013) left the **live dot** (8, `--on-accent`, pulsing as README "Modes"), then the session name "Workout A" / "Free style" (`--fw-semi`), then `--fs-small` "in progress"; right side elapsed time `mm:ss` or, when a rest timer is running, "Rest 0:47" counting down; then `chevron` 20. Whole bar tappable → `#/workout`. aria "Workout A in progress, 12:34. Open".
+- Shown on every browse screen **except Today**, which shows the live card instead (today.md).
+
+## Session chip (D-013)
+
+Workout-mode top bar title. Pill height 32, `--r-pill`, `--accent-soft` fill, padding 0 12, centred in the bar, max width = bar − 2 × 104 (the side slots). Content: live dot 8 `--accent`, 8 gap, name `--fs-small --fw-semi --text` ("Workout B" / "Free style", ellipsis), 6 gap, elapsed `--fs-small` tabular `--text-2`. Not tappable (the ⋯ menu holds the session actions). aria "Workout B in progress, 12:34". The workout-mode top bar always has a 2px `--accent` bottom edge (instead of the scroll-in 1px `--line`).
 - Scroll areas add `--resume-h + --sp-2` to bottom padding while it shows.
 
 ## Buttons
@@ -122,6 +127,17 @@ Muscle display names (app copy): chest Chest · front-delts Front shoulders · s
 
 Icon + number pairs instead of sentences: `[eq-dumbbell] [sets] 3 × 8–12 [clock] 1:30`. Icons 20 `--text-2`, numbers `--fs-body` tabular `--text`, 12 between pairs, 4 between icon and number. Wraps as whole pairs. Each pair has an `aria-label` ("3 sets of 8 to 12 reps", "rest 1 minute 30").
 
+## Set summary (D-014)
+
+One line that says what was logged for one exercise entry, `--fs-small` tabular, used by the free-style done list (free-style.md §Done list) and done rows of the Exercise list sheet (workout.md §7). Weights in display units (format.js), "–" is an en dash, "×" the multiplication sign, `@` with spaces.
+- All logged sets same weight and reps: `3 × 10 @ 35 lb` (one set: `1 × 10 @ 35 lb`).
+- Same weight, reps differ: `3 × 8–10 @ 35 lb` (min–max of logged reps).
+- Weights differ: `3 sets · top 40 lb × 8` (heaviest set; tie → more reps).
+- No weight (bodyweight, no added load): `3 × 12` / `3 × 10–12`. Added load counts as a weight.
+- Time type: `2 × 40 s` / `2 × 30–40 s`.
+- Ellipsizes at the end only if the row is too narrow (never at 375 with a 40 tile and a 48 button: longest form ≈ 190 of 231 available).
+- aria spells it out: "3 sets, 8 to 10 reps at 35 pounds".
+
 ## Ring
 
 SVG circle progress. Sizes 56 (Today, Done tiles) and 32 (rows). Track `--surface-3`, arc `--accent` (or `--success` when full), stroke 6 (56) / 4 (32), round caps, starts at 12 o'clock. Centre: number `--fs-title --fw-bold` tabular, optional small denominator `--fs-caption --text-2` ("3/12"). Fill animates `--dur-slow` once on screen entry; reduced motion: none.
@@ -141,6 +157,10 @@ Chip with `arrow-up` + "+5 lb" (`--success-soft`/`--success`), `arrow-flat` + "s
 ## Clip thumbnail and clip player
 
 Exercise demo clips (D-007; muscles glow in the `--muscle-*` colours, D-008). Thumbnail: poster only, 72 (compact 64) on the workout card with a play badge, 48 in Plan rows, never plays. No clip → the body map `sm`/`xs` takes the same slot. Player: How-to sheet only, square, autoplay muted loop unless reduced motion or the browser blocks it (then poster + 64 play button). Full spec, states and rect rules: [exercise-clip.md](exercise-clip.md).
+
+## Place chip, place sheet, exercise picker (D-010)
+
+Place chip and place sheet: [places.md](places.md). Exercise picker (list + search + sections, single select only since D-013, as the free-style Choose section or a 92% sheet): [free-style.md](free-style.md#exercise-picker-shared-component). Radio (place sheet): 28 circle, 2px `--line-strong`; on = `--accent` ring + 12 `--accent` dot.
 
 ## Empty state
 

@@ -81,3 +81,48 @@ export const fmtDateLong = (d) => `${fmtDay(d)} ${D(d).getFullYear()}`;
 export const fmtShort = (d) => { d = D(d); return `${d.getDate()} ${MON[d.getMonth()]}`; };
 export const fmtMonth = (d) => { d = D(d); return `${MONTH[d.getMonth()]} ${d.getFullYear()}`; };
 export const fmtTime = (d) => { d = D(d); return `${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+
+/** Live clock for a running session (D-013): "Rest 0:47" while rest runs, else the elapsed time. */
+export function liveClock(s, now = Date.now()) {
+  if (s.live && s.live.restEndsAt && s.live.restEndsAt > now) return `Rest ${fmtClock((s.live.restEndsAt - now) / 1000)}`;
+  return fmtClock((now - Date.parse(s.startedAt)) / 1000);
+}
+
+// ---- Set summary (ui/components.md "Set summary", D-014): what was logged for one entry, one line. ----
+const loadOf = (set) => (set.weight ? set.weight : null); // 0 / null = no added load
+const valOf = (set) => (set.reps === null || set.reps === undefined ? set.seconds : set.reps);
+const isTimed = (sets) => sets.every((x) => (x.reps === null || x.reps === undefined) && x.seconds !== null && x.seconds !== undefined);
+
+function summaryParts(entry) {
+  const sets = entry.sets || [];
+  if (!sets.length) return null;
+  const time = isTimed(sets);
+  const vals = sets.map(valOf);
+  const loads = sets.map(loadOf);
+  const same = loads.every((w) => w === loads[0]);
+  let top = null;
+  if (!same) top = sets.reduce((b, x) => (b === null || (loadOf(x) || 0) > (loadOf(b) || 0) || ((loadOf(x) || 0) === (loadOf(b) || 0) && valOf(x) > valOf(b)) ? x : b), null);
+  return { n: sets.length, time, range: [Math.min(...vals), Math.max(...vals)], load: same ? loads[0] : null, top };
+}
+
+/** "3 × 10 @ 35 lb", "3 × 8–10 @ 35 lb", "3 sets · top 40 lb × 8", "3 × 12", "2 × 30–40 s"; "" when no sets. */
+export function setSummary(entry, units) {
+  const p = summaryParts(entry);
+  if (!p) return "";
+  const s = p.time ? " s" : "";
+  if (p.top) return `${p.n} sets · top ${fmtWeight(p.top.weight, units)} × ${valOf(p.top)}${s}`;
+  return `${p.n} × ${fmtRange(p.range)}${s}${p.load ? ` @ ${fmtWeight(p.load, units)}` : ""}`;
+}
+
+/** The spoken form: "3 sets, 8 to 10 reps at 35 pounds". */
+export function setSummaryLabel(entry, units) {
+  const p = summaryParts(entry);
+  if (!p) return "";
+  const unit = p.time ? "seconds" : "reps";
+  const word = units === "kg" ? "kilograms" : "pounds";
+  const w = (lb) => `${trim(toDisplay(lb, units))} ${word}`;
+  const head = `${p.n} set${p.n === 1 ? "" : "s"}`;
+  if (p.top) return `${head}, top set ${w(p.top.weight)} for ${valOf(p.top)} ${unit}`;
+  const r = p.range[0] === p.range[1] ? `${p.range[0]}` : `${p.range[0]} to ${p.range[1]}`;
+  return `${head}, ${r} ${unit}${p.load ? ` at ${w(p.load)}` : ""}`;
+}

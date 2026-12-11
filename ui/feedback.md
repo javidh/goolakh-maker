@@ -13,27 +13,50 @@ Behaviour mirrors P-001's playtest feedback overlay (`~/hogwartz/P-001-factory-g
 
 Full screen (z `--z-feedback`), `--bg`, safe-area padding, opened instantly. Uses the app tokens instead of P-001's hard-coded colours.
 
+**Opening starts voice recording at once** (D-013, user feedback 2026-12-09-135130: "Feedback mode should enter recording without me clicking that button"). The tap on the feedback button (or Settings → "Send feedback") is the user gesture iOS requires: call `getUserMedia` synchronously inside that tap handler, before any `await`, then build the overlay. ~~Opening does not auto-start the microphone (gym noise, privacy)~~: superseded; the user chose speed, and the red recording state below makes the mic impossible to miss.
+
+### Recording (default state on open)
+
 ```
 ┌─────────────────────────────┐
 │ Feedback        [My notes][×]│ title --fs-title; My notes = Secondary 44; close 44
-│ ● Recording… 0:12  [mic name]│ dot --danger pulsing; level bar 8 high --success
+│ ● Recording 0:12    [⌨ Type]│ row 44: dot 12 --danger pulsing (--live-pulse) + "Recording" --fw-semi --danger
+│ ▂▃▅▇▅▃▂▁▂▃▅                  │   + time tabular; right: Ghost 44 `keyboard` "Type instead"; level bar 8 high --success
 │ ┌─────────────────────────┐ │
-│ │ live transcript / text  │ │ textarea 17px+ (19 px), fills space, --surface-2, r-md
-│ │                         │ │
+│ │ live transcript / text  │ │ textarea 19 px, fills space, --surface-2, r-md; 2px --danger border while recording
 │ └─────────────────────────┘ │
 │ About: Workout B · Goblet   │ --fs-caption --text-3: the attached state, one line
-│ squat · set 2 of 3          │
-│ [ Do this               ⌄ ] │ native select 48 high: "Do this" (do, default) | "What do you think?" (ask; border --warn, text --warn)
-│ [ [mic] Record ] [  Send  ] │ Secondary / Primary, 52 high, equal width
+│ [ Do this               ⌄ ] │ native select 48: "Do this" (do, default) | "What do you think?" (ask; border --warn, text --warn)
+│ [ [stop] Stop ] [ Send    ] │ Secondary / Primary, 64 high (--tap-log), equal width, 8 gap
 └─────────────────────────────┘
 ```
+- While the iOS permission prompt is up (first use, or each launch for home-screen apps): status "Waiting for the mic…" `--text-2`, dot grey `--text-3`, no pulse; Send disabled until there is audio or text.
+- The textarea is **not** focused on open (the keyboard would cover Stop/Send). Live transcript streams in via the Mac's Whisper (`/feedback/transcribe`) when reachable; the user may tap the text and edit while still recording (the transcript then stops overwriting, as P-001).
+- **Stop**: ends recording, keeps the audio; the row reads "Recorded 0:12" `--text-2` (dot hidden); the left button becomes `mic` "Record again" (replaces the audio; text stays). Send stays enabled.
+- **Send** while recording: stops and sends in one tap (the usual path: open → talk → Send = 2 taps). Send never waits: overlay closes at once, toast "Sending…" → "Sent ✓" / "Saved, will send when online" (toast component, top). Voice-only notes: "Transcribing…" first.
+- **Type instead**: stops the mic, **discards** the audio, focuses the textarea (keyboard up). Row reads `keyboard` "Typing" `--text-2`; left button becomes `mic` "Record".
+- **Auto-stop** at 5:00 (status "Stopped at 5:00", audio kept) and when the page goes to the background (`visibilitychange` hidden: iOS cuts the mic anyway; on return the row reads "Recorded m:ss").
+- Silent-input warning and virtual-mic handling exactly as P-001.
+- Rest timer keeps running while the overlay is open (timestamp-based); the end beep still plays (it may end up in the recording; acceptable).
 
-- Opening does **not** auto-start the microphone (gym noise, privacy). "Record" starts it (`mic` → `stop`, label "Stop"); the transcript streams into the text box via the Mac's Whisper (`/feedback/transcribe`) when reachable; when not reachable, the button reads "Record (needs the Mac)" disabled and typing works.
-- Virtual-mic handling, silent-input warning, live transcript catch-up (`transcribe:true`, `draft:true`) exactly as P-001.
-- **Send** is enabled when there is text or a recording. Send never waits: overlay closes at once, toast "Sending…" → "Sent ✓" / "Saved, will send when online" (toast component spec, top of screen). Voice-only notes: "Transcribing…" first.
-- Attached state (no screenshot in this app, rejected: screenshots of a logging app add little and cost size): `{route, version, build, plan version, workout id, exercise id, set index, rest running, units, standalone, user agent}`. Never the whole history (privacy; the user sends a backup if needed).
-- Rest timer keeps running while the overlay is open (timestamp-based); the end beep still plays.
-- Closing with × when there is text: dialog "Discard this note?" / Danger "Discard" / "Keep writing".
+### Mic denied or unavailable
+- Permission denied (now or earlier; iOS answers at once without a prompt): no recording. Row: `alert` 20 `--warn` + "Mic is off" `--warn`; under it `--fs-caption --text-2` "Allow it in iOS Settings › Apps › Safari › Microphone." The textarea is focused (typing is the fallback), left button `mic` "Record" (tapping retries `getUserMedia`; a second denial just shows the same row, no loop). Each new open tries once again (the user may have allowed it meanwhile).
+- No mic or no MediaRecorder (some desktops): row `keyboard` "Type your note" `--text-2`; Record button hidden, Send full width; textarea focused.
+
+### Mac or Whisper not reachable (offline, Pages without the tailnet, whisper-server down)
+- **Recording still starts and works.** ~~"Record (needs the Mac)" disabled~~: superseded (D-013). Status row adds `--fs-caption --text-2` "· text later" after the time; the textarea placeholder reads "Words appear after sending. You can also type."
+- Send queues the note **with its audio** (`transcribe:true`) in IndexedDB; the Mac transcribes it on delivery. If the Mac is reachable but Whisper is down, the server stores the audio file with the note (the inbox keeps the `.m4a`), toast "Sent ✓".
+- Badge dot on the feedback button while anything is queued (below).
+
+### Closing
+- × (or Back gesture) with **< 2 s of audio and no text**: closes at once, audio discarded, no dialog (an accidental open costs nothing).
+- × with ≥ 2 s of audio or any text: dialog "Discard this note?" / Danger "Discard" / "Keep recording" (while recording; the mic keeps running under the dialog) or "Keep writing".
+
+### Other
+- **Send** is enabled when there is text or ≥ 1 s of audio.
+- Attached state (no screenshot in this app, rejected: screenshots of a logging app add little and cost size): `{route, version, build, plan version, session kind, workout id, exercise id, set index, rest running, units, standalone, user agent}`. Never the whole history (privacy; the user sends a backup if needed).
+- VoiceOver: on open announce "Recording. Double-tap Stop or Send." (live region); the status row is `role=status`.
+- Rejected: a hold-to-talk button (needs a steady thumb; the user asked for zero taps); auto-send on silence (gym noise never goes silent; the user may pause to think); a recording indicator only in the dot (the 2px red textarea border and "Recording" word make it readable at arm's length).
 
 ## My notes
 

@@ -13,9 +13,12 @@ test("feedback from the workout: note + kind + app state reaches the Mac inbox",
   const text = `e2e note: bigger log button ${Math.random().toString(36).slice(2, 8)}`;
   await ov.getByRole("textbox").fill(text);
   await ov.getByRole("combobox").selectOption("ask");
+  const posted = page.waitForRequest((r) => r.method() === "POST" && new URL(r.url()).pathname === "/feedback");
   await ov.getByRole("button", { name: "Send" }).click();
   await expect(ov).toHaveCount(0);
   await expect(page.getByText("Sent ✓")).toBeVisible();
+  const st = (await posted).postDataJSON().state; // attached state includes the session kind (ui/feedback.md, D-013)
+  expect([st.session, st.kind, st.workoutId, st.exerciseId]).toEqual(["plan", "plan", "A", "goblet-squat"]);
   const list = await (await request.get("/feedback/list")).json();
   const mine = list.items.find((i) => i.text === text);
   expect(mine && mine.kind).toBe("ask");

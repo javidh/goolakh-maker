@@ -1,7 +1,7 @@
 // ui/README.md layout rules: nothing overlaps the dock's controls; feedback button in the top bar; the current set
 // row is visible above the dock; content above the dock keeps >= 300 px on a 375x667 phone.
 import { test, expect } from "@playwright/test";
-import { seed, dock } from "./helpers.mjs";
+import { seed, dock, usePlacesPlan } from "./helpers.mjs";
 
 test("workout dock: controls at least 56 px, not covered, current row visible above it", async ({ page }) => {
   await seed(page);
@@ -52,4 +52,17 @@ test("compact phones: clip thumbnail is 64, never in the dock, current row still
     expect(row.y + row.height).toBeLessThanOrEqual(d2.y + 1);
     expect(row.y).toBeGreaterThanOrEqual(52 + 44);
   }
+});
+
+test("today (D-010, D-013): place chip in the status row; the Free style button (52) is fully above the fixed Start button", async ({ page }) => {
+  await usePlacesPlan(page);
+  await seed(page);
+  const chip = await page.getByRole("button", { name: /^Place: / }).boundingBox();
+  const ring = await page.getByRole("img", { name: /^Week 1 of 2/ }).boundingBox();
+  expect(chip.y).toBeLessThan(ring.y + ring.height);
+  expect(chip.x + chip.width).toBeLessThanOrEqual(page.viewportSize().width);
+  const row = await page.getByRole("button", { name: "Start free style at Full gym" }).boundingBox();
+  const start = await page.getByRole("button", { name: "Start Workout A" }).boundingBox();
+  expect(row.height).toBeGreaterThanOrEqual(52);
+  expect(row.y + row.height).toBeLessThanOrEqual(start.y);
 });

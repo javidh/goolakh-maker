@@ -3,13 +3,13 @@ import { h } from "../ui/dom.js";
 import { icon } from "../ui/icons.js";
 import { segmented, brandMark, metaRow } from "../ui/components.js";
 import { isIOS, isStandalone } from "../ui/device.js";
-import { withSettings, putSession } from "../store.js";
+import { withSettings, putSession, currentPlace } from "../store.js";
 import { newSession } from "../log.js";
 import { nextWorkoutId, position } from "../schedule.js";
 
 export function startWorkout(ctx) {
   const plan = ctx.plan;
-  const s = newSession(plan, nextWorkoutId(plan, ctx.state.sessions), { week: position(plan, ctx.state.sessions).week, swaps: ctx.settings.swaps || {} });
+  const s = newSession(plan, nextWorkoutId(plan, ctx.state.sessions), { week: position(plan, ctx.state.sessions).week, place: currentPlace(ctx.state) });
   ctx.commit((st) => putSession(st, s));
   ctx.go("#/workout");
 }

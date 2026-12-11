@@ -39,3 +39,18 @@ export async function expectInViewport(page, locator) {
   expect(box.y).toBeGreaterThanOrEqual(0);
   expect(box.y + box.height).toBeLessThanOrEqual(vp.height + 1);
 }
+
+/** Serve the places fixture (plan minor 1, D-011) as /plan.json for this page (service workers are blocked here). */
+export async function usePlacesPlan(page) {
+  const { readFileSync } = await import("node:fs");
+  const body = readFileSync(new URL("../../../contract/fixtures/plan.places.json", import.meta.url), "utf8");
+  await page.route("**/plan.json", (r) => r.fulfill({ status: 200, contentType: "application/json", body }));
+}
+
+/** Log every remaining planned set of the current exercise (Skip re-arms the 600 ms double-tap guard). */
+export async function logAll(page, n) {
+  for (let i = 1; i <= n; i++) {
+    await dock(page).getByRole("button", { name: `Log set ${i} of ${n}` }).click();
+    if (i < n) await dock(page).getByRole("button", { name: "Skip" }).click();
+  }
+}

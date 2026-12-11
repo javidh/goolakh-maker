@@ -2,9 +2,12 @@
 // accordions for coach text; the clip is the how-to, text steps collapsed under it. Coach text stays plain text.
 import { h } from "../ui/dom.js";
 import { icon, eqIcon } from "../ui/icons.js";
-import { sheet, clipSlot, clipPlayer, bodyMap, muscleChips, metaRow, accordion } from "../ui/components.js";
+import { sheet, clipSlot, clipPlayer, bodyMap, muscleChips, metaRow, accordion, toast } from "../ui/components.js";
+import { placeChip, itemIcon } from "./places.js";
+import { pickSheet } from "./free.js";
 import { clipCaption } from "../clips.js";
-import { withSettings } from "../store.js";
+import { currentPlace, setOverride, activeSession } from "../store.js";
+import { resolveWorkout, available, fits } from "../places.js";
 import { exerciseById, workoutById } from "../plan.js";
 import { position, nextWorkoutId, rotationFor } from "../schedule.js";
 import { fmtSetsReps, fmtClock } from "../format.js";
@@ -35,10 +38,18 @@ function root(ctx) {
   });
   const phaseBar = h("div", { role: "img", "aria-label": `You're here: ${pos.phase.name}, week ${pos.week} of ${weeks}` }, h("div.phasebar", segs));
 
-  const tiles = h("div.wtiles", plan.workouts.map((w) => h("a.wtile", { href: `#/plan/${encodeURIComponent(w.id)}`, "aria-label": `${w.name}${w.id === next ? ", next" : ""}` },
-    h("div.top", bodyMap(workoutMuscles(plan, w.exercises.map((x) => x.exerciseId)), "sm"), w.id === next ? h("span.chip.accent", "Next") : null),
-    h("div.title", w.name),
-    metaRow([{ icon: "clock", text: String(w.minutes), label: `about ${w.minutes} minutes` }, { icon: "sets", text: String(w.exercises.length), label: `${w.exercises.length} exercises` }]))));
+  const place = currentPlace(ctx.state);
+  const tiles = h("div.wtiles", plan.workouts.map((w) => {
+    const rows = resolveWorkout(plan, place, w);
+    const sw = rows.filter((r) => r.how === "place" || r.how === "override").length;
+    const nf = rows.filter((r) => r.how === "nofit").length;
+    return h("a.wtile", { href: `#/plan/${encodeURIComponent(w.id)}`, "aria-label": `${w.name}${w.id === next ? ", next" : ""}` },
+      h("div.top", bodyMap(workoutMuscles(plan, rows.map((r) => r.exerciseId)), "sm"), w.id === next ? h("span.chip.accent", "Next") : null),
+      h("div.title", w.name),
+      metaRow([{ icon: "clock", text: String(w.minutes), label: `about ${w.minutes} minutes` }, { icon: "sets", text: String(w.exercises.length), label: `${w.exercises.length} exercises` },
+        sw ? { icon: "swap", text: String(sw), label: `${sw} swapped` } : null,
+        nf ? { node: h("span.warn-i", icon("alert")), text: String(nf), label: `${nf} with no fit` } : null]));
+  }));
 
   ui.tips ||= {};
   const content = h("div.screen.stack",
@@ -47,6 +58,7 @@ function root(ctx) {
     metaRow([{ icon: "today", text: `${plan.program.daysPerWeek}/wk`, label: `${plan.program.daysPerWeek} days a week` },
       { icon: "clock", text: `${weeks} wk`, label: `${weeks} weeks` },
       { node: h("span.chip", rotationFor(plan, pos.week).join(" → ")), label: `rotation ${rotationFor(plan, pos.week).join(", ")}` }]),
+    h("div", placeChip(ctx)),
     h("div.group", accordion({ label: "About", open: ui.about, onToggle: toggle(ctx, "about"), body: h("p.t2", plan.program.summary) })),
     phaseBar,
     h("p", shown.goal),
@@ -67,25 +79,38 @@ function workoutDetail(ctx, id) {
   const w = workoutById(plan, id);
   if (!w) return { redirect: "#/plan" };
   const ui = ctx.ui;
-  const swaps = ctx.settings.swaps || {};
+  const place = currentPlace(ctx.state);
+  const avail = available(plan, place);
+  const resolved = resolveWorkout(plan, place, w);
   const list = (items) => h("div", items.map((x) => h("div.row", { style: { minHeight: "44px", padding: "var(--sp-2) 0" } }, h("span.main.t2", x.text), h("span.num.t2", fmtClock(x.seconds)))));
   const mins = (items) => Math.ceil(items.reduce((n, x) => n + x.seconds, 0) / 60);
-  const exRows = w.exercises.map((x) => {
-    const ex = exerciseById(plan, x.exerciseId);
-    const sw = swaps[x.exerciseId];
+  const pick = (plannedId) => pickSheet(ctx, plannedId, (id) => {
+    ctx.commit((st) => setOverride(st, place.id, plannedId, id));
+    toast(`Swapped to ${ctx.exerciseName(id)}`);
+  });
+  const exRows = resolved.map((r) => {
+    const x = r.rx || r.slot;
+    const ex = exerciseById(plan, r.exerciseId);
+    const plannedName = ctx.exerciseName(r.plannedId);
     const clip = ctx.clipFor(ex.id);
-    return h("div", h("button.row", { style: { minHeight: "64px" }, "aria-label": `${ex.name}, ${fmtSetsReps(x)}`, onclick: () => howToSheet(ctx, ex.id) },
+    let sub = null;
+    if (r.how === "place") sub = h("div.subline", icon("swap"), h("span", `for ${plannedName} · no`), r.missing.map((m) => itemIcon(plan, m, { warn: true })));
+    else if (r.how === "nofit") sub = h("div.subline", h("span.warn-i", icon("alert")), h("span", "no"), r.missing.map((m) => itemIcon(plan, m, { warn: true })));
+    else if (r.how === "override") sub = h("div.subline", icon("swap"), h("span", `your pick for ${plannedName}`), !fits(ex, avail) ? h("span.chip.warn", `Not at ${place.name}`) : null,
+      h("button.btn.ghost.inline", { onclick: () => { ctx.commit((st) => setOverride(st, place.id, r.plannedId, null)); toast(`Back to auto for ${plannedName}`); } }, "Back to auto"));
+    const main = h("button.row.grow", { style: { minHeight: "64px" }, "aria-label": `${ex.name}, ${fmtSetsReps(x)}`, onclick: () => howToSheet(ctx, ex.id) },
       clip ? clipSlot(clip) : h("span.clip-slot", { "data-testid": "clip-slot", "data-state": "map" }, bodyMap(exerciseMuscles(plan, ex.id), 46)),
-      h("div.main", h("div", ex.name),
+      h("div.main", h("div" + (r.how === "nofit" ? ".t3" : ""), ex.name),
         metaRow([{ node: eqIcon(ex.equipment) }, { icon: "clock", text: fmtClock(x.restSeconds), label: `rest ${fmtClock(x.restSeconds)}` }])),
-      h("span.val.num", fmtSetsReps(x) + (x.perSide ? " /side" : ""))),
-    sw ? h("div.row", h("span.main.small", `You use: ${ctx.exerciseName(sw)}`),
-      h("button.btn.ghost.inline", { onclick: () => { const n = { ...swaps }; delete n[x.exerciseId]; ctx.commit((s) => withSettings(s, { swaps: n })); } }, "Undo swap")) : null);
+      h("span.val.num", fmtSetsReps(x) + (x.perSide ? " /side" : "")));
+    return h("div.pl-ex",
+      h("div.row-wrap", main, r.how !== "planned" ? h("button.ib", { "aria-label": `Pick another for ${plannedName}`, onclick: () => pick(r.plannedId) }, icon("swap")) : null),
+      sub);
   });
   const content = h("div.screen.stack",
     h("div", { style: { display: "flex", alignItems: "center", gap: "var(--sp-3)" } }, h("h1.h1", w.name),
       metaRow([{ icon: "clock", text: String(w.minutes), label: `about ${w.minutes} minutes` }])),
-    bodyMap(workoutMuscles(plan, w.exercises.map((x) => swaps[x.exerciseId] || x.exerciseId)), "md"),
+    bodyMap(workoutMuscles(plan, resolved.map((r) => r.exerciseId)), "md"),
     h("div.group", accordion({ label: `Warm-up ${mins(w.warmup)} min`, iconName: "clock", open: ui.wu, onToggle: toggle(ctx, "wu"), body: list(w.warmup) })),
     h("div.group", exRows),
     h("div.group", accordion({ label: `Cool-down ${mins(w.cooldown)} min`, iconName: "clock", open: ui.cd, onToggle: toggle(ctx, "cd"), body: list(w.cooldown) })));
@@ -103,8 +128,9 @@ export function howToSheet(ctx, exerciseId, opts = {}) {
   const footer = [];
   if (opts.inWorkout) {
     const { i } = opts.inWorkout;
+    const avail = available(ctx.plan, currentPlace(ctx.state));
     for (const [k, ic] of [["easier", "arrow-down"], ["harder", "arrow-up"]]) {
-      if (ex[k]) footer.push(h("button.btn.sec", { "aria-label": `Swap for ${k}: ${ctx.exerciseName(ex[k])}`, onclick: async () => { sh.close(); const mod = await import("./workout.js"); mod.swapSheet(ctx, i, ex[k]); } }, icon(ic), ctx.exerciseName(ex[k])));
+      if (ex[k] && fits(exerciseById(ctx.plan, ex[k]), avail)) footer.push(h("button.btn.sec", { "aria-label": `Swap for ${k}: ${ctx.exerciseName(ex[k])}`, onclick: async () => { sh.close(); const mod = await import("./workout.js"); mod.swapSheet(ctx, i, ex[k]); } }, icon(ic), ctx.exerciseName(ex[k])));
     }
   }
   const player = clip ? clipPlayer(clip) : null;

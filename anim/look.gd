@@ -6,10 +6,13 @@ extends RefCounted
 static var _tok := {}
 static var BG: Color:
 	get: return tok("clip-bg", "20242b")
+# The clip figure is lighter than the body map's --muscle-base/--muscle-neutral (#252930/#2C3139, ~1.1:1 on
+# --clip-bg once lit): user feedback 2026-12-09 "skin tone too dark, no contrast". Clip-only tokens; the fallbacks
+# are the animator's values until ui/tokens.md defines --clip-figure-base / --clip-figure-neutral.
 static var BASE: Color:          # head, hands, feet, joints, bone cores
-	get: return tok("muscle-base", "252930")
+	get: return tok("clip-figure-base", "6b727c")
 static var MUSCLE: Color:        # muscles not worked in this clip
-	get: return tok("muscle-neutral", "2c3139")
+	get: return tok("clip-figure-neutral", "78808b")
 static var LINE: Color:          # silhouette outline
 	get: return tok("muscle-line", "4a525d")
 # Props stay grey so the glowing muscles are the only colour in the clip.
@@ -18,6 +21,7 @@ const STEEL := Color("9aa2ac")
 const FRAME := Color("3b424c")
 const PAD := Color("31363e")
 const PLATE := Color("4f5762")
+const MAT := Color("1f2328")     # floor mat: its lit top stays darker than the (light) figure lying on it
 
 
 static func tok(name: String, fallback: String) -> Color:

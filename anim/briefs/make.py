@@ -429,8 +429,24 @@ for _id, ch in CHANGED.items():
         S[_id][k] = v + RR
 
 
+# ---- library additions (plan minor 1, D-011): one spec file per batch, same ex() helper; new until the coach
+# approves them in plan/anim-review.md
+_before = set(S)
+for _f in sorted(os.listdir(OUT)):
+    if _f.startswith("specs_") and _f.endswith(".py"):
+        exec(open(os.path.join(OUT, _f)).read())
+NEW = set(S) - _before
+
+
 def fmt_list(xs):
     return ", ".join(f"`{x}`" for x in xs) if xs else "none"
+
+
+def approved(id_):
+    try:
+        return f"{id_}: approved" in open(os.path.join(ROOT, "plan", "anim-review.md")).read().splitlines()
+    except OSError:
+        return False
 
 
 def main():
@@ -452,7 +468,9 @@ def main():
         lines = [
             f"# Motion brief: {e['name']} (`{id_}`)",
             "",
-            f"Status: awaiting coach review in `plan/anim-review.md`. Equipment: {e['equipment']}.",
+            (f"Status: new brief (2026-12-09). Needs coach review in `plan/anim-review.md`. Equipment: {e['equipment']}."
+             if id_ in NEW and not approved(id_) else
+             f"Status: awaiting coach review in `plan/anim-review.md`. Equipment: {e['equipment']}."),
             "",
             "## Camera",
             f"- View (manifest): `{s['view']}`",

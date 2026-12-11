@@ -9,14 +9,16 @@ const T0 = Date.parse("2026-01-05T10:00:00Z");
 const start = () => L.newSession(p, "A", { now: T0, id: "s1", week: 1 });
 const log = (s, set, t) => L.logSet(p, s, set, t).session;
 
-test("newSession: one todo entry per slot, warm-up step, swap preferences applied", () => {
+test("newSession: one todo entry per slot, warm-up step, the place's overrides applied", () => {
   const s = start();
   assert.equal(s.endedAt, null);
   assert.deepEqual(s.entries.map((e) => [e.exerciseId, e.status]), [["goblet-squat", "todo"], ["plank", "todo"]]);
   assert.equal(s.live.step, "warmup");
   assert.deepEqual(s.live.warmup, [false]);
-  const pref = L.newSession(p, "A", { now: T0, swaps: { "goblet-squat": "plank" } });
+  const pref = L.newSession(p, "A", { now: T0, place: { id: "g", name: "Gym", ticked: null, seen: null, overrides: { "goblet-squat": "plank" } } });
   assert.equal(pref.entries[0].exerciseId, "plank");
+  assert.equal(pref.entries[0].how, "override");
+  assert.equal(s.kind, "plan");
   assert.equal(pref.entries[0].plannedId, "goblet-squat");
   assert.throws(() => L.newSession(p, "Z"), /unknown workout/);
 });

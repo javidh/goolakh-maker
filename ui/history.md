@@ -14,6 +14,7 @@
 │ │   [clock]47 [sets]12 [weight]9,520 [trophy]2 │ meta row (icon + number pairs), PR pair only if any
 │ ├─────────────────────────┤ │
 │ │ Fri 4  Workout A     ›  │ │
+│ │ Thu 3 [map] Free style · Legs › │ │ free-style session (free-style.md): "Free style", group if one
 │ └─────────────────────────┘ │
 │ NOVEMBER 2026               │
 │ ...                         │
@@ -30,12 +31,13 @@ Pushed in the History stack. Top bar: back, title "Mon 7 Dec", right: feedback, 
 
 ```
  Workout B                         --fs-h1
- [clock] 18:02 · 47  [sets] 12  [weight] 9,520  [trophy] 2   meta row
+ [clock] 18:02 · 47  [sets] 12  [weight] 9,520  [trophy] 2  [place] Home   meta row (place = session snapshot)
  [map md]                          workout body map md (exercises done)
  [note] "Felt strong, gym busy"    workout note, if any
 
  [▣] Goblet squat                  exercise header: 32 tile (poster or equipment icon) + name --fw-semi;
-                                   if swapped: "Leg press (swapped from Goblet squat)"
+                                   if swapped: "Leg press (swapped from Goblet squat)"; place swap or override:
+                                   "Push-up (for Bench press at Home)"; no fit: "Bench press · no fit" --text-3
  1   90 lb × 12
  2   95 lb × 11
  3   95 lb × 9        [trophy]
@@ -55,6 +57,6 @@ Tapping Edit switches the same screen (no new route) to edit mode; top-bar butto
 - Deleting a set: immediate, toast "Set deleted · Undo" (5 s). An exercise with 0 sets shows "no sets" and still counts as done only if the session has other sets.
 - "Delete workout": dialog "Delete this workout?" / "Mon 7 Dec · Workout B · 12 sets. This can't be undone." / Danger "Delete" / "Cancel" → back to list, toast "Workout deleted".
 - Leaving with Back while editing saves (edits are saved as they happen; there is no Cancel). PRs, streak, week and next workout recompute after any edit or delete (they are derived).
-- Deleting a session changes `completedCount`, so the next workout in the rotation may change; no warning needed.
+- Deleting a plan session changes `completedCount` (free style doesn't, logic-for-ui.md), so the next workout in the rotation may change; no warning needed.
 
 ~~Subtitle sentences ("23 workouts · since 3 Nov", "47 min · 12 sets · 4,320 kg")~~: replaced by the activity grid and meta rows (D-008).

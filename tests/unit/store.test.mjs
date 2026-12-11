@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { migrate, emptyState, SCHEMA, validateState, memoryBackend, localStorageBackend, openBackend, loadState, saveState, requestPersist, putSession, withSettings, deleteSession, activeSession, NewerDataError } from "../../app/js/store.js";
+import { currentPlace, putPlace, removePlace, setCurrentPlace, setOverride, migrate, emptyState, SCHEMA, validateState, memoryBackend, localStorageBackend, openBackend, loadState, saveState, requestPersist, putSession, withSettings, deleteSession, activeSession, NewerDataError } from "../../app/js/store.js";
 import { done } from "./helpers.mjs";
 
 class FakeLS {
@@ -66,7 +66,7 @@ test("empty state has no settings (-> welcome); defaults fill in once saved", ()
   assert.equal(t.settings.units, "kg");
   assert.equal(t.settings.theme, "dark");
   assert.equal(t.settings.sound, true);
-  assert.deepEqual(t.settings.swaps, {});
+  assert.equal(t.settings.swaps, undefined, "swaps moved to places (schema 3, D-010)");
 });
 
 test("putSession tracks the active session; deleteSession", () => {
@@ -87,7 +87,7 @@ test("migrate schema 1 (kg) -> 2 (lb): weights converted at full precision, kg d
   const v1 = { schema: 1, createdAt: "2026-01-01T00:00:00.000Z", activeSessionId: null, settings: { units: "kg", theme: "dark", swaps: {} },
     sessions: [done("1", "A", "2026-01-05T10:00:00Z", [[{ weight: 12, reps: 10 }, { weight: 42.5, reps: 8 }], [{ seconds: 30 }]])] };
   const m = migrate(v1);
-  assert.equal(m.schema, 2);
+  assert.equal(m.schema, SCHEMA);
   const [a, b] = m.sessions[0].entries[0].sets;
   assert.ok(Math.abs(a.weight - 12 / 0.45359237) < 1e-9);
   assert.equal(toDisplay(a.weight, "kg"), 12);
@@ -101,4 +101,63 @@ test("a schema-1 user who never picked units gets lb; new users default to lb", 
   const m = migrate({ schema: 1, sessions: [], settings: { theme: "dark" }, activeSessionId: null });
   assert.equal(m.settings.units, "lb");
   assert.equal(withSettings(emptyState(), {}).settings.units, "lb");
+});
+
+// D-010: schema 3 adds places. Migration/fresh install create "Full gym" (every item: ticked null) as current; the old
+// global "use every time" swaps become Full gym's overrides; sessions become kind "plan".
+test("fresh state has one current place, Full gym, with every item", () => {
+  const s = emptyState(new Date("2026-12-09T10:00:00Z"));
+  assert.equal(s.places.length, 1);
+  assert.equal(s.places[0].name, "Full gym");
+  assert.equal(s.places[0].ticked, null);
+  assert.equal(currentPlace(s).id, s.places[0].id);
+  assert.deepEqual(validateState(s), []);
+});
+
+test("migrate schema 2 -> 3: swaps move into Full gym, sessions get kind plan", () => {
+  const v2 = { schema: 2, createdAt: "2026-01-01T00:00:00.000Z", activeSessionId: null,
+    settings: { units: "lb", theme: "dark", swaps: { "goblet-squat": "leg-press" } }, sessions: [done("1", "A", "2026-01-05T10:00:00Z")] };
+  const m = migrate(v2);
+  assert.equal(m.schema, 3);
+  assert.equal(m.places.length, 1);
+  assert.deepEqual(m.places[0].overrides, { "goblet-squat": "leg-press" });
+  assert.equal(m.places[0].ticked, null);
+  assert.equal(m.currentPlaceId, m.places[0].id);
+  assert.equal(m.settings.swaps, undefined);
+  assert.equal(m.sessions[0].kind, "plan");
+  assert.deepEqual(validateState(m), []);
+  assert.deepEqual(v2.settings.swaps, { "goblet-squat": "leg-press" }, "input not mutated");
+  const fresh = migrate({ schema: 2, sessions: [], settings: null, activeSessionId: null });
+  assert.deepEqual(fresh.places[0].overrides, {});
+});
+
+test("validateState: free sessions have no workout id; places must exist and the current one too", () => {
+  const s = emptyState();
+  s.sessions = [{ ...done("1", null, "2026-01-05T10:00:00Z"), kind: "free" }];
+  assert.deepEqual(validateState(s), []);
+  assert.ok(validateState({ ...s, sessions: [done("2", null, "2026-01-05T10:00:00Z")] }).some((m) => /workoutId/.test(m)));
+  assert.ok(validateState({ ...s, places: [] }).some((m) => /place/.test(m)));
+  assert.ok(validateState({ ...s, currentPlaceId: "nope" }).some((m) => /current place/.test(m)));
+});
+
+test("place helpers: put, current, override, remove (current -> most recently used; never the last one)", () => {
+  let s = emptyState(new Date("2026-12-01T10:00:00Z"));
+  const gym = currentPlace(s);
+  const home = { id: "home", name: "Home", ticked: [], seen: [], overrides: {}, createdAt: "2026-12-02T10:00:00.000Z", updatedAt: "2026-12-02T10:00:00.000Z", lastUsedAt: "2026-12-02T10:00:00.000Z" };
+  const hotel = { ...home, id: "hotel", name: "Hotel", lastUsedAt: "2026-12-03T10:00:00.000Z" };
+  s = putPlace(putPlace(s, home), hotel);
+  assert.equal(s.places.length, 3);
+  assert.equal(currentPlace(s).id, gym.id, "a new place doesn't become current by itself");
+  s = setCurrentPlace(s, "home", Date.parse("2026-12-05T10:00:00Z"));
+  assert.equal(currentPlace(s).id, "home");
+  assert.equal(currentPlace(s).lastUsedAt, "2026-12-05T10:00:00.000Z");
+  s = setOverride(s, "home", "barbell-bench-press", "push-up");
+  assert.deepEqual(currentPlace(s).overrides, { "barbell-bench-press": "push-up" });
+  s = setOverride(s, "home", "barbell-bench-press", null);
+  assert.deepEqual(currentPlace(s).overrides, {});
+  s = removePlace(s, "home");
+  assert.equal(currentPlace(s).id, "hotel", "most recently used remaining place");
+  s = removePlace(removePlace(s, gym.id), "hotel");
+  assert.equal(s.places.length, 1, "the last place can't be deleted");
+  assert.deepEqual(validateState(s), []);
 });
